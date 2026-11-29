@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章 复变函数的积分 · 复变函数讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261129">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="本章目录"></nav>
+<article>
+<div class="eyebrow">第 3 章</div>
+<h1>复变函数的积分</h1>
+<p class="lead">本章的核心结论只有一句话：解析函数的积分与路径无关，闭路积分的值只由围线内部的奇点决定。先学会把复积分参数化成定积分（任何情况都能用的方法），再依次得到柯西积分定理（围线内没有奇点，积分为 0）、柯西积分公式和高阶导数公式（围线内有一个奇点）。围线内有多个奇点时，用复合闭路定理拆开，第 5 章的留数定理把这件事做到最简。</p>
+<div class="key"><b>本章学习目标</b> <a class="src" data-s="2"></a><br>① 会把复积分参数化，计算非解析函数沿曲线的积分　② 会用长大不等式估计积分的模　③ 理解柯西积分定理、闭路变形原理和复合闭路定理，会用原函数计算解析函数的积分　④ 熟练使用柯西积分公式和高阶导数公式计算闭路积分　⑤ 掌握闭路积分的解题流程</div>
+
+<h2 id="param"><span class="n">3.1</span>复积分与参数化计算</h2>
+<p>把有向曲线 \(C\)（从 \(a\) 到 \(b\)）任意分成 \(n\) 段，在每段上取一点 \(\zeta_k\)，作和 \(\sum f(\zeta_k)\Delta z_k\)。分点无限加密时和式的极限就是复积分 \(\int_Cf(z)\,dz\) <a class="src" data-s="3"></a> <a class="src" data-s="4"></a>。它与实函数的第二类曲线积分相当，满足线性性，反向积分变号，对路径可加 <a class="src" data-s="5"></a>。课程小练习 <a href="practice/contour.html">围道积分的离散化</a> 用动画演示了这个求和过程：把圆周等分成 16 段逐项累加，向量首尾相接，最后落在积分的精确值上。</p>
+<p>计算时设曲线 \(C\) 的参数方程为 \(z=z(t)\)，\(t\) 从 \(\alpha\) 变到 \(\beta\)，则 <a class="src" data-s="10"></a></p>
+<div class="formula boxed">\[ \int_Cf(z)\,dz=\int_\alpha^\beta f\big(z(t)\big)\,z'(t)\,dt \]</div>
+<p>这是万能方法，被积函数解析不解析都能用。常用参数化：</p>
+<ul>
+<li>从 \(z_1\) 到 \(z_2\) 的线段：\(z=z_1+(z_2-z_1)t\)，\(t:0\to1\)，\(dz=(z_2-z_1)dt\)。</li>
+<li>水平段：\(z=x+iy_0\)，\(dz=dx\)；竖直段：\(z=x_0+iy\)，\(dz=i\,dy\)。</li>
+<li>圆周 \(|z-z_0|=r\)（逆时针）：\(z=z_0+re^{i\theta}\)，\(dz=ire^{i\theta}d\theta\)，\(\theta:0\to2\pi\)。</li>
+<li>被积函数含 \(\bar z\)、\(\operatorname{Re}z\)、\(\operatorname{Im}z\) 时，先在曲线上写出它们关于 \(t\) 的表达式，再代入。例如 \(z=2+it\) 时 \(\bar z=2-it\)。</li>
+</ul>
+<details class="deriv"><summary>推导过程：参数化公式</summary>
+<div class="fig nofig"><div class="cap">配图见下方例 3-1：线段 \(C_3\) 的参数方程 \(z=t+it\)。</div></div>
+<div class="step"><b>①</b><div>设 \(f=u+iv\)，\(dz=dx+i\,dy\)，展开 \(\int_Cf\,dz=\int_C(u\,dx-v\,dy)+i\int_C(v\,dx+u\,dy)\)，是两个实的第二类曲线积分 <a class="src" data-s="9"></a>。</div></div>
+<div class="step"><b>②</b><div>曲线积分按参数化成定积分：\(dx=x'(t)dt\)，\(dy=y'(t)dt\)。</div></div>
+<div class="step"><b>③</b><div>重新合并：\((u+iv)(x'+iy')dt=f(z(t))z'(t)dt\)。例：\(C_3:z=t+it\)，\(z'=1+i\)，\(\int_{C_3}z\,dz=\int_0^1(1+i)t(1+i)dt=(1+i)^2\cdot\frac12=i\)。</div></div>
+</details>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 3-1</span>同一起终点，不同路径 <a class="src" data-s="11"></a>–<a class="src" data-s="15"></a></div>
+<p>计算 \(\int_Cz\,dz\) 和 \(\int_C\bar z\,dz\)，\(C\) 从 0 到 \(1+i\)：(1) 折线 \(C_1+C_2\)（先沿实轴到 1，再竖直向上）；(2) 直线段 \(C_3\)；(3) 抛物线 \(C_4:x=y^2\)。</p>
+<div class="panel fig"><svg id="pathsF" class="wide" viewBox="0 0 640 260" role="img" aria-label="三条路径"></svg>
+<div class="cap">\(z\) 处处解析，三条路径上 \(\int z\,dz\) 都等于 \(i\)；\(\bar z\) 不解析，\(C_1+C_2\) 上得 \(1+i\)，\(C_3\) 上得 1，与路径有关。</div></div>
+<div class="reveal">
+<div class="rs"><b>\(\int z\,dz\) 沿 \(C_1+C_2\)：</b>\(C_1:z=x\)，\(x:0\to1\)；\(C_2:z=1+iy\)，\(dz=i\,dy\)。\(\int_0^1x\,dx+\int_0^1(1+iy)i\,dy=\frac12+\left(i-\frac12\right)=i\)。</div>
+<div class="rs"><b>沿 \(C_3\)：</b>\(z=t+it\)，前面推导已算得 \(i\)。<b>沿 \(C_4\)：</b>\(z=t^2+it\)，\(\int_0^1(t^2+it)(2t+i)dt=\frac12(t^2+it)^2\Big|_0^1=\frac12(1+i)^2=i\)。</div>
+<div class="rs"><b>\(\int\bar z\,dz\) 沿 \(C_1+C_2\)：</b>\(C_1\) 上 \(\bar z=x\)，\(C_2\) 上 \(\bar z=1-iy\)。\(\int_0^1x\,dx+\int_0^1(1-iy)i\,dy=\frac12+\left(i+\frac12\right)=1+i\)。</div>
+<div class="rs"><b>沿 \(C_3\)：</b>\(\bar z=t-it\)，\(\int_0^1(1-i)t(1+i)dt=2\cdot\frac12=1\)。两条路径结果不同。闭路 \(C_1+C_2-C_3\) 上 \(\oint\bar z\,dz=(1+i)-1=i\)，正好是 \(2i\times\) 三角形面积 \(\frac12\)。</div>
+</div>
+</div>
+<div class="myth"><b>常见误区：</b>参数化 \(\bar z\) 时代入的是 \(\bar z(t)\) 而不是 \(z(t)\)。例：\(z=2+it\) 时要写 \((2-it)\cdot i\,dt\)，注意 \(-it\cdot i=+t\)。</div>
+
+<p><b>一个必须记住的积分</b> <a class="src" data-s="16"></a>：</p>
+<div class="formula boxed">\[ \oint_{|z-z_0|=r}\frac{dz}{(z-z_0)^n}=\begin{cases}2\pi i, & n=1\\ 0, & n\ne1\end{cases}\qquad(n\text{ 为整数}) \]</div>
+<p>它与圆心、半径都无关。第 5 章“留数只看 \(c_{-1}\)”就是从这里来的：洛朗级数逐项积分时，只有 \(n=1\) 那一项 \(\frac{c_{-1}}{z-z_0}\) 留下 \(2\pi i\,c_{-1}\)。</p>
+<div class="panel fig"><svg id="basicF" class="wide" viewBox="0 0 640 250" role="img" aria-label="基本积分"></svg>
+<div class="cap">\(z=z_0+re^{i\theta}\)，\(dz=ire^{i\theta}d\theta\)。被积函数 \(\dfrac{ire^{i\theta}}{r^ne^{in\theta}}=\dfrac{i}{r^{n-1}}e^{i(1-n)\theta}\)：\(n=1\) 时是常数 \(i\)，积分 \(2\pi i\)；\(n\ne1\) 时 \(e^{i(1-n)\theta}\) 绕整数圈，积分为 0。</div></div>
+
+<h2 id="ml"><span class="n">3.2</span>长大不等式（积分估值）</h2>
+<div class="formula boxed">\[ \left|\int_Cf(z)\,dz\right|\le\int_C|f(z)|\,ds\le M\cdot L \]</div>
+<p>\(M\) 是 \(|f|\) 在 \(C\) 上的最大值（或任一上界），\(L\) 是 \(C\) 的长度 <a class="src" data-s="5"></a>。求 \(M\) 的关键是给分母找下界，用三角不等式的反向形式 \(|z_1+z_2|\ge\big||z_1|-|z_2|\big|\)，或者直接算点到曲线的最短距离。</p>
+<div class="ex">
+<div class="exh"><span class="tag">例 3-2</span>估计积分的模 <a class="src" data-s="7"></a></div>
+<p>估计 \(\left|\int_C\dfrac{dz}{z-i}\right|\) 的上界，\(C\) 是从 0 到 \(3+4i\) 的直线段。</p>
+<details class="figfold"><summary>配图：点 \(i\) 到线段的最短距离（含解答数值）</summary><div class="fig"><svg id="mlF" class="wide" viewBox="0 0 640 260" role="img" aria-label="例3-2"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>长度：</b>\(L=|3+4i|=5\)。</div>
+<div class="rs"><b>分母下界：</b>\(z=3t+4it\)，\(|z-i|=\sqrt{(3t)^2+(4t-1)^2}=\sqrt{25t^2-8t+1}=\sqrt{25\left(t-\frac4{25}\right)^2+\frac9{25}}\ge\frac35\)。最小值在 \(t=\frac4{25}\)，即 \(i\) 向线段作的垂足 \(0.48+0.64i\)。</div>
+<div class="rs"><b>结论：</b>\(M=\dfrac1{3/5}=\dfrac53\)，\(\left|\int_C\dfrac{dz}{z-i}\right|\le\dfrac53\times5=\dfrac{25}3\)。</div>
+</div>
+</div>
+<div class="ex">
+<div class="exh"><span class="tag">例 3-3</span>沿半圆估值 <a class="src" data-s="6"></a></div>
+<p>估计 \(\left|\int_C\dfrac{e^z}{z}dz\right|\)，\(C\) 是上半单位圆周。</p>
+<details class="figfold"><summary>配图：\(|e^z/z|=e^x\) 在半圆上的最大值（含解答数值）</summary><div class="fig"><svg id="ml2F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例3-3"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>化简被积函数的模：</b>\(|z|=1\)，\(|e^z|=e^x\)，所以 \(\left|\dfrac{e^z}{z}\right|=e^x\)。</div>
+<div class="rs"><b>求 \(M\)、\(L\)：</b>半圆上 \(-1\le x\le1\)，\(M=e\)（在 \(z=1\) 处取到）；\(L=\pi\)。</div>
+<div class="rs"><b>结论：</b>\(\left|\int_C\dfrac{e^z}{z}dz\right|\le e\pi\approx8.54\)。</div>
+</div>
+</div>
+
+<h2 id="cauchy"><span class="n">3.3</span>柯西积分定理与原函数</h2>
+<div class="key"><b>柯西积分定理</b> <a class="src" data-s="19"></a> <a class="src" data-s="20"></a>：\(f\) 在单连通区域 \(D\) 内解析，\(C\) 是 \(D\) 内任一闭曲线，则 \(\displaystyle\oint_Cf(z)\,dz=0\)。</div>
+<details class="deriv"><summary>推导过程：由格林公式和 C-R 方程（假设 \(f'\) 连续）</summary>
+<div class="fig"><svg id="greenF" class="wide" viewBox="0 0 640 220" role="img" aria-label="格林公式"></svg><div class="cap">\(C\) 逆时针，\(G\) 是它围成的区域，\(f\) 在 \(G\) 及 \(C\) 上解析。例：\(f=z^2\) 沿单位圆，\(\oint z^2dz=\int_0^{2\pi}e^{2i\theta}ie^{i\theta}d\theta=0\)。</div></div>
+<div class="step"><b>①</b><div>\(\oint_Cf\,dz=\oint_C(u\,dx-v\,dy)+i\oint_C(v\,dx+u\,dy)\)。</div></div>
+<div class="step"><b>②</b><div>格林公式 \(\oint_CP\,dx+Q\,dy=\iint_G(Q_x-P_y)\,dx\,dy\)：实部为 \(\iint_G(-v_x-u_y)\,dx\,dy\)，虚部为 \(\iint_G(u_x-v_y)\,dx\,dy\)。</div></div>
+<div class="step"><b>③</b><div>由 C-R 方程 \(u_y=-v_x\)，\(u_x=v_y\)，两个被积函数都是 0。（古萨证明了不需要假设 \(f'\) 连续。）</div></div>
+</details>
+<p>由它得到两个推论：</p>
+<ul>
+<li><b>闭路变形原理</b> <a class="src" data-s="21"></a> <a class="src" data-s="22"></a>：解析函数沿闭曲线的积分，在不经过奇点的前提下把曲线连续变形，积分值不变。所以任意形状的围线都可以换成绕奇点的小圆。</li>
+<li><b>复合闭路定理</b> <a class="src" data-s="24"></a>：\(C\) 内有 \(C_1,\cdots,C_n\)，它们互不相交、互不包含，\(f\) 在 \(C\) 与 \(C_k\) 之间的区域内解析，则 \(\displaystyle\oint_Cf\,dz=\sum_{k=1}^n\oint_{C_k}f\,dz\)（都取逆时针）。这是“围线内有多个奇点时拆开分别算”的依据。</li>
+</ul>
+<div class="panel fig"><svg id="defF" class="wide" viewBox="0 0 640 240" role="img" aria-label="闭路变形"></svg>
+<div class="cap">课件例题 <a class="src" data-s="23"></a>：\(\Gamma\) 是包含 \(z_0\) 的任意闭曲线。把 \(\Gamma\) 收缩成以 \(z_0\) 为圆心的小圆 \(C\)，中间区域没有奇点，所以 \(\oint_\Gamma\dfrac{dz}{(z-z_0)^n}=\oint_C\dfrac{dz}{(z-z_0)^n}\)，\(n=1\) 时为 \(2\pi i\)，否则为 0。</div></div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 3-4</span>复合闭路定理 <a class="src" data-s="25"></a> <a class="src" data-s="26"></a></div>
+<p>计算 \(\oint_C\dfrac{2z-1}{z^2-z}dz\)，(1) \(C:|z-3|=\frac12\)；(2) \(C:\dfrac{x^2}{4}+y^2=1\)。</p>
+<details class="figfold"><summary>配图：两个奇点与两条围线（含解答数值）</summary><div class="fig"><svg id="ex34F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例3-4"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>找奇点并拆分：</b>\(z^2-z=z(z-1)\)，奇点 \(0\) 和 \(1\)。\(\dfrac{2z-1}{z(z-1)}=\dfrac1z+\dfrac1{z-1}\)。</div>
+<div class="rs"><b>(1)</b> 圆 \(|z-3|=\frac12\) 内没有奇点，被积函数在圆内及圆上解析，由柯西定理积分为 0。</div>
+<div class="rs"><b>(2)</b> 椭圆内含两个奇点。各作小圆 \(C_1:|z|=\frac13\)、\(C_2:|z-1|=\frac13\)。由复合闭路定理和基本积分：\(\oint_{C_1}\frac{dz}z=2\pi i\)，\(\oint_{C_1}\frac{dz}{z-1}=0\)，\(\oint_{C_2}\frac{dz}{z}=0\)，\(\oint_{C_2}\frac{dz}{z-1}=2\pi i\)。合计 \(4\pi i\)。</div>
+</div>
+</div>
+
+<p><b>路径无关与原函数</b> <a class="src" data-s="27"></a>–<a class="src" data-s="32"></a>：\(f\) 在单连通域 \(D\) 内解析，则积分只与起点终点有关，\(F(z)=\int_{z_0}^zf(\zeta)d\zeta\) 是 \(f\) 的原函数，并且有牛顿-莱布尼茨公式</p>
+<div class="formula boxed">\[ \int_{z_1}^{z_2}f(z)\,dz=F(z_2)-F(z_1),\qquad F'(z)=f(z) \]</div>
+<p>上下限可以是复数，分部积分、换元照常使用。\(\bar z\) 不解析，所以 \(\int\bar z\,dz\) 与路径有关；对闭曲线有 \(\oint\bar z\,dz=2i\times\) 所围面积，可以用来验算。</p>
+<div class="ex">
+<div class="exh"><span class="tag">例 3-5</span>用原函数计算 <a class="src" data-s="28"></a> <a class="src" data-s="33"></a></div>
+<p>计算 (1) \(\int_Cz^2dz\)，\(C\) 是从 0 到 \(1+i\) 的任一曲线；(2) \(\int_C\sin z\,dz\)，\(C\) 是从 0 到 2 的上半圆周；(3) \(\int_0^iz\cos z\,dz\)。</p>
+<details class="figfold"><summary>配图：把半圆换成线段（含解答数值）</summary><div class="fig"><svg id="ex35F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例3-5"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1)</b> \(\int_0^{1+i}z^2dz=\dfrac{z^3}3\Big|_0^{1+i}=\dfrac{(1+i)^3}3=\dfrac{-2+2i}3\)。</div>
+<div class="rs"><b>(2)</b> \(\sin z\) 处处解析，换成实轴上的线段：\(\int_0^2\sin x\,dx=1-\cos2\approx1.416\)；或直接 \(-\cos z\big|_0^2=1-\cos2\)。</div>
+<div class="rs"><b>(3)</b> 分部积分：\(\int_0^iz\,d\sin z=z\sin z\big|_0^i-\int_0^i\sin z\,dz=(z\sin z+\cos z)\big|_0^i=i\sin i+\cos i-1\)。</div>
+<div class="rs"><b>(3) 化简：</b>\(i\sin i=i\cdot i\sinh1=-\sinh1\)，\(\cos i=\cosh1\)，结果 \(\cosh1-\sinh1-1=e^{-1}-1\approx-0.632\)。</div>
+</div>
+</div>
+
+<h2 id="cif"><span class="n">3.4</span>柯西积分公式</h2>
+<div class="key"><b>柯西积分公式</b> <a class="src" data-s="37"></a>：\(f\) 在 \(C\) 及其内部解析，\(z_0\) 在 \(C\) 内，则
+\[ \oint_C\frac{f(z)}{z-z_0}\,dz=2\pi i\,f(z_0) \]
+解析函数在区域内部的值完全由边界上的值决定 <a class="src" data-s="38"></a>。</div>
+<details class="deriv"><summary>推导过程：把围线收缩到 \(z_0\) 附近</summary>
+<div class="fig"><svg id="cifDF" class="wide" viewBox="0 0 640 230" role="img" aria-label="柯西公式推导"></svg><div class="cap">\(C\) 收缩成小圆 \(K:|z-z_0|=\delta\)。\(\delta\to0\) 时小圆上的 \(f(z)\) 越来越接近 \(f(z_0)\)。</div></div>
+<div class="step"><b>①</b><div>\(\dfrac{f(z)}{z-z_0}\) 只在 \(z_0\) 不解析。由闭路变形原理，\(\oint_C=\oint_K\)，\(K\) 是任意小的圆 <a class="src" data-s="36"></a>。</div></div>
+<div class="step"><b>②</b><div>拆开：\(\oint_K\dfrac{f(z)}{z-z_0}dz=f(z_0)\oint_K\dfrac{dz}{z-z_0}+\oint_K\dfrac{f(z)-f(z_0)}{z-z_0}dz=2\pi i\,f(z_0)+R\)。</div></div>
+<div class="step"><b>③</b><div>\(f\) 连续：任给 \(\varepsilon\)，\(\delta\) 足够小时 \(|f(z)-f(z_0)|\lt\varepsilon\)。长大不等式：\(|R|\le\dfrac\varepsilon\delta\cdot2\pi\delta=2\pi\varepsilon\)。而 \(R\) 与 \(\delta\) 无关，只能为 0。</div></div>
+</details>
+<p>使用方法：把被积函数写成 \(\dfrac{f(z)}{z-z_0}\) 的形式，\(z_0\) 是围线内唯一的奇点，“其余部分”就是 \(f(z)\)，它必须在围线内解析。</p>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 3-6</span>奇点在圆内与圆外 <a class="src" data-s="40"></a></div>
+<p>计算 \(\oint_C\dfrac{\cos z}{z}dz\)，(1) \(C_1:|z|=1\)；(2) \(C_2:|z-2|=1\)。</p>
+<details class="figfold"><summary>配图：奇点 0 与两个圆（含解答数值）</summary><div class="fig"><svg id="ex36F" class="wide" viewBox="0 0 640 220" role="img" aria-label="例3-6"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1)</b> 奇点 \(z=0\) 在 \(C_1\) 内，\(f(z)=\cos z\) 在 \(|z|\le1\) 上解析。柯西积分公式：\(2\pi i\cos0=2\pi i\)。</div>
+<div class="rs"><b>(2)</b> \(z=0\) 在 \(C_2\) 外（\(|0-2|=2\gt1\)），\(\frac{\cos z}z\) 在 \(|z-2|\le1\) 上解析，柯西定理：积分为 0。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 3-7</span>只有一个奇点在圆内 <a class="src" data-s="42"></a></div>
+<p>计算 \(\oint_{|z|=2}\dfrac{z}{(9-z^2)(z+i)}dz\)。</p>
+<details class="figfold"><summary>配图：三个奇点只有 \(-i\) 在圆内（含解答数值）</summary><div class="fig"><svg id="ex37F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例3-7"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>找奇点：</b>\(z=\pm3\)，\(z=-i\)。\(|\pm3|=3\gt2\) 在圆外，\(|-i|=1\lt2\) 在圆内。</div>
+<div class="rs"><b>取 \(f\)：</b>\(f(z)=\dfrac{z}{9-z^2}\)，在 \(|z|\le2\) 上解析。积分 \(=\oint\dfrac{f(z)}{z-(-i)}dz\)。</div>
+<div class="rs"><b>代公式：</b>\(2\pi i\,f(-i)=2\pi i\cdot\dfrac{-i}{9-(-i)^2}=2\pi i\cdot\dfrac{-i}{10}=\dfrac\pi5\)。若围线换成 \(|z|=4\)，\(\pm3\) 也进入圆内，要用复合闭路定理或留数定理。</div>
+</div>
+</div>
+
+<p><b>平均值公式</b> <a class="src" data-s="43"></a>：取 \(C\) 为圆 \(z=z_0+Re^{i\theta}\)，得 \(f(z_0)=\dfrac1{2\pi}\displaystyle\int_0^{2\pi}f(z_0+Re^{i\theta})d\theta\)，圆心的值等于圆周上的平均值。<b>最大模原理</b> <a class="src" data-s="44"></a> <a class="src" data-s="45"></a>：非常数的解析函数，模在区域内部取不到最大值，只能在边界上取到 <a class="src" data-s="46"></a>。</p>
+
+<h2 id="high"><span class="n">3.5</span>高阶导数公式</h2>
+<div class="key"><b>高阶导数公式</b> <a class="src" data-s="50"></a>：\(f\) 在 \(C\) 及其内部解析，\(z_0\) 在 \(C\) 内，则 \(f\) 有任意阶导数，且
+\[ \oint_C\frac{f(z)}{(z-z_0)^{n+1}}\,dz=\frac{2\pi i}{n!}\,f^{(n)}(z_0) \]
+解析函数的导数仍解析 <a class="src" data-s="51"></a>。注意分母是 \(n+1\) 次方，对应 \(n\) 阶导数：\((z-1)^3\to n=2\to\) 乘 \(\dfrac{2\pi i}{2!}\)。</div>
+<details class="deriv"><summary>推导过程：对柯西公式关于 \(z_0\) 求导</summary>
+<div class="fig nofig"><div class="cap">配图见上方柯西公式推导图：\(z_0\) 在 \(C\) 内，\(d\) 是 \(z_0\) 到 \(C\) 的最短距离 <a class="src" data-s="67"></a>。</div></div>
+<div class="step"><b>①</b><div>柯西公式写成 \(f(z_0)=\dfrac1{2\pi i}\displaystyle\oint_C\frac{f(z)}{z-z_0}dz\)，右边对参数 \(z_0\) 可以在积分号下求导（课件附录给出了严格证明 <a class="src" data-s="65"></a>–<a class="src" data-s="68"></a>）。</div></div>
+<div class="step"><b>②</b><div>\(\dfrac{\partial}{\partial z_0}\dfrac1{z-z_0}=\dfrac1{(z-z_0)^2}\)，所以 \(f'(z_0)=\dfrac1{2\pi i}\oint\dfrac{f(z)}{(z-z_0)^2}dz\)。</div></div>
+<div class="step"><b>③</b><div>再求导 \(n-1\) 次，每次分母升一次幂并多出一个因子：\(\dfrac{\partial^n}{\partial z_0^n}\dfrac1{z-z_0}=\dfrac{n!}{(z-z_0)^{n+1}}\)，得 \(f^{(n)}(z_0)=\dfrac{n!}{2\pi i}\oint\dfrac{f(z)}{(z-z_0)^{n+1}}dz\)。例：\(f=e^z\)，\(z_0=0\)，\(n=99\)：\(\oint_{|z|=1}\dfrac{e^z}{z^{100}}dz=\dfrac{2\pi i}{99!}\) <a class="src" data-s="52"></a>。</div></div>
+</details>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 3-8</span>三阶极点 <a class="src" data-s="52"></a></div>
+<p>计算 \(\oint_{|z-i|=1}\dfrac{\cos z}{(z-i)^3}dz\)。</p>
+<details class="figfold"><summary>配图：奇点 \(i\) 在圆心（含解答数值）</summary><div class="fig"><svg id="ex38F" class="wide" viewBox="0 0 640 220" role="img" aria-label="例3-8"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>认出 \(n\)：</b>分母 \((z-i)^3\)，\(n+1=3\)，\(n=2\)，\(f=\cos z\)，\(z_0=i\)。</div>
+<div class="rs"><b>求导：</b>\(f''(z)=-\cos z\)，\(f''(i)=-\cos i=-\cosh1\)。</div>
+<div class="rs"><b>代公式：</b>\(\dfrac{2\pi i}{2!}(-\cosh1)=-\pi i\cosh1=-\dfrac{\pi i}2(e+e^{-1})\approx-4.85i\)。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 3-9</span>两个二阶奇点 <a class="src" data-s="53"></a> <a class="src" data-s="54"></a></div>
+<p>计算 \(\oint_{|z|=2}\dfrac{e^z}{(z^2+1)^2}dz\)。</p>
+<details class="figfold"><summary>配图：\(\pm i\) 都在圆内，各作小圆（含解答数值）</summary><div class="fig"><svg id="ex39F" class="wide" viewBox="0 0 640 250" role="img" aria-label="例3-9"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>拆分：</b>\((z^2+1)^2=(z-i)^2(z+i)^2\)，奇点 \(\pm i\) 都在 \(|z|=2\) 内。作小圆 \(C_1\)（绕 \(i\)）、\(C_2\)（绕 \(-i\)），\(I=I_1+I_2\)。</div>
+<div class="rs"><b>\(I_1\)：</b>\(f_1=\dfrac{e^z}{(z+i)^2}\)，\(n=1\)。\(f_1'=\dfrac{e^z(z+i)-2e^z}{(z+i)^3}=\dfrac{e^z(z+i-2)}{(z+i)^3}\)，\(f_1'(i)=\dfrac{e^i(2i-2)}{(2i)^3}=\dfrac{e^i(2i-2)}{-8i}=-\dfrac{(1+i)e^i}{4}\)。\(I_1=2\pi i\cdot\left(-\dfrac{(1+i)e^i}4\right)=\dfrac\pi2(1-i)e^i\)。</div>
+<div class="rs"><b>\(I_2\)：</b>同理 \(f_2=\dfrac{e^z}{(z-i)^2}\)，\(f_2'(-i)=\dfrac{e^{-i}(-2i-2)}{(-2i)^3}=\dfrac{(i-1)e^{-i}}4\)，\(I_2=2\pi i\,f_2'(-i)=-\dfrac\pi2(1+i)e^{-i}\)。</div>
+<div class="rs"><b>合并：</b>\(I=\dfrac\pi2\big[(1-i)e^i-(1+i)e^{-i}\big]=\dfrac\pi2\big[(e^i-e^{-i})-i(e^i+e^{-i})\big]=\dfrac\pi2(2i\sin1-2i\cos1)=\pi i(\sin1-\cos1)\)，即 \(\sqrt2\pi i\sin\left(1-\frac\pi4\right)\approx0.946i\)。</div>
+</div>
+</div>
+
+<p><b>柯西不等式</b> <a class="src" data-s="55"></a>：\(f\) 在 \(|z-z_0|\le R\) 上解析，\(|f|\le M\)，则 \(|f^{(n)}(z_0)|\le\dfrac{n!M}{R^n}\)。<b>刘维尔定理</b> <a class="src" data-s="56"></a>：全平面解析且有界的函数必为常数。所以 \(\sin z\)、\(\cos z\) 必然无界；由它还能证明代数基本定理 <a class="src" data-s="57"></a>。</p>
+
+<h2 id="flow"><span class="n">3.6</span>闭路积分的解题流程</h2>
+<div class="panel fig"><svg id="flowF" class="wide" viewBox="0 0 640 270" role="img" aria-label="解题流程"></svg>
+<div class="cap">闭路积分题都按这个顺序做。奇点恰好在积分曲线上时，普通意义下积分不存在，题目可能有误。</div></div>
+<ol>
+<li>找出被积函数的所有奇点（分母为 0 的点）。</li>
+<li>逐个判断在围线内、外还是围线上：算 \(|z_k-\text{圆心}|\) 与半径比较。</li>
+<li>围线内没有奇点 → 结果为 0（柯西定理）。</li>
+<li>围线内只有一个奇点 → 把其余部分当作 \(f(z)\)，套柯西积分公式或高阶导数公式。</li>
+<li>围线内有多个奇点 → 复合闭路定理拆开，或拆成部分分式，或用第 5 章的留数定理。</li>
+</ol>
+<div class="q" data-a="2"><div class="qt">\(\oint_{|z|=1}\dfrac{e^z}{z^3}dz\) 的值为（　）。</div><div class="opts"><button>(A) \(2\pi i\)</button><button>(B) \(\dfrac{2\pi i}{3!}\)</button><button>(C) \(\pi i\)</button><button>(D) 0</button></div><div class="qex">\(n+1=3\)，\(n=2\)：\(\dfrac{2\pi i}{2!}(e^z)''\big|_{z=0}=\pi i\)。分母的次数是 \(n+1\)，阶乘用 \(n!\)。</div></div>
+
+</article>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261129"></script>
+<script src="assets/ch3.js?v=20261129"></script>
+</body>
+</html>

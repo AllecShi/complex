@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第1章 复数与复变函数 · 复变函数讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261129">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="本章目录"></nav>
+<article>
+<div class="eyebrow">第 1 章</div>
+<h1>复数与复变函数</h1>
+<p class="lead">复变函数研究的是自变量和函数值都是复数的函数。这一章先把复数本身讲清楚：三种表示法怎样互相转换，乘除和开方怎样在几何上理解，平面上的曲线和区域怎样用复数写出来。最后引入复变函数 \(w=f(z)\)，把它看成从 \(z\) 平面到 \(w\) 平面的映射，并给出极限与连续的定义。后面每一章的计算，都要用到本章的辐角和指数形式。</p>
+<div class="key"><b>本章学习目标</b> <a class="src" data-s="5"></a><br>① 熟练进行代数、三角、指数三种形式的互化，会按象限求辐角主值　② 会用指数形式做乘除、乘幂，开 \(n\) 次方时写全 \(n\) 个根　③ 会把含 \(|z-a|\)、\(\operatorname{Re}z\)、\(\operatorname{Im}z\)、\(\arg z\) 的方程或不等式化成直角坐标，画出曲线或区域　④ 理解区域、单连通域、无穷远点　⑤ 会把复变函数拆成两个二元实函数，会判断极限不存在</div>
+<div class="legend"><span>全讲义的配图约定：</span><span><span class="lc"></span>积分路径、曲线（箭头为方向）</span><span><span class="lx">×</span>奇点</span><span><span class="lz"></span>区域</span><span>青绿色的字是数值；映射图中对应的边界用同一种颜色</span></div>
+
+<h2 id="alg"><span class="n">1.1</span>复数的三种表示与基本运算</h2>
+<p>形如 \(z=x+iy\) 的数称为复数，\(i^2=-1\)。\(x=\operatorname{Re}z\) 是实部，\(y=\operatorname{Im}z\) 是虚部 <a class="src" data-s="12"></a>。两个复数相等，当且仅当实部和虚部分别相等 <a class="src" data-s="13"></a>。把 \(z\) 和平面上的点 \((x,y)\) 对应起来，这个平面就叫复平面（\(z\) 平面），\(x\) 轴叫实轴，\(y\) 轴叫虚轴 <a class="src" data-s="21"></a>。从原点指向 \(z\) 的向量也代表 \(z\)，于是复数的加减就是向量的平行四边形法则 <a class="src" data-s="22"></a>。</p>
+<p>向量的长度叫<b>模</b> \(r=|z|=\sqrt{x^2+y^2}\)，向量与正实轴的夹角叫<b>辐角</b> \(\theta\) <a class="src" data-s="23"></a>。由 \(x=r\cos\theta\)，\(y=r\sin\theta\) 得到另外两种写法 <a class="src" data-s="29"></a> <a class="src" data-s="30"></a>：</p>
+<div class="formula boxed">\[ z=x+iy=r(\cos\theta+i\sin\theta)=re^{i\theta},\qquad r=|z|=\sqrt{x^2+y^2} \]</div>
+<p>第二个等号用的是欧拉公式 \(e^{i\theta}=\cos\theta+i\sin\theta\)。代数式适合做加减，指数式适合做乘除、乘方、开方。</p>
+<div class="panel fig"><svg id="repF" class="wide" viewBox="0 0 640 250" role="img" aria-label="复数的三种表示"></svg>
+<div class="cap">课件例题 <a class="src" data-s="31"></a>：\(z=-\sqrt{12}+2i\)。模 \(r=4\)，点在第二象限，辐角 \(\theta=\dfrac{5\pi}6\)。它的共轭 \(\bar z=-\sqrt{12}-2i\) 是关于实轴的镜像。</div></div>
+<p><b>共轭复数</b> \(\bar z=x-iy\) <a class="src" data-s="16"></a>。常用性质 <a class="src" data-s="17"></a>：</p>
+<div class="formula">\[ \overline{z_1\pm z_2}=\bar z_1\pm\bar z_2,\quad \overline{z_1z_2}=\bar z_1\bar z_2,\quad z\bar z=|z|^2,\quad \operatorname{Re}z=\frac{z+\bar z}2,\quad \operatorname{Im}z=\frac{z-\bar z}{2i} \]</div>
+<p><b>除法</b>：分子分母同乘分母的共轭，把分母变成实数 \(|z_2|^2\) <a class="src" data-s="14"></a> <a class="src" data-s="16"></a>：</p>
+<div class="formula">\[ \frac{z_1}{z_2}=\frac{z_1\bar z_2}{z_2\bar z_2}=\frac{x_1x_2+y_1y_2}{x_2^2+y_2^2}+i\,\frac{x_2y_1-x_1y_2}{x_2^2+y_2^2} \]</div>
+<details class="deriv"><summary>推导过程：除法公式</summary>
+<div class="fig nofig"><div class="cap">配图见下方例 1-1 的折叠图：\(\dfrac{i}{1-i}\) 的结果。</div></div>
+<div class="step"><b>①</b><div>\(z_2\bar z_2=(x_2+iy_2)(x_2-iy_2)=x_2^2-i^2y_2^2=x_2^2+y_2^2\)，是正实数。</div></div>
+<div class="step"><b>②</b><div>\(z_1\bar z_2=(x_1+iy_1)(x_2-iy_2)=x_1x_2+y_1y_2+i(x_2y_1-x_1y_2)\)。</div></div>
+<div class="step"><b>③</b><div>两式相除，实部、虚部分别除以 \(x_2^2+y_2^2\) 即得。数值：\(\dfrac{i}{1-i}=\dfrac{i(1+i)}{(1-i)(1+i)}=\dfrac{-1+i}{2}\)。</div></div>
+</details>
+<div class="myth"><b>常见误区：</b>两个复数不能比较大小（虚部不为零时）<a class="src" data-s="13"></a>。“\(z_1\lt z_2\)” 没有意义，能比较的只有模、实部、虚部这些实数。</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 1-1</span>求模与辐角主值 <a class="src" data-s="26"></a></div>
+<p>求 \(z=\dfrac{2i}{1-i}+\dfrac{2(1-i)}{i}\) 的模与辐角主值。</p>
+<details class="figfold"><summary>配图：\(z=-3-i\) 在第三象限（含解答数值）</summary><div class="fig"><svg id="ex11F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例1-1"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>先化成代数式：</b>\(\dfrac{2i}{1-i}=\dfrac{2i(1+i)}{2}=-1+i\)；\(\dfrac{2(1-i)}{i}=\dfrac{2(1-i)(-i)}{1}=-2-2i\)。相加 \(z=-3-i\)。</div>
+<div class="rs"><b>模：</b>\(|z|=\sqrt{(-3)^2+(-1)^2}=\sqrt{10}\)。</div>
+<div class="rs"><b>辐角：</b>\(x\lt0,\ y\lt0\)，在第三象限，\(\arg z=\arctan\dfrac{-1}{-3}-\pi=\arctan\dfrac13-\pi\approx-2.820\)（约 \(-161.6^\circ\)）。直接写 \(\arctan\frac13\approx0.322\) 会落到第一象限，是错的。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 1-2</span>共轭的运算 <a class="src" data-s="18"></a></div>
+<p>证明 \(z_1\bar z_2+\bar z_1z_2=2\operatorname{Re}(z_1\bar z_2)\)。</p>
+<details class="figfold"><summary>配图：\(z_1=1+2i\)，\(z_2=3+i\) 时的数值（含解答数值）</summary><div class="fig"><svg id="ex12F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例1-2"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>看出共轭关系：</b>\(\overline{z_1\bar z_2}=\bar z_1\bar{\bar z}_2=\bar z_1z_2\)，所以第二项正好是第一项的共轭。</div>
+<div class="rs"><b>用 \(w+\bar w=2\operatorname{Re}w\)：</b>记 \(w=z_1\bar z_2\)，原式 \(=w+\bar w=2\operatorname{Re}w=2\operatorname{Re}(z_1\bar z_2)\)。</div>
+<div class="rs"><b>数值验证：</b>\(z_1\bar z_2=(1+2i)(3-i)=5+5i\)，\(\bar z_1z_2=5-5i\)，和为 \(10=2\times5\)。两个点关于实轴对称，相加后虚部抵消。</div>
+</div>
+</div>
+
+<p><b>三角不等式</b> <a class="src" data-s="41"></a> <a class="src" data-s="42"></a>：</p>
+<div class="formula boxed">\[ \big||z_1|-|z_2|\big|\le|z_1\pm z_2|\le|z_1|+|z_2|,\qquad |\operatorname{Re}z|\le|z|,\quad |\operatorname{Im}z|\le|z| \]</div>
+<div class="panel fig"><svg id="triF" class="wide" viewBox="0 0 640 230" role="img" aria-label="三角不等式"></svg>
+<div class="cap">\(z_1=3+i\)，\(z_2=1+2i\)。三条边 \(|z_1|=\sqrt{10}\approx3.16\)，\(|z_2|=\sqrt5\approx2.24\)，\(|z_1+z_2|=|4+3i|=5\)。三角形两边之和大于第三边：\(5\le5.40\)。第 3 章估计积分时，要用它的反向形式给分母找下界。</div></div>
+<details class="deriv"><summary>推导过程：\(|z_1+z_2|\le|z_1|+|z_2|\)</summary>
+<div class="fig nofig"><div class="cap">配图见上方：\(z_1=3+i\)，\(z_2=1+2i\)。</div></div>
+<div class="step"><b>①</b><div>\(|z_1+z_2|^2=(z_1+z_2)\overline{(z_1+z_2)}=|z_1|^2+|z_2|^2+z_1\bar z_2+\bar z_1z_2\)。</div></div>
+<div class="step"><b>②</b><div>由例 1-2，\(z_1\bar z_2+\bar z_1z_2=2\operatorname{Re}(z_1\bar z_2)\le2|z_1\bar z_2|=2|z_1||z_2|\)。</div></div>
+<div class="step"><b>③</b><div>所以 \(|z_1+z_2|^2\le(|z_1|+|z_2|)^2\)，开方即得。数值：\(z_1\bar z_2=(3+i)(1-2i)=5-5i\)，\(25=10+5+2\times5\le10+5+2\sqrt{50}\approx29.1\)。</div></div>
+</details>
+
+<h2 id="arg"><span class="n">1.2</span>辐角与辐角主值</h2>
+<p>同一个点绕原点转一整圈还回到原处，所以辐角有无穷多个，彼此相差 \(2\pi\) 的整数倍，记作 \(\operatorname{Arg}z\)。其中落在 \((-\pi,\pi]\) 里的那一个叫<b>辐角主值</b>，记作 \(\arg z\) <a class="src" data-s="24"></a> <a class="src" data-s="25"></a>：</p>
+<div class="formula">\[ \operatorname{Arg}z=\arg z+2k\pi,\quad k=0,\pm1,\pm2,\cdots,\qquad -\pi\lt\arg z\le\pi \]</div>
+<p>\(z=0\) 的模为 0，辐角没有定义。由 \(\tan\theta=y/x\) 求辐角时，\(\arctan\) 的值域只有 \((-\frac\pi2,\frac\pi2)\)，只覆盖第一、四象限，所以第二、三象限要修正 \(\pm\pi\) <a class="src" data-s="27"></a>：</p>
+<div class="formula boxed">\[ \arg z=\begin{cases}\arctan\dfrac yx, & x\gt0\ (\text{一、四象限})\\[2mm] \arctan\dfrac yx+\pi, & x\lt0,\ y\ge0\ (\text{二象限})\\[2mm] \arctan\dfrac yx-\pi, & x\lt0,\ y\lt0\ (\text{三象限})\\[2mm] \pm\dfrac\pi2, & x=0,\ y\gtrless0\end{cases} \]</div>
+<div class="panel fig"><svg id="argF" class="wide" viewBox="0 0 640 260" role="img" aria-label="按象限修正辐角"></svg>
+<div class="cap">\(-1+\sqrt3\,i\) 在第二象限：\(\arctan(-\sqrt3)=-\frac\pi3\) 指向第四象限（虚线），加 \(\pi\) 得 \(\frac{2\pi}3\)。\(-1-i\) 在第三象限：\(\arctan1=\frac\pi4\) 指向第一象限（虚线），减 \(\pi\) 得 \(-\frac{3\pi}4\)。</div></div>
+<details class="deriv"><summary>推导过程：第二、三象限为什么是 \(\pm\pi\)</summary>
+<div class="fig nofig"><div class="cap">配图见上方：虚线是 \(\arctan\dfrac yx\) 给出的方向，正好与真实方向相反。</div></div>
+<div class="step"><b>①</b><div>\(\dfrac yx\) 在 \(z\) 和 \(-z\) 处的值相同，所以 \(\arctan\dfrac yx\) 分不清这两个点。它总是给出第一或第四象限的方向。</div></div>
+<div class="step"><b>②</b><div>\(z\) 在第二、三象限时，\(-z\) 在第四、一象限，\(\arctan\dfrac yx\) 给出的是 \(-z\) 的辐角，再转半圈（\(\pm\pi\)）才回到 \(z\)。</div></div>
+<div class="step"><b>③</b><div>为了让结果落在 \((-\pi,\pi]\)：第二象限 \(\arctan\dfrac yx\in(-\frac\pi2,0]\)，要加 \(\pi\)；第三象限 \(\arctan\dfrac yx\in(0,\frac\pi2)\)，要减 \(\pi\)。数值：\(\arctan(-\sqrt3)+\pi=\frac{2\pi}3\)，\(\arctan1-\pi=-\frac{3\pi}4\)。</div></div>
+</details>
+<details class="figfold demo"><summary>交互演示：转动点 \(z\)，对比 \(\arctan\dfrac yx\) 与 \(\arg z\)</summary>
+<div class="panel">
+<div class="ctl"><label for="dTh">\(\theta\)</label><input type="range" id="dTh" min="-165" max="180" step="15" value="135"><output for="dTh"></output></div>
+<div class="fig"><svg id="argDemo" class="wide" viewBox="0 0 640 240" role="img" aria-label="辐角演示"></svg></div>
+<div class="readout" id="argOut"></div>
+</div>
+</details>
+<div class="q" data-a="2"><div class="qt">\(\arg(-1-i)\) 的值是（　）。</div><div class="opts"><button>(A) \(\dfrac\pi4\)</button><button>(B) \(\dfrac{5\pi}4\)</button><button>(C) \(-\dfrac{3\pi}4\)</button><button>(D) \(\dfrac{3\pi}4\)</button></div><div class="qex">第三象限，\(\arctan1-\pi=-\frac{3\pi}4\)。\(\frac{5\pi}4\) 是同一个方向，但不在主值区间 \((-\pi,\pi]\) 内。</div></div>
+
+<h2 id="mul"><span class="n">1.3</span>乘除、乘幂与开方</h2>
+<p>设 \(z_1=r_1e^{i\theta_1}\)，\(z_2=r_2e^{i\theta_2}\)，用指数式相乘相除 <a class="src" data-s="32"></a> <a class="src" data-s="33"></a>：</p>
+<div class="formula boxed">\[ z_1z_2=r_1r_2\,e^{i(\theta_1+\theta_2)},\qquad \frac{z_1}{z_2}=\frac{r_1}{r_2}\,e^{i(\theta_1-\theta_2)} \]</div>
+<p>相乘时模相乘、辐角相加。乘以 \(e^{i\alpha}\) 就是把向量逆时针旋转 \(\alpha\)，乘以 \(i=e^{i\pi/2}\) 就是旋转 \(90^\circ\)。</p>
+<div class="panel fig"><svg id="mulF" class="wide" viewBox="0 0 640 260" role="img" aria-label="复数乘法"></svg>
+<div class="cap">\(z_1=1+i=\sqrt2e^{i\pi/4}\)，\(z_2=\sqrt3+i=2e^{i\pi/6}\)。乘积模为 \(2\sqrt2\approx2.83\)，辐角 \(\frac\pi4+\frac\pi6=\frac{5\pi}{12}\)（\(75^\circ\)），代数式 \((\sqrt3-1)+(\sqrt3+1)i\approx0.73+2.73i\)。</div></div>
+<details class="deriv"><summary>推导过程：乘法法则（三角式）</summary>
+<div class="fig nofig"><div class="cap">配图见上方：\(z_1=1+i\)，\(z_2=\sqrt3+i\)。</div></div>
+<div class="step"><b>①</b><div>\(z_1z_2=r_1r_2(\cos\theta_1+i\sin\theta_1)(\cos\theta_2+i\sin\theta_2)\)。</div></div>
+<div class="step"><b>②</b><div>展开：实部 \(\cos\theta_1\cos\theta_2-\sin\theta_1\sin\theta_2=\cos(\theta_1+\theta_2)\)，虚部 \(\sin\theta_1\cos\theta_2+\cos\theta_1\sin\theta_2=\sin(\theta_1+\theta_2)\)。</div></div>
+<div class="step"><b>③</b><div>所以 \(z_1z_2=r_1r_2[\cos(\theta_1+\theta_2)+i\sin(\theta_1+\theta_2)]\)。数值：直接相乘 \((1+i)(\sqrt3+i)=(\sqrt3-1)+(\sqrt3+1)i\)，模 \(\sqrt{(\sqrt3-1)^2+(\sqrt3+1)^2}=\sqrt8=2\sqrt2\)，与 \(\sqrt2\times2\) 相同。</div></div>
+</details>
+<div class="myth"><b>常见误区：</b>\(\operatorname{Arg}(z_1z_2)=\operatorname{Arg}z_1+\operatorname{Arg}z_2\) 是两个集合相等 <a class="src" data-s="44"></a>，对主值不一定成立。例：\(z_1=z_2=-1\)，\(\arg z_1+\arg z_2=2\pi\)，而 \(\arg(z_1z_2)=\arg1=0\)。同理 \(\operatorname{Arg}z^2\ne2\operatorname{Arg}z\)：前者是 \(2\arg z+2k\pi\)，后者是 \(2\arg z+4k\pi\)。</div>
+
+<p><b>乘幂</b>：\(z^n=r^ne^{in\theta}\)。取 \(r=1\) 就是棣莫弗公式 \((\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta\) <a class="src" data-s="35"></a> <a class="src" data-s="36"></a>。</p>
+<p><b>开方</b>：满足 \(w^n=z\) 的 \(w\) 称为 \(z\) 的 \(n\) 次方根 <a class="src" data-s="37"></a>。共有 \(n\) 个，均匀分布在以原点为圆心、半径 \(\sqrt[n]r\) 的圆上 <a class="src" data-s="38"></a> <a class="src" data-s="39"></a>：</p>
+<div class="formula boxed">\[ w_k=\sqrt[n]z=\sqrt[n]r\;e^{\,i\frac{\theta+2k\pi}n},\qquad k=0,1,\cdots,n-1 \]</div>
+<div class="panel fig"><svg id="rootF" class="wide" viewBox="0 0 640 260" role="img" aria-label="立方根"></svg>
+<div class="cap">课件例题 <a class="src" data-s="40"></a>：\(\sqrt[3]{-8}\)。\(-8=8e^{i\pi}\)，三个根的模都是 2，辐角 \(\frac\pi3,\ \pi,\ \frac{5\pi}3\)，相邻两根相差 \(\frac{2\pi}3\)，构成正三角形。</div></div>
+<details class="deriv"><summary>推导过程：\(n\) 次方根公式</summary>
+<div class="fig nofig"><div class="cap">配图见上方：\(z=-8\)，\(n=3\)。</div></div>
+<div class="step"><b>①</b><div>设 \(z=re^{i\theta}\)，\(w=\rho e^{i\varphi}\)。\(w^n=z\) 即 \(\rho^ne^{in\varphi}=re^{i\theta}\) <a class="src" data-s="38"></a>。</div></div>
+<div class="step"><b>②</b><div>两个复数相等：模相等 \(\rho^n=r\)，得 \(\rho=\sqrt[n]r\)（正实数的算术根）；辐角只需相差 \(2\pi\) 的整数倍：\(n\varphi=\theta+2k\pi\)。</div></div>
+<div class="step"><b>③</b><div>\(\varphi_k=\dfrac{\theta+2k\pi}n\)。\(k\) 取 \(0\sim n-1\) 得到 \(n\) 个不同的点；\(k=n\) 时 \(\varphi_n=\varphi_0+2\pi\)，回到第一个根。数值：\(\theta=\pi\)，\(\varphi_k=\frac\pi3+\frac{2k\pi}3\)，\(w_0=1+\sqrt3\,i\)，\(w_1=-2\)，\(w_2=1-\sqrt3\,i\)。</div></div>
+</details>
+<details class="figfold demo"><summary>交互演示：改变 \(n\)，看 \(\sqrt[n]{-8}\) 的 \(n\) 个根</summary>
+<div class="panel">
+<div class="ctl"><label for="dN">\(n\)</label><input type="range" id="dN" min="2" max="8" step="1" value="3"><output for="dN"></output></div>
+<div class="fig"><svg id="rootDemo" class="wide" viewBox="0 0 640 250" role="img" aria-label="开方演示"></svg></div>
+<div class="readout" id="rootOut"></div>
+</div>
+</details>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 1-3</span>用指数式做除法 <a class="src" data-s="34"></a></div>
+<p>计算 \(\dfrac{i}{1-i}\)。</p>
+<details class="figfold"><summary>配图：模相除、辐角相减（含解答数值）</summary><div class="fig"><svg id="ex13F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例1-3"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>化指数式：</b>\(i=e^{i\pi/2}\)，\(1-i=\sqrt2\,e^{-i\pi/4}\)。</div>
+<div class="rs"><b>相除：</b>\(\dfrac{i}{1-i}=\dfrac1{\sqrt2}e^{i(\frac\pi2+\frac\pi4)}=\dfrac1{\sqrt2}e^{i\frac{3\pi}4}\)。</div>
+<div class="rs"><b>化回代数式：</b>\(\dfrac1{\sqrt2}\left(\cos\dfrac{3\pi}4+i\sin\dfrac{3\pi}4\right)=-\dfrac12+\dfrac12i\)，与用共轭做除法的结果相同。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 1-4</span>解方程 \(z^3-1=0\) <a class="src" data-s="40"></a></div>
+<p>求方程 \(z^3-1=0\) 的全部根。</p>
+<details class="figfold"><summary>配图：三个单位根（含解答数值）</summary><div class="fig"><svg id="ex14F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例1-4"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>写成开方：</b>\(z=\sqrt[3]1\)，\(1=1\cdot e^{i0}\)，\(r=1\)，\(\theta=0\)。</div>
+<div class="rs"><b>套公式：</b>\(z_k=e^{i\frac{2k\pi}3}\)，\(k=0,1,2\)。</div>
+<div class="rs"><b>写全三个根：</b>\(z_0=1\)，\(z_1=e^{i\frac{2\pi}3}=-\dfrac12+\dfrac{\sqrt3}2i\)，\(z_2=e^{i\frac{4\pi}3}=e^{-i\frac{2\pi}3}=-\dfrac12-\dfrac{\sqrt3}2i\)。只写 \(z=1\) 会丢分。</div>
+</div>
+</div>
+
+<h2 id="curve"><span class="n">1.4</span>用复数表示平面曲线</h2>
+<p>平面曲线可以写成复数方程，也可以写成参数式 \(z=z(t)=x(t)+iy(t)\) <a class="src" data-s="53"></a> <a class="src" data-s="55"></a>。由复数方程求曲线的通用方法是：代入 \(z=x+iy\)，化成 \(x,y\) 的方程；反过来，由直角坐标方程化为复数方程，代入 \(x=\dfrac{z+\bar z}2\)，\(y=\dfrac{z-\bar z}{2i}\)。常见的几种：</p>
+<ul>
+<li>圆：\(|z-z_0|=r\)，圆内 \(|z-z_0|\lt r\)。</li>
+<li>线段 \(z_1z_2\) 的垂直平分线：\(|z-z_1|=|z-z_2|\)。</li>
+<li>椭圆：\(|z-z_1|+|z-z_2|=2a\)（\(2a\gt|z_1-z_2|\)）；双曲线的一支：\(|z-z_1|-|z-z_2|=2a\)。</li>
+<li>从 \(z_1\) 到 \(z_2\) 的有向线段：\(z=z_1+t(z_2-z_1)\)，\(0\le t\le1\)。第 3 章计算积分时天天用。</li>
+<li>角形域 \(\alpha\lt\arg z\lt\beta\)，带形域 \(a\lt\operatorname{Im}z\lt b\)。第 6 章的映射题都在这些区域之间变来变去。</li>
+</ul>
+<div class="grid3">
+<div class="panel"><svg id="cv1F" viewBox="0 0 230 210" role="img" aria-label="圆"></svg><div class="cap">\(|z-(1+i)|=1\)：圆心 \(1+i\)，半径 1。</div></div>
+<div class="panel"><svg id="cv2F" viewBox="0 0 230 210" role="img" aria-label="垂直平分线"></svg><div class="cap">\(|z-2i|=|z+2|\)：到 \(2i\) 与 \(-2\) 等距，即直线 \(y=-x\)。</div></div>
+<div class="panel"><svg id="cv3F" viewBox="0 0 230 210" role="img" aria-label="椭圆"></svg><div class="cap">\(|z-2|+|z+2|=6\)：焦点 \(\pm2\)，\(a=3\)，\(b=\sqrt5\)。</div></div>
+</div>
+<p>曲线的分类 <a class="src" data-s="56"></a>：自身不相交的叫简单曲线，起点终点重合的简单曲线叫简单闭曲线。简单闭曲线的<b>正向</b>约定为逆时针方向：沿这个方向走，曲线所围的内部始终在左手边 <a class="src" data-s="57"></a> <a class="src" data-s="58"></a>。</p>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 1-5</span>由复数方程求曲线</div>
+<p>指出下列方程表示的曲线：(1) \(|z-2i|=|z+2|\)；(2) \(\arg(z-i)=\dfrac\pi4\)。</p>
+<details class="figfold"><summary>配图：两条曲线（含解答数值）</summary><div class="fig"><svg id="ex15F" class="wide" viewBox="0 0 640 250" role="img" aria-label="例1-5"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1) 代入 \(z=x+iy\)：</b>\(|x+i(y-2)|=|(x+2)+iy|\)，两边平方 \(x^2+(y-2)^2=(x+2)^2+y^2\)，化简 \(-4y+4=4x+4\)，即 \(y=-x\)：过原点、斜率 \(-1\) 的直线，是 \(2i\) 与 \(-2\) 连线的垂直平分线。</div>
+<div class="rs"><b>(2) 看几何意义：</b>\(z-i\) 是从点 \(i\) 指向 \(z\) 的向量，它的辐角是 \(\frac\pi4\)，所以 \(z\) 在从 \(i\) 出发、与实轴成 \(45^\circ\) 的射线上。</div>
+<div class="rs"><b>(2) 写成直角坐标：</b>\(z-i=x+i(y-1)\)，\(\arg=\frac\pi4\) 要求 \(x\gt0\) 且 \(y-1=x\)。答案：射线 \(y=x+1\)（\(x\gt0\)），不含端点 \(i\)。</div>
+</div>
+</div>
+
+<h2 id="region"><span class="n">1.5</span>区域与无穷远点</h2>
+<p>以 \(z_0\) 为中心、\(\delta\) 为半径的圆内部 \(|z-z_0|\lt\delta\) 叫 \(z_0\) 的 \(\delta\) <b>邻域</b>；去掉中心 \(0\lt|z-z_0|\lt\delta\) 叫<b>去心邻域</b> <a class="src" data-s="46"></a>。点集 \(G\) 中某点有一个邻域整个含于 \(G\)，这个点叫内点；每个邻域里既有 \(G\) 中的点又有不属于 \(G\) 的点，叫边界点 <a class="src" data-s="47"></a>。全由内点组成的集合叫开集 <a class="src" data-s="48"></a>。</p>
+<div class="key"><b>区域</b> <a class="src" data-s="49"></a>：连通的开集。区域加上边界叫闭区域。<br><b>单连通域</b> <a class="src" data-s="50"></a> <a class="src" data-s="51"></a>：区域内任一简单闭曲线的内部仍在区域内（没有“洞”）；否则叫多连通域，例如圆环。第 3 章的柯西积分定理要求单连通，多连通时要用复合闭路定理。</div>
+<div class="grid2">
+<div class="panel"><svg id="dom1F" viewBox="0 0 300 230" role="img" aria-label="单连通域"></svg><div class="cap">单连通域 \(|z|\lt2\)：区域内任一闭曲线都能连续收缩成一点。</div></div>
+<div class="panel"><svg id="dom2F" viewBox="0 0 300 230" role="img" aria-label="多连通域"></svg><div class="cap">二连通域 \(1\lt|z|\lt2\)：绕过洞的闭曲线 \(C\) 收缩不了，它的内部含有不属于区域的点。</div></div>
+</div>
+<p><b>无穷远点</b> <a class="src" data-s="62"></a> <a class="src" data-s="63"></a>：取一个球与复平面相切于原点，切点为南极 \(S\)，最高点为北极 \(N\)。连接 \(N\) 和平面上的点 \(z\)，与球面交于 \(P\)，这样平面上的点与球面上除 \(N\) 外的点一一对应。\(|z|\) 越大，\(P\) 越靠近 \(N\)，于是把 \(N\) 对应的那个“理想点”叫无穷远点 \(\infty\)。复平面加上 \(\infty\) 叫<b>扩充复平面</b> <a class="src" data-s="64"></a>。\(\infty\) 的邻域是 \(|z|\gt R\) <a class="src" data-s="65"></a>。</p>
+<div class="panel fig"><svg id="sphF" class="wide" viewBox="0 0 640 250" role="img" aria-label="复球面"></svg>
+<div class="cap">复球面的侧视图（直径取 1）。平面上 \(z=1\) 对应球面上的 \(P_1\)，\(z=2\) 对应 \(P_2\)，\(x\) 越大越接近北极 \(N\)。</div></div>
+
+<h2 id="func"><span class="n">1.6</span>复变函数、极限与连续</h2>
+<p>对区域 \(D\) 中每个 \(z\)，按某个法则有确定的复数 \(w\) 与之对应，就说 \(w=f(z)\) 是 \(D\) 上的复变函数 <a class="src" data-s="68"></a>。写 \(z=x+iy\)，\(w=u+iv\)，就有</p>
+<div class="formula">\[ w=f(z)=u(x,y)+iv(x,y) \]</div>
+<p>所以一个复变函数等价于两个二元实函数 <a class="src" data-s="69"></a>。在几何上，它把 \(z\) 平面上的点集映成 \(w\) 平面上的点集，这叫<b>映射</b> <a class="src" data-s="71"></a>，第 6 章专门研究它。</p>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 1-6</span>拆成两个实函数 <a class="src" data-s="70"></a></div>
+<p>将 \(w=z^2+1\) 化为一对实函数。</p>
+<details class="figfold"><summary>配图：点 \(z=1+i\) 的像（含解答数值）</summary><div class="fig"><svg id="ex16F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例1-6"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>代入：</b>\(u+iv=(x+iy)^2+1=(x^2-y^2+1)+i\,2xy\)。</div>
+<div class="rs"><b>分开实部虚部：</b>\(u=x^2-y^2+1\)，\(v=2xy\)。</div>
+<div class="rs"><b>代一个点检验：</b>\(z=1+i\)：\(u=1-1+1=1\)，\(v=2\)，\(w=1+2i\)；直接算 \((1+i)^2+1=2i+1\)，一致。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 1-7</span>求区域的像 <a class="src" data-s="73"></a></div>
+<p>已知 \(w=z^2\)，求 (1) 点 \(z=\frac12+\frac12i\)；(2) 区域 \(D=\{z:\operatorname{Im}z\gt0,\ \operatorname{Re}z\gt0,\ |z|\lt1\}\) 的像。</p>
+<details class="figfold"><summary>配图：四分之一圆盘变成上半圆盘（含解答数值）</summary><div class="fig"><svg id="ex17F" class="wide" viewBox="0 0 640 250" role="img" aria-label="例1-7"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1) 点：</b>\(\left(\frac12+\frac12i\right)^2=\frac14+\frac12i-\frac14=\frac12i\)。</div>
+<div class="rs"><b>(2) 改写区域：</b>\(D=\{0\lt|z|\lt1,\ 0\lt\arg z\lt\frac\pi2\}\)，第一象限的四分之一圆盘。</div>
+<div class="rs"><b>用指数式：</b>令 \(z=re^{i\theta}\)，\(w=r^2e^{i2\theta}\)：模平方、辐角加倍。\(0\lt r\lt1\Rightarrow0\lt|w|\lt1\)，\(0\lt\theta\lt\frac\pi2\Rightarrow0\lt\arg w\lt\pi\)。</div>
+<div class="rs"><b>结论：</b>像区域 \(G=\{\operatorname{Im}w\gt0,\ |w|\lt1\}\)，上半单位圆盘。边界对应：正实轴段 → 正实轴段，圆弧 → 上半圆弧，虚轴段 \([0,i]\) → 负实轴段 \([-1,0]\)。</div>
+</div>
+</div>
+
+<p><b>极限</b> <a class="src" data-s="74"></a>：若对任意 \(\varepsilon\gt0\)，存在 \(\delta\gt0\)，当 \(0\lt|z-z_0|\lt\delta\) 时 \(|f(z)-A|\lt\varepsilon\)，就说 \(\lim\limits_{z\to z_0}f(z)=A\)。和一元实函数最大的区别是：\(z\) 可以从平面上任意方向、沿任意路径趋于 \(z_0\)，极限要与路径无关。因此 <a class="src" data-s="76"></a></p>
+<div class="formula">\[ \lim_{z\to z_0}f(z)=u_0+iv_0\iff \lim_{(x,y)\to(x_0,y_0)}u=u_0,\quad \lim_{(x,y)\to(x_0,y_0)}v=v_0 \]</div>
+<p>要证明极限不存在，只需找两条路径，沿它们得到不同的值。</p>
+<div class="ex">
+<div class="exh"><span class="tag">例 1-8</span>极限不存在 <a class="src" data-s="77"></a> <a class="src" data-s="78"></a></div>
+<p>讨论 \(f(z)=\dfrac{\bar z}{z}\) 在 \(z\to0\) 时的极限。</p>
+<details class="figfold"><summary>配图：沿不同射线趋于 0（含解答数值）</summary><div class="fig"><svg id="ex18F" class="wide" viewBox="0 0 640 250" role="img" aria-label="例1-8"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>沿实轴：</b>\(y=0\)，\(z=x\)，\(\bar z=x\)，\(f=1\)。</div>
+<div class="rs"><b>沿虚轴：</b>\(x=0\)，\(z=iy\)，\(\bar z=-iy\)，\(f=-1\)。两条路径极限不同，所以极限不存在。</div>
+<div class="rs"><b>一般地：</b>沿射线 \(z=re^{i\alpha}\)，\(f=\dfrac{re^{-i\alpha}}{re^{i\alpha}}=e^{-2i\alpha}\)，随 \(\alpha\) 变化。\(\alpha=\frac\pi4\) 时 \(f=e^{-i\pi/2}=-i\)。</div>
+</div>
+</div>
+<p><b>连续</b> <a class="src" data-s="79"></a> <a class="src" data-s="82"></a>：\(\lim\limits_{z\to z_0}f(z)=f(z_0)\)。\(f\) 在 \(z_0\) 连续 \(\iff\) \(u\)、\(v\) 都在 \((x_0,y_0)\) 连续。多项式在全平面连续，有理分式在分母不为零处连续 <a class="src" data-s="80"></a>。\(\arg z\) 在原点和负实轴上不连续 <a class="src" data-s="81"></a>：从上方趋于负实轴时 \(\arg z\to\pi\)，从下方趋于时 \(\to-\pi\)。</p>
+<div class="q" data-a="1"><div class="qt">\(f(z)=\arg z\) 在下列哪个点处不连续（　）。</div><div class="opts"><button>(A) \(z=1\)</button><button>(B) \(z=-1\)</button><button>(C) \(z=i\)</button><button>(D) \(z=-i\)</button></div><div class="qex">\(-1\) 在负实轴上，从上半平面和下半平面趋近时主值分别趋于 \(\pi\) 和 \(-\pi\)。</div></div>
+
+</article>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261129"></script>
+<script src="assets/ch1.js?v=20261129"></script>
+</body>
+</html>

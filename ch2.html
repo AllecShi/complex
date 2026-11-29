@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章 解析函数 · 复变函数讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261129">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="本章目录"></nav>
+<article>
+<div class="eyebrow">第 2 章</div>
+<h1>解析函数</h1>
+<p class="lead">复变函数的导数和实函数写法一样，但 \(\Delta z\) 可以从平面上任意方向趋于 0，所以“可导”的要求比实函数苛刻得多。本章用柯西-黎曼（C-R）方程把这个要求翻译成 \(u\)、\(v\) 的偏导数条件，由此判断可导与解析；再说明解析函数的实部、虚部都是调和函数，已知实部可以求出整个解析函数。最后把指数、对数、幂、三角函数推广到复数，重点是哪些是多值的。第 3～5 章的积分理论都只对解析函数成立。</p>
+<div class="key"><b>本章学习目标</b> <a class="src" data-s="2"></a><br>① 理解可导与解析的区别　② 会用 C-R 方程判断函数在哪些点可导、在哪些区域解析，并求导数　③ 会验证调和函数，会由实部（或虚部）求解析函数　④ 掌握 \(e^z\)、\(\operatorname{Ln}z\)、\(z^\alpha\)、\(\sin z\)、\(\cos z\) 的定义和性质，会计算多值函数的全部值与主值，会解 \(\cos z=2\) 这类方程</div>
+
+<h2 id="deriv"><span class="n">2.1</span>可导与解析</h2>
+<p>设 \(w=f(z)\) 在 \(z_0\) 的邻域内有定义，如果极限 <a class="src" data-s="3"></a></p>
+<div class="formula boxed">\[ f'(z_0)=\lim_{\Delta z\to0}\frac{f(z_0+\Delta z)-f(z_0)}{\Delta z} \]</div>
+<p>存在且有限，就说 \(f\) 在 \(z_0\) 可导。形式与实函数相同，所以和、差、积、商、复合函数的求导法则全部照搬 <a class="src" data-s="9"></a> <a class="src" data-s="10"></a>，例如 \((z^n)'=nz^{n-1}\) <a class="src" data-s="7"></a>，\(\left(\frac1z\right)'=-\frac1{z^2}\) <a class="src" data-s="8"></a>。区别在于：\(\Delta z\) 可以沿任何方向趋于 0，极限必须与方向无关。可导必连续，可导与可微等价 <a class="src" data-s="5"></a> <a class="src" data-s="6"></a>。</p>
+<div class="panel fig"><svg id="dzF" class="wide" viewBox="0 0 640 250" role="img" aria-label="Δz 沿不同方向趋于 0"></svg>
+<div class="cap">课件例题 <a class="src" data-s="15"></a>：\(f(z)=x+2iy\)。\(\Delta z\) 沿水平方向（\(\Delta z=\Delta x\)）趋于 0，差商为 1；沿竖直方向（\(\Delta z=i\Delta y\)）趋于 0，差商为 2。两者不等，所以 \(f\) 处处不可导，尽管 \(u=x\)、\(v=2y\) 都是光滑函数。</div></div>
+<p><b>解析</b> <a class="src" data-s="11"></a>：\(f\) 在 \(z_0\) 的某个邻域内处处可导，称 \(f\) 在 \(z_0\) 解析；在区域 \(D\) 内每一点都解析，称 \(f\) 在 \(D\) 内解析。不解析的点叫<b>奇点</b>。在区域内“可导”和“解析”是一回事，但在一个点上不是：解析要求一整个邻域都可导。解析函数的和、差、积、商（分母不为零）、复合仍解析 <a class="src" data-s="12"></a>，所以多项式在全平面解析，有理分式除分母零点外解析。</p>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 2-1</span>有理函数的解析区域 <a class="src" data-s="13"></a></div>
+<p>求 \(f(z)=\dfrac{z+3}{4z^2-1}\) 的解析区域及导数。</p>
+<details class="figfold"><summary>配图：两个奇点 \(\pm\frac12\)（含解答数值）</summary><div class="fig"><svg id="ex21F" class="wide" viewBox="0 0 640 220" role="img" aria-label="例2-1"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>找奇点：</b>分子分母都是多项式，处处解析；分母 \(4z^2-1=0\) 的根 \(z=\pm\frac12\) 是奇点。</div>
+<div class="rs"><b>解析区域：</b>全平面除去 \(z=\pm\frac12\) 两点。</div>
+<div class="rs"><b>求导：</b>商的法则 \(f'(z)=\dfrac{(4z^2-1)-8z(z+3)}{(4z^2-1)^2}=\dfrac{-4z^2-24z-1}{(4z^2-1)^2}\)。数值：\(f'(0)=-1\)。</div>
+</div>
+</div>
+
+<h2 id="cr"><span class="n">2.2</span>柯西-黎曼方程</h2>
+<p>判断可导，不必每次求极限。设 \(f=u+iv\)，则 <a class="src" data-s="16"></a> <a class="src" data-s="17"></a>：</p>
+<div class="key"><b>定理（点可导的充要条件）</b>：\(f(z)=u+iv\) 在 \(z=x+iy\) 可导 \(\iff\) \(u\)、\(v\) 在 \((x,y)\) 可微，且满足柯西-黎曼方程
+\[ \frac{\partial u}{\partial x}=\frac{\partial v}{\partial y},\qquad \frac{\partial u}{\partial y}=-\frac{\partial v}{\partial x} \]
+实用判别：四个偏导数连续且满足 C-R 方程 \(\Rightarrow\) 可导。在区域 \(D\) 内处处如此 \(\Rightarrow\) 在 \(D\) 内解析 <a class="src" data-s="19"></a>。</div>
+<p>可导时导数可以用偏导数写出，四种写法任选（用 C-R 互相转换）<a class="src" data-s="18"></a>：</p>
+<div class="formula boxed">\[ f'(z)=u_x+iv_x=v_y-iu_y=u_x-iu_y=v_y+iv_x \]</div>
+<details class="deriv"><summary>推导过程：C-R 方程（让 \(\Delta z\) 分别沿水平、竖直方向趋于 0）</summary>
+<div class="fig"><svg id="crF" class="wide" viewBox="0 0 640 230" role="img" aria-label="C-R 方程推导"></svg><div class="cap">以 \(f=z^2\) 在 \(z_0=1+i\) 为例：\(u=x^2-y^2\)，\(v=2xy\)。两条路径都得到 \(f'(z_0)=2+2i=2z_0\)。</div></div>
+<div class="step"><b>①</b><div>沿水平方向：\(\Delta z=\Delta x\)。差商 \(\dfrac{\Delta u+i\Delta v}{\Delta x}\to u_x+iv_x\)。</div></div>
+<div class="step"><b>②</b><div>沿竖直方向：\(\Delta z=i\Delta y\)。差商 \(\dfrac{\Delta u+i\Delta v}{i\Delta y}\to\dfrac1i(u_y+iv_y)=v_y-iu_y\)。</div></div>
+<div class="step"><b>③</b><div>可导要求两者相等：实部 \(u_x=v_y\)，虚部 \(v_x=-u_y\)。这就是 C-R 方程（必要性）。充分性还要 \(u\)、\(v\) 可微，用全微分 \(\Delta u=u_x\Delta x+u_y\Delta y+o(|\Delta z|)\) 可证。</div></div>
+<div class="step"><b>④</b><div>数值：\(u_x=2x=2\)，\(v_y=2x=2\)；\(u_y=-2y=-2\)，\(v_x=2y=2\)。满足 \(u_x=v_y\)，\(u_y=-v_x\)。水平：\(u_x+iv_x=2+2i\)；竖直：\(v_y-iu_y=2+2i\)。</div></div>
+</details>
+<p>判断步骤：写出 \(u\)、\(v\)，求四个偏导数，看 C-R 方程在哪些点成立。</p>
+<ul>
+<li>在整个区域成立（偏导连续）→ 在该区域解析。</li>
+<li>只在一条曲线或几个孤立点上成立 → 只在这些点可导，但处处不解析（这些点的任何邻域里都有不可导的点）。</li>
+<li>处处不成立 → 处处不可导。含 \(\bar z\)、\(|z|\)、\(\operatorname{Re}z\)、\(\operatorname{Im}z\) 的函数一般不解析，可以先这样估计。</li>
+</ul>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 2-2</span>只在一条直线上可导 <a class="src" data-s="20"></a> <a class="src" data-s="21"></a></div>
+<p>讨论 (1) \(w=\bar z\)；(2) \(f(z)=x^2+iy^2\) 的可导性与解析性。</p>
+<details class="figfold"><summary>配图：C-R 方程成立的点集（含解答数值）</summary><div class="fig"><svg id="ex22F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例2-2"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1)</b> \(u=x\)，\(v=-y\)：\(u_x=1\)，\(v_y=-1\)，\(u_x\ne v_y\) 处处成立。所以 \(\bar z\) 处处不可导，处处不解析。</div>
+<div class="rs"><b>(2) 偏导数：</b>\(u=x^2\)，\(v=y^2\)：\(u_x=2x\)，\(u_y=0\)，\(v_x=0\)，\(v_y=2y\)，四个都连续。</div>
+<div class="rs"><b>(2) 代入 C-R：</b>\(u_y=-v_x\) 恒成立（都是 0）；\(u_x=v_y\) 要求 \(2x=2y\)，即 \(y=x\)。</div>
+<div class="rs"><b>(2) 结论：</b>只在直线 \(y=x\) 上可导，导数 \(f'=u_x+iv_x=2x\)（例如 \(f'(1+i)=2\)）。直线上任一点的邻域里都有直线外的点，所以处处不解析。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 2-3</span>处处解析的函数 <a class="src" data-s="22"></a></div>
+<p>讨论 \(f(z)=e^x(\cos y+i\sin y)\) 的可导性与解析性。</p>
+<details class="figfold"><summary>配图：在 \(z=1+\frac{\pi}{2}i\) 处验证（含解答数值）</summary><div class="fig"><svg id="ex23F" class="wide" viewBox="0 0 640 220" role="img" aria-label="例2-3"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>偏导数：</b>\(u=e^x\cos y\)，\(v=e^x\sin y\)。\(u_x=e^x\cos y\)，\(u_y=-e^x\sin y\)，\(v_x=e^x\sin y\)，\(v_y=e^x\cos y\)，都连续。</div>
+<div class="rs"><b>C-R：</b>\(u_x=v_y\)，\(u_y=-v_x\) 处处成立，所以 \(f\) 在全平面解析。</div>
+<div class="rs"><b>导数：</b>\(f'(z)=u_x+iv_x=e^x(\cos y+i\sin y)=f(z)\)。这个函数就是 2.4 节的 \(e^z\)，本例说明 \((e^z)'=e^z\)。数值：\(z=1+\frac\pi2i\) 时 \(f=f'=e\cdot i\approx2.718i\)。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 2-4</span>由解析性定常数 <a class="src" data-s="23"></a></div>
+<p>设 \(f(z)=(x^2+Axy+By^2)+i(Cx^2+Dxy+y^2)\) 在复平面内处处解析，求 \(A,B,C,D\)。</p>
+<details class="figfold"><summary>配图：系数比对与结果（含解答数值）</summary><div class="fig"><svg id="ex24F" class="wide" viewBox="0 0 640 220" role="img" aria-label="例2-4"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>偏导数：</b>\(u_x=2x+Ay\)，\(u_y=Ax+2By\)，\(v_x=2Cx+Dy\)，\(v_y=Dx+2y\)。</div>
+<div class="rs"><b>\(u_x=v_y\)：</b>\(2x+Ay=Dx+2y\) 对所有 \(x,y\) 成立，比较系数 \(D=2\)，\(A=2\)。</div>
+<div class="rs"><b>\(u_y=-v_x\)：</b>\(Ax+2By=-2Cx-Dy\)，比较系数 \(A=-2C\)，\(2B=-D\)，得 \(C=-1\)，\(B=-1\)。</div>
+<div class="rs"><b>检验：</b>\(f=(x^2+2xy-y^2)+i(-x^2+2xy+y^2)=(1-i)z^2\)，确实处处解析。</div>
+</div>
+</div>
+<div class="q" data-a="1"><div class="qt">函数 \(f(z)=x^2+iy^2\)（　）。</div><div class="opts"><button>(A) 在全平面解析</button><button>(B) 仅在直线 \(y=x\) 上可导，处处不解析</button><button>(C) 处处不可导</button><button>(D) 在直线 \(y=x\) 上解析</button></div><div class="qex">C-R 方程只在 \(y=x\) 上成立。解析要求一个邻域内都可导，一条直线不含任何邻域，所以处处不解析。</div></div>
+
+<h2 id="harm"><span class="n">2.3</span>调和函数与由实部求解析函数</h2>
+<p>满足拉普拉斯方程 \(\Delta u=u_{xx}+u_{yy}=0\) 且有二阶连续偏导数的函数叫<b>调和函数</b> <a class="src" data-s="26"></a>。</p>
+<div class="key"><b>定理</b> <a class="src" data-s="27"></a>：解析函数的实部和虚部都是调和函数。<br><b>共轭调和函数</b> <a class="src" data-s="28"></a>：若 \(u+iv\) 解析，称 \(v\) 是 \(u\) 的共轭调和函数。顺序不能换：\(v\) 是 \(u\) 的共轭，则 \(-u\) 是 \(v\) 的共轭（因为 \(v-iu=-i(u+iv)\) 解析）。任意两个调和函数拼在一起不一定解析，还要满足 C-R 方程 <a class="src" data-s="29"></a>。</div>
+<details class="deriv"><summary>推导过程：解析函数的实部是调和函数</summary>
+<div class="fig"><svg id="harmF" class="wide" viewBox="0 0 640 260" role="img" aria-label="z^2 的等值线"></svg><div class="cap">\(f=z^2\)：\(u=x^2-y^2\)（青绿，\(u=\pm1,\pm3\)），\(v=2xy\)（蓝，\(v=\pm1,\pm3\)）。两族曲线处处正交，这是 C-R 方程的几何意义：\(\nabla u\cdot\nabla v=u_xv_x+u_yv_y=0\)。</div></div>
+<div class="step"><b>①</b><div>由 C-R：\(u_x=v_y\)，\(u_y=-v_x\)。解析函数的导数仍解析（第 3 章），所以 \(u\)、\(v\) 有任意阶连续偏导数。</div></div>
+<div class="step"><b>②</b><div>第一式对 \(x\) 求导：\(u_{xx}=v_{yx}\)；第二式对 \(y\) 求导：\(u_{yy}=-v_{xy}\)。</div></div>
+<div class="step"><b>③</b><div>混合偏导连续则相等，\(v_{xy}=v_{yx}\)，相加得 \(u_{xx}+u_{yy}=0\)。同理 \(v_{xx}+v_{yy}=0\)。数值：\(u=x^2-y^2\)，\(u_{xx}=2\)，\(u_{yy}=-2\)，和为 0。</div></div>
+</details>
+<p>已知调和函数 \(u\)，求解析函数 \(f=u+iv\) 有三种方法 <a class="src" data-s="30"></a>：</p>
+<ol>
+<li><b>偏积分法</b>：由 \(v_y=u_x\) 对 \(y\) 积分得 \(v=\int u_x\,dy+\varphi(x)\)，再用 \(v_x=-u_y\) 定出 \(\varphi(x)\)。</li>
+<li><b>线积分法</b>：\(v=\displaystyle\int_{(x_0,y_0)}^{(x,y)}(-u_y\,dx+u_x\,dy)+C\)，取平行于坐标轴的折线路径。</li>
+<li><b>不定积分法</b>（最快）：\(f'(z)=u_x-iu_y\)，把右边的 \(x\) 换成 \(z\)、\(y\) 换成 0，得到 \(f'(z)\) 的表达式，再对 \(z\) 积分。</li>
+</ol>
+<p>结果带一个纯虚常数 \(iC\)（实部已经给定，只差虚部的常数）；题目给了 \(f(z_0)\) 的值，就用它定出 \(C\)。</p>
+<details class="deriv"><summary>推导过程：不定积分法为什么可以“\(x\to z,\ y\to0\)”</summary>
+<div class="fig nofig"><div class="cap">配图见下方例 2-5：\(f'(z)=3z^2\) 在实轴上就是 \(3x^2\)。</div></div>
+<div class="step"><b>①</b><div>\(f'(z)\) 是解析函数，它在实轴上（\(y=0\)）的值是 \(u_x(x,0)-iu_y(x,0)\)，这是 \(x\) 的一个具体表达式 \(g(x)\)。</div></div>
+<div class="step"><b>②</b><div>解析函数由它在一段实轴上的值唯一确定（唯一性定理）。\(g(z)\) 是解析函数，在实轴上与 \(f'\) 相等，所以 \(f'(z)=g(z)\)，即把 \(x\) 换成 \(z\)。</div></div>
+<div class="step"><b>③</b><div>实际操作时可以直接在 \(u_x-iu_y\) 中令 \(x=z\)、\(y=0\)。例：\(u_x-iu_y=3x^2-3y^2+6xyi\)，令 \(x=z,\ y=0\) 得 \(3z^2\)。</div></div>
+</details>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 2-5</span>已知实部求解析函数 <a class="src" data-s="31"></a>–<a class="src" data-s="33"></a></div>
+<p>验证 \(u=x^3-3xy^2\) 是调和函数，并求以它为实部的解析函数 \(f(z)\)，使 \(f(i)=-i\)。</p>
+<details class="figfold"><summary>配图：两种方法得到同一结果（含解答数值）</summary><div class="fig"><svg id="ex25F" class="wide" viewBox="0 0 640 250" role="img" aria-label="例2-5"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>验证调和：</b>\(u_{xx}=6x\)，\(u_{yy}=-6x\)，\(u_{xx}+u_{yy}=0\)。</div>
+<div class="rs"><b>偏积分法：</b>\(v_y=u_x=3x^2-3y^2\)，\(v=3x^2y-y^3+\varphi(x)\)。\(v_x=6xy+\varphi'(x)=-u_y=6xy\)，所以 \(\varphi'=0\)，\(\varphi=c\)。\(f=(x^3-3xy^2)+i(3x^2y-y^3+c)\)。</div>
+<div class="rs"><b>不定积分法：</b>\(f'=u_x-iu_y=3x^2-3y^2+6xyi\)，令 \(x=z,\ y=0\)：\(f'=3z^2\)，\(f=z^3+iC\)。</div>
+<div class="rs"><b>定常数：</b>\(f(i)=i^3+iC=-i+iC=-i\)，\(C=0\)。所以 \(f(z)=z^3\)。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 2-6</span>习题：已知实部求解析函数</div>
+<p>已知 \(u=2(x-1)y\)，求解析函数 \(f(z)=u+iv\)，使 \(f(2)=-i\)。</p>
+<details class="figfold"><summary>配图：结果在几个点的值（含解答数值）</summary><div class="fig"><svg id="ex26F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例2-6"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>偏导数：</b>\(u_x=2y\)，\(u_y=2(x-1)\)。\(u_{xx}+u_{yy}=0+0=0\)，是调和函数。</div>
+<div class="rs"><b>不定积分法：</b>\(f'(z)=u_x-iu_y=2y-2i(x-1)\)，令 \(x=z,\ y=0\)：\(f'(z)=-2i(z-1)\)。</div>
+<div class="rs"><b>积分：</b>\(f(z)=-i(z-1)^2+iC\)。\(f(2)=-i+iC=-i\)，\(C=0\)。</div>
+<div class="rs"><b>结论与检验：</b>\(f(z)=-i(z-1)^2\)。展开：\(-i[(x-1)^2-y^2+2i(x-1)y]=2(x-1)y-i[(x-1)^2-y^2]\)，实部正是 \(u\)，\(v=y^2-(x-1)^2\)。</div>
+</div>
+</div>
+<div class="myth"><b>常见误区：</b>求出 \(v\) 后忘了加常数，或者把常数加成实数 \(C\)。实部已经确定，能变的只有虚部，所以是 \(f=\cdots+iC\)。</div>
+
+<h2 id="elem"><span class="n">2.4</span>初等函数</h2>
+<p>复变初等函数的定义尽量与实函数保持一致，都从指数函数出发 <a class="src" data-s="37"></a>。</p>
+<h3>指数函数</h3>
+<div class="formula boxed">\[ e^z=e^{x+iy}=e^x(\cos y+i\sin y),\qquad |e^z|=e^x,\quad \operatorname{Arg}e^z=y+2k\pi \]</div>
+<p>性质 <a class="src" data-s="39"></a> <a class="src" data-s="40"></a>：全平面解析，\((e^z)'=e^z\)；\(e^z\ne0\)；\(e^{z_1}e^{z_2}=e^{z_1+z_2}\)；以 \(2\pi i\) 为周期：\(e^{z+2k\pi i}=e^z\)。这一点和实函数不同。映射关系 <a class="src" data-s="41"></a>：实部 \(x\) 决定模 \(e^x\)，虚部 \(y\) 决定辐角。竖直线 \(\operatorname{Re}z=a\) 变成圆 \(|w|=e^a\)，水平线 \(\operatorname{Im}z=b\) 变成射线 \(\arg w=b\)。</p>
+<div class="panel fig"><svg id="expF" class="wide" viewBox="0 0 640 250" role="img" aria-label="指数函数映射"></svg>
+<div class="cap">竖直线 \(x=\ln2\)（蓝）变成圆 \(|w|=2\)；水平线 \(y=\frac\pi3\)（琥珀）变成射线 \(\arg w=\frac\pi3\)。交点 \(z=\ln2+\frac\pi3i\) 变成 \(w=2e^{i\pi/3}=1+\sqrt3\,i\)。竖直线上 \(y\) 每增加 \(2\pi\)，像点绕圆一周回到原处，这就是周期 \(2\pi i\)。</div></div>
+
+<h3>对数函数</h3>
+<p>对数定义为指数的反函数：满足 \(e^w=z\)（\(z\ne0\)）的 \(w\) 叫 \(z\) 的对数 <a class="src" data-s="42"></a> <a class="src" data-s="43"></a>：</p>
+<div class="formula boxed">\[ \operatorname{Ln}z=\ln|z|+i\operatorname{Arg}z=\ln z+2k\pi i,\qquad \ln z=\ln|z|+i\arg z\ (\text{主值}) \]</div>
+<p>因为辐角多值，对数也多值，相邻两个值相差 \(2\pi i\)。主值 \(\ln z\) 在除去原点和负实轴的区域内解析，\((\ln z)'=\dfrac1z\) <a class="src" data-s="44"></a> <a class="src" data-s="45"></a>。负实轴是 \(\arg z\) 的跳跃处（从 \(\pi\) 跳到 \(-\pi\)），所以 \(\ln z\) 在那里不连续。</p>
+<div class="panel fig"><svg id="lnF" class="wide" viewBox="0 0 640 270" role="img" aria-label="对数函数"></svg>
+<div class="cap">左：\(\ln z\) 的解析区域，红色虚线是除去的负实轴。右：主值都落在带形 \(-\pi\lt\operatorname{Im}w\le\pi\) 内；\(\operatorname{Ln}(-1)\) 的其他值 \(-\pi i\)、\(3\pi i\) 在带形外，彼此相差 \(2\pi i\)。</div></div>
+<div class="myth"><b>常见误区：</b>\(\operatorname{Ln}(z_1z_2)=\operatorname{Ln}z_1+\operatorname{Ln}z_2\) 是集合相等 <a class="src" data-s="45"></a>；但 \(\operatorname{Ln}z^n=n\operatorname{Ln}z\) 不成立，\(\operatorname{Ln}z+\operatorname{Ln}z\ne2\operatorname{Ln}z\)（左边虚部是 \(2\arg z+2(k_1+k_2)\pi\)，右边只有 \(4k\pi\) 的间隔）。</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 2-7</span>求对数及主值 <a class="src" data-s="46"></a></div>
+<p>求 \(\operatorname{Ln}(-1)\)、\(\operatorname{Ln}(-i)\)、\(\operatorname{Ln}(1+i)\) 以及它们的主值。</p>
+<details class="figfold"><summary>配图：结果画在 \(w\) 平面上（见上图右半）</summary><div class="fig nofig"><div class="cap">三个主值都标在上方对数函数图的右半：\(\ln(-1)=\pi i\) 在带形上边界，\(\ln(-i)=-\frac\pi2i\)，\(\ln(1+i)\approx0.347+0.785i\)。</div></div></details>
+<div class="reveal">
+<div class="rs"><b>\(\operatorname{Ln}(-1)\)：</b>\(|-1|=1\)，\(\arg(-1)=\pi\)。\(\operatorname{Ln}(-1)=\ln1+i(\pi+2k\pi)=(2k+1)\pi i\)，主值 \(\pi i\)。</div>
+<div class="rs"><b>\(\operatorname{Ln}(-i)\)：</b>\(|-i|=1\)，\(\arg(-i)=-\frac\pi2\)。\(\operatorname{Ln}(-i)=-\frac\pi2i+2k\pi i\)，主值 \(-\frac\pi2i\)。</div>
+<div class="rs"><b>\(\operatorname{Ln}(1+i)\)：</b>\(|1+i|=\sqrt2\)，\(\arg=\frac\pi4\)。\(\operatorname{Ln}(1+i)=\ln\sqrt2+i\left(\frac\pi4+2k\pi\right)\)，主值 \(\frac12\ln2+\frac\pi4i\approx0.347+0.785i\)。负数在复数范围内有对数，这一点与实数不同。</div>
+</div>
+</div>
+
+<h3>幂函数</h3>
+<div class="formula boxed">\[ z^\alpha=e^{\alpha\operatorname{Ln}z}\quad(z\ne0) \]</div>
+<p>值的个数取决于 \(\alpha\) <a class="src" data-s="48"></a>–<a class="src" data-s="50"></a>：\(\alpha\) 为整数时单值；\(\alpha=\frac1n\) 时 \(n\) 个值（就是第 1 章的开方）；\(\alpha\) 为无理数或虚数时无穷多值。主值支在除去原点和负实轴的区域内解析，\((z^\alpha)'=\alpha z^{\alpha-1}\)。</p>
+<div class="ex">
+<div class="exh"><span class="tag">例 2-8</span>求 \(i^i\) 与 \(1^{\sqrt2}\) <a class="src" data-s="51"></a></div>
+<p>求 \(i^i\) 和 \(1^{\sqrt2}\) 的全部值。</p>
+<details class="figfold"><summary>配图：\(i^i\) 的值都是正实数（含解答数值）</summary><div class="fig"><svg id="ex28F" class="wide" viewBox="0 0 640 220" role="img" aria-label="例2-8"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>\(i^i\)：</b>\(\operatorname{Ln}i=i\left(\frac\pi2+2k\pi\right)\)，\(i^i=e^{i\operatorname{Ln}i}=e^{-(\frac\pi2+2k\pi)}\)，\(k=0,\pm1,\cdots\)。全是正实数，主值 \(e^{-\pi/2}\approx0.208\)。</div>
+<div class="rs"><b>\(1^{\sqrt2}\)：</b>\(\operatorname{Ln}1=2k\pi i\)，\(1^{\sqrt2}=e^{2\sqrt2k\pi i}=\cos(2\sqrt2k\pi)+i\sin(2\sqrt2k\pi)\)。\(\sqrt2\) 是无理数，这些值互不相同，有无穷多个，都在单位圆上。不能想当然地认为 \(1^\alpha=1\)。</div>
+</div>
+</div>
+
+<h3>三角函数与双曲函数</h3>
+<p>由欧拉公式 \(e^{iy}=\cos y+i\sin y\) 得到启发，定义 <a class="src" data-s="52"></a> <a class="src" data-s="56"></a>：</p>
+<div class="formula boxed">\[ \sin z=\frac{e^{iz}-e^{-iz}}{2i},\quad \cos z=\frac{e^{iz}+e^{-iz}}2,\quad \sinh z=\frac{e^z-e^{-z}}2,\quad \cosh z=\frac{e^z+e^{-z}}2 \]</div>
+<ul>
+<li>\(\sin z\)、\(\cos z\) 全平面解析，周期 \(2\pi\)，求导公式和三角恒等式（和角公式、\(\sin^2z+\cos^2z=1\)）照搬 <a class="src" data-s="53"></a>。</li>
+<li>零点和实函数一样：\(\sin z=0\iff z=k\pi\)，\(\cos z=0\iff z=\frac\pi2+k\pi\)。</li>
+<li>关系式：\(\cos iy=\cosh y\)，\(\sin iy=i\sinh y\)。</li>
+<li><b>无界</b>：\(|\sin z|\le1\) 不再成立。</li>
+</ul>
+<div class="panel fig"><svg id="sinF" class="wide" viewBox="0 0 640 250" role="img" aria-label="sin z 无界"></svg>
+<div class="cap">沿虚轴 \(z=iy\)：\(|\sin iy|=\sinh y\)，\(|\cos iy|=\cosh y\)，随 \(y\) 指数增长。\(|\sin i|\approx1.175\)，\(|\sin3i|\approx10.0\)。实轴上 \(|\sin x|\le1\)（灰色虚线）的结论在复平面上不成立。</div></div>
+<div class="ex">
+<div class="exh"><span class="tag">例 2-9</span>按定义求值 <a class="src" data-s="54"></a></div>
+<p>求 \(\cos i\) 和 \(\sin(1+2i)\)。</p>
+<details class="figfold"><summary>配图：两个值的位置（含解答数值）</summary><div class="fig"><svg id="ex29F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例2-9"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>\(\cos i\)：</b>\(\cos i=\dfrac{e^{i\cdot i}+e^{-i\cdot i}}2=\dfrac{e^{-1}+e}2=\cosh1\approx1.543\)。是实数，但大于 1；不要当成实数的 \(\cos1\approx0.540\)。</div>
+<div class="rs"><b>\(\sin(1+2i)\)：</b>\(\dfrac{e^{i(1+2i)}-e^{-i(1+2i)}}{2i}=\dfrac{e^{-2}(\cos1+i\sin1)-e^2(\cos1-i\sin1)}{2i}\)。</div>
+<div class="rs"><b>整理：</b>\(\sin(1+2i)=\dfrac{e^2+e^{-2}}2\sin1+i\,\dfrac{e^2-e^{-2}}2\cos1=\sin1\cosh2+i\cos1\sinh2\approx3.166+1.960i\)。</div>
+</div>
+</div>
+
+<h3>反三角函数</h3>
+<p>由 \(z=\cos w\) 解出 \(w\)：令 \(t=e^{iw}\)，得 \(t^2-2zt+1=0\)，\(t=z+\sqrt{z^2-1}\)，取对数 <a class="src" data-s="55"></a>。反三角、反双曲函数都是多值的，用对数表示：</p>
+<div class="formula">\[ \operatorname{Arccos}z=-i\operatorname{Ln}\big(z+\sqrt{z^2-1}\big),\quad \operatorname{Arcsin}z=-i\operatorname{Ln}\big(iz+\sqrt{1-z^2}\big),\quad \operatorname{Arsinh}z=\operatorname{Ln}\big(z+\sqrt{z^2+1}\big) \]</div>
+<div class="ex">
+<div class="exh"><span class="tag">例 2-10</span>解方程 \(\cos z=2\)</div>
+<p>求方程 \(\cos z=2\) 的全部解。</p>
+<details class="figfold"><summary>配图：解在复平面上的分布（含解答数值）</summary><div class="fig"><svg id="ex210F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例2-10"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>换元：</b>令 \(t=e^{iz}\)，\(\cos z=\dfrac{t+t^{-1}}2=2\)，即 \(t^2-4t+1=0\)，\(t=2\pm\sqrt3\)。</div>
+<div class="rs"><b>取对数：</b>\(iz=\operatorname{Ln}(2\pm\sqrt3)=\ln(2\pm\sqrt3)+2k\pi i\)。注意 \((2+\sqrt3)(2-\sqrt3)=1\)，所以 \(\ln(2-\sqrt3)=-\ln(2+\sqrt3)\)。</div>
+<div class="rs"><b>结论：</b>\(z=2k\pi\mp i\ln(2+\sqrt3)\approx2k\pi\pm1.317i\)，\(k=0,\pm1,\cdots\)。验证：\(\cos(1.317i)=\cosh1.317\approx2.00\)。实数范围内 \(\cos x=2\) 无解，复数范围内有无穷多解。</div>
+</div>
+</div>
+<div class="q" data-a="3"><div class="qt">下列说法正确的是（　）。</div><div class="opts"><button>(A) \(|\sin z|\le1\) 对一切复数 \(z\) 成立</button><button>(B) \(\operatorname{Ln}z^2=2\operatorname{Ln}z\)</button><button>(C) \(e^z\) 以 \(2\pi\) 为周期</button><button>(D) \(e^z\ne0\)</button></div><div class="qex">\(|e^z|=e^x\gt0\)。(A) \(|\sin i|\approx1.175\)；(B) 两边虚部的间隔不同；(C) 周期是 \(2\pi i\)。</div></div>
+
+</article>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261129"></script>
+<script src="assets/ch2.js?v=20261129"></script>
+</body>
+</html>

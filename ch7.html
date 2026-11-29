@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第7章 解析函数在平面场的应用 · 复变函数讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261129">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="本章目录"></nav>
+<article>
+<div class="eyebrow">第 7 章</div>
+<h1>解析函数在平面场的应用</h1>
+<p class="lead">这一章教材标 *，课件没有讲，篇幅从简。本章只要会一件事：给出复势 \(f(z)\)，写出速度（或场强）、势函数、流函数以及等势线、流线。反过来，由势函数 \(u\) 求复势，就是第 2 章的“已知实部求解析函数”。复杂边界的场，先用第 6 章的共形映射把区域变成带形或上半平面，在新区域里写出简单复势，再复合回去。</p>
+<div class="key"><b>本章学习目标</b><br>① 知道无源无旋的平面场对应一个解析函数（复势）　② 会由复势求速度、场强，写出等势线与流线　③ 记住均匀流、角形区域流动、点源、涡流四种典型复势</div>
+
+<h2 id="field"><span class="n">7.1</span>平面向量场与复势</h2>
+<ul>
+<li>平面向量 \(\boldsymbol A=A_x\boldsymbol i+A_y\boldsymbol j\) 可以写成复数 \(A=A_x+iA_y\)。</li>
+<li>无源（\(\operatorname{div}\boldsymbol A=0\)）→ 存在流函数 \(v\)；无旋（\(\operatorname{rot}\boldsymbol A=0\)）→ 存在势函数 \(u\)，\(\operatorname{grad}u=\boldsymbol A\)。</li>
+<li>既无源又无旋时，\(u\)、\(v\) 满足 C-R 方程，\(f(z)=u+iv\) 解析，称为<b>复势</b>。</li>
+<li>等势线 \(u=C_1\) 与流线 \(v=C_2\) 处处正交（第 2 章 \(z^2\) 的等值线图就是一个例子）。</li>
+</ul>
+<details class="deriv"><summary>推导过程：为什么 \(u\)、\(v\) 满足 C-R 方程</summary>
+<div class="fig nofig"><div class="cap">配图见下方 7.2 节角形区域流动：青绿是流线，灰色虚线是等势线，处处正交。</div></div>
+<div class="step"><b>①</b><div>无旋：\(\dfrac{\partial A_y}{\partial x}-\dfrac{\partial A_x}{\partial y}=0\)，所以存在 \(u\)，\(u_x=A_x\)，\(u_y=A_y\)。</div></div>
+<div class="step"><b>②</b><div>无源：\(\dfrac{\partial A_x}{\partial x}+\dfrac{\partial A_y}{\partial y}=0\)，即 \(\dfrac{\partial(-A_y)}{\partial y}=\dfrac{\partial A_x}{\partial x}\)，所以存在 \(v\)，\(v_x=-A_y\)，\(v_y=A_x\)。</div></div>
+<div class="step"><b>③</b><div>比较：\(u_x=A_x=v_y\)，\(u_y=A_y=-v_x\)，正是 C-R 方程。数值：\(f=z^2\)，\(u=x^2-y^2\)，\(v=2xy\)，\(u_x=2x=v_y\)，\(u_y=-2y=-v_x\)。</div></div>
+</details>
+
+<h2 id="vel"><span class="n">7.2</span>由复势求场</h2>
+<div class="formula boxed">\[ A=A_x+iA_y=\overline{f'(z)},\qquad |A|=|f'(z)| \]</div>
+<ul>
+<li>流体流速场：复势 \(f=\varphi+i\psi\)，\(\varphi\) 为势函数，\(\psi\) 为流函数，速度 \(v=\overline{f'(z)}\)。</li>
+<li>静电场：复势的实部是力函数，虚部是势函数（电位），场强 \(E=-i\,\overline{f'(z)}\)。</li>
+<li>热流场：复势 \(f=\varphi+i\psi\)，\(\varphi\) 为温度函数，\(\psi\) 为热流函数，热流向量 \(Q=-k\,\overline{f'(z)}\)。</li>
+</ul>
+<p>解题步骤：① 算 \(f'(z)\)，取共轭得到速度（静电场再乘 \(-i\)）；② 把 \(f\) 拆成实部和虚部，写出势函数和流函数；③ 令它们等于常数，得到等势线和流线；④ \(f'=0\) 的点是驻点（速度为 0），\(f\) 的奇点是源、汇或涡点。</p>
+<details class="deriv"><summary>推导过程：速度为什么是 \(\overline{f'(z)}\)</summary>
+<div class="fig nofig"><div class="cap">配图见下方例 7-1：\(z=1+i\) 处速度 \(\overline{f'}=2-2i\)。</div></div>
+<div class="step"><b>①</b><div>\(f'(z)=u_x+iv_x\)。由 7.1 节，\(u_x=A_x\)，\(v_x=-A_y\)，所以 \(f'(z)=A_x-iA_y\)。</div></div>
+<div class="step"><b>②</b><div>取共轭：\(\overline{f'(z)}=A_x+iA_y=A\)。模相同：\(|A|=|f'|\)。</div></div>
+</details>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 7-1</span>角形区域内的流动</div>
+<p>复势 \(f(z)=z^2\)，求第一象限内的速度场、流线和等势线，并求 \(z=1+i\) 处的速度。</p>
+<div class="panel fig"><svg id="cornerF" class="wide" viewBox="0 0 640 270" role="img" aria-label="角形区域流动"></svg>
+<div class="cap">流线 \(xy=c\)（青绿，\(c=0.5,1,2\)），等势线 \(x^2-y^2=c\)（灰色虚线）。流体沿 \(y\) 轴流下、沿 \(x\) 轴流出，原点是驻点。红色箭头是 \(1+i\) 处的速度 \(2-2i\)。</div></div>
+<div class="reveal">
+<div class="rs"><b>速度：</b>\(f'(z)=2z\)，\(v=\overline{2z}=2x-2iy\)，即 \(v_x=2x\)，\(v_y=-2y\)。</div>
+<div class="rs"><b>流线与等势线：</b>\(f=(x^2-y^2)+i\,2xy\)。流线 \(2xy=c\)，是以坐标轴为渐近线的双曲线；坐标轴本身（\(c=0\)）也是流线，相当于两面墙。等势线 \(x^2-y^2=c\)。</div>
+<div class="rs"><b>\(z=1+i\) 处：</b>\(v=2-2i\)，速率 \(|f'|=2\sqrt2\approx2.83\)，方向向右下 \(45^\circ\)，沿流线 \(xy=1\)。驻点：\(f'=0\Rightarrow z=0\)。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 7-2</span>绕圆柱的流动</div>
+<p>复势 \(f(z)=z+\dfrac1z\)（\(|z|\gt1\)），求驻点、\(z=i\) 处的速度，并说明单位圆是流线。</p>
+<details class="figfold"><summary>配图：流线绕过单位圆（含解答数值）</summary><div class="fig"><svg id="cylF" class="wide" viewBox="0 0 640 260" role="img" aria-label="例7-2"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>流函数：</b>\(\dfrac1z=\dfrac{\bar z}{|z|^2}\)，\(\psi=\operatorname{Im}f=y-\dfrac{y}{x^2+y^2}\)。在单位圆上 \(x^2+y^2=1\)，\(\psi=0\)；实轴上 \(y=0\)，\(\psi=0\)。所以单位圆和实轴组成流线 \(\psi=0\)，流体不穿过圆柱表面。</div>
+<div class="rs"><b>驻点：</b>\(f'=1-\dfrac1{z^2}=0\Rightarrow z=\pm1\)，在圆柱的前后两点。</div>
+<div class="rs"><b>\(z=i\) 处：</b>\(f'(i)=1-\dfrac1{i^2}=2\)，速度 \(\overline{2}=2\)，向右，是远处流速 1 的 2 倍。远处 \(f'\to1\)，是沿 \(x\) 正向速度为 1 的均匀流。</div>
+</div>
+</div>
+
+<h2 id="typ"><span class="n">7.3</span>典型复势</h2>
+<div class="tbl"><table><tr><th>复势 \(f(z)\)</th><th>场的类型</th><th>流线</th><th>等势线</th></tr>
+<tr><td>\(az\)（\(a\gt0\)）</td><td>沿 \(x\) 正向的均匀流，速度 \(a\)</td><td>\(y=c\)</td><td>\(x=c\)</td></tr>
+<tr><td>\(z^2\)</td><td>角形区域（如第一象限）内的流动</td><td>\(2xy=c\)</td><td>\(x^2-y^2=c\)</td></tr>
+<tr><td>\(\ln z\)</td><td>原点处的点源</td><td>射线 \(\arg z=c\)</td><td>圆 \(|z|=c\)</td></tr>
+<tr><td>\(i\operatorname{Ln}z\)</td><td>原点处的涡流（环量 \(-2\pi\)）</td><td>圆 \(|z|=c\)</td><td>射线</td></tr></table></div>
+<div class="grid2">
+<div class="panel"><svg id="srcF" viewBox="0 0 300 250" role="img" aria-label="点源"></svg><div class="cap">点源 \(\ln z\)：速度 \(\overline{1/z}=\dfrac{z}{|z|^2}\)，沿半径向外，大小 \(\dfrac1r\)。\(r=2\) 处速率 0.5。</div></div>
+<div class="panel"><svg id="vortF" viewBox="0 0 300 250" role="img" aria-label="涡流"></svg><div class="cap">涡流 \(i\operatorname{Ln}z\)：速度 \(\overline{i/z}=-\dfrac{iz}{|z|^2}\)，沿圆周顺时针，大小 \(\dfrac1r\)。</div></div>
+</div>
+<div class="q" data-a="0"><div class="qt">复势 \(f(z)=3z\) 表示的流动，速度为（　）。</div><div class="opts"><button>(A) 沿 \(x\) 正向，大小 3</button><button>(B) 沿 \(y\) 正向，大小 3</button><button>(C) 沿 \(x\) 负向，大小 3</button><button>(D) 原点处的点源</button></div><div class="qex">\(f'=3\)，\(v=\overline3=3\)，沿 \(x\) 正向。流线 \(\operatorname{Im}(3z)=3y=c\)，是水平线。</div></div>
+</article>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261129"></script>
+<script src="assets/ch7.js?v=20261129"></script>
+</body>
+</html>

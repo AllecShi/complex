@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第9章 拉普拉斯变换 · 复变函数讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261129">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="本章目录"></nav>
+<article>
+<div class="eyebrow">第 9 章</div>
+<h1>拉普拉斯变换</h1>
+<p class="lead">傅里叶变换要求函数绝对可积，\(1\)、\(t\)、\(e^{at}\) 这些最常见的函数都不满足。拉普拉斯变换先把 \(t\lt0\) 的部分补零，再乘衰减因子 \(e^{-\beta t}\)，于是几乎所有工程中的函数都有变换，结果都是 \(s\) 的分式函数。它的主战场是解微分方程：微分性质把方程变成代数方程，解出像函数后用部分分式或留数求逆变换。</p>
+<div class="key"><b>本章学习目标</b> <a class="src" data-s="2"></a><br>① 记住常用函数的拉氏变换　② 会用线性、位移、延迟、微分、积分、卷积性质求变换和逆变换　③ 会用部分分式查表、留数法求逆变换　④ 会用拉氏变换解常系数线性微分方程（组）</div>
+
+<h2 id="def"><span class="n">9.1</span>定义与常用变换</h2>
+<p>对 \(f(t)u(t)e^{-\beta t}\) 作傅里叶变换，记 \(s=\beta+j\omega\)，就得到拉氏变换 <a class="src" data-s="5"></a>–<a class="src" data-s="7"></a>：</p>
+<div class="formula boxed">\[ F(s)=\mathscr L[f(t)]=\int_0^{+\infty}f(t)e^{-st}dt,\qquad s=\beta+j\omega \]</div>
+<ul>
+<li>存在条件 <a class="src" data-s="10"></a>：\(f\) 在 \(t\ge0\) 的任一有限区间上分段连续，且 \(|f(t)|\le Me^{ct}\)（指数级增长）。此时 \(F(s)\) 在 \(\operatorname{Re}s\gt c\) 内存在且解析 <a class="src" data-s="11"></a>。</li>
+<li>约定 \(t\lt0\) 时 \(f(t)=0\)，所以拉氏变换的结果都隐含乘了 \(u(t)\)。</li>
+</ul>
+<div class="panel fig"><svg id="dampF" class="wide" viewBox="0 0 640 240" role="img" aria-label="衰减因子"></svg>
+<div class="cap">\(f(t)=e^{t}\) 不满足傅里叶变换的条件；乘上 \(e^{-\beta t}\)（取 \(\beta=2\)）后变成 \(e^{-t}\)，积分收敛。所以 \(\mathscr L[e^{t}]=\dfrac1{s-1}\) 在 \(\operatorname{Re}s\gt1\) 内存在 <a class="src" data-s="8"></a>。</div></div>
+<p>常用变换对 <a class="src" data-s="12"></a>–<a class="src" data-s="16"></a>：</p>
+<div class="tbl"><table><tr><th>\(f(t)\)</th><th>\(F(s)\)</th><th>\(f(t)\)</th><th>\(F(s)\)</th></tr>
+<tr><td>\(\delta(t)\)</td><td>\(1\)</td><td>\(u(t)\) 或 1</td><td>\(\dfrac1s\)</td></tr>
+<tr><td>\(t^m\)（\(m\) 为正整数）</td><td>\(\dfrac{m!}{s^{m+1}}\)</td><td>\(e^{at}\)</td><td>\(\dfrac1{s-a}\)</td></tr>
+<tr><td>\(t^me^{at}\)</td><td>\(\dfrac{m!}{(s-a)^{m+1}}\)</td><td>\(\sin kt\)</td><td>\(\dfrac k{s^2+k^2}\)</td></tr>
+<tr><td>\(\cos kt\)</td><td>\(\dfrac s{s^2+k^2}\)</td><td>\(\sinh kt\)</td><td>\(\dfrac k{s^2-k^2}\)</td></tr>
+<tr><td>\(\cosh kt\)</td><td>\(\dfrac s{s^2-k^2}\)</td><td>\(e^{at}\sin kt\)</td><td>\(\dfrac k{(s-a)^2+k^2}\)</td></tr>
+<tr><td>\(e^{at}\cos kt\)</td><td>\(\dfrac{s-a}{(s-a)^2+k^2}\)</td><td>\(t\sin kt\)</td><td>\(\dfrac{2ks}{(s^2+k^2)^2}\)</td></tr>
+<tr><td>\(t\cos kt\)</td><td>\(\dfrac{s^2-k^2}{(s^2+k^2)^2}\)</td><td></td><td></td></tr></table></div>
+<details class="deriv"><summary>推导过程：\(\mathscr L[e^{at}]\)、\(\mathscr L[\cos kt]\) 与 \(\mathscr L[t^m]\)</summary>
+<div class="fig nofig"><div class="cap">配图见上方衰减因子图：\(\operatorname{Re}s\gt a\) 时 \(e^{(a-s)t}\to0\)。</div></div>
+<div class="step"><b>①</b><div>\(\int_0^{+\infty}e^{at}e^{-st}dt=\dfrac{e^{(a-s)t}}{a-s}\Big|_0^{+\infty}=\dfrac1{s-a}\)（\(\operatorname{Re}s\gt\operatorname{Re}a\)）<a class="src" data-s="8"></a>。\(a=0\) 得 \(\mathscr L[1]=\frac1s\)。</div></div>
+<div class="step"><b>②</b><div>\(\cos kt=\frac12(e^{jkt}+e^{-jkt})\)：\(\mathscr L=\dfrac12\left(\dfrac1{s-jk}+\dfrac1{s+jk}\right)=\dfrac s{s^2+k^2}\) <a class="src" data-s="14"></a>。</div></div>
+<div class="step"><b>③</b><div>分部积分：\(\mathscr L[t^m]=\dfrac ms\mathscr L[t^{m-1}]=\cdots=\dfrac{m!}{s^m}\mathscr L[1]=\dfrac{m!}{s^{m+1}}\) <a class="src" data-s="13"></a>。</div></div>
+</details>
+
+<h2 id="prop"><span class="n">9.2</span>拉氏变换的性质</h2>
+<div class="tbl"><table><tr><th>性质</th><th>公式</th></tr>
+<tr><td>线性 <a class="src" data-s="20"></a></td><td>\(\mathscr L[\alpha f+\beta g]=\alpha F+\beta G\)</td></tr>
+<tr><td>相似 <a class="src" data-s="22"></a></td><td>\(\mathscr L[f(at)]=\dfrac1aF\left(\dfrac sa\right)\)，\(a\gt0\)</td></tr>
+<tr><td>位移 <a class="src" data-s="26"></a></td><td>\(\mathscr L[e^{at}f(t)]=F(s-a)\)</td></tr>
+<tr><td>延迟 <a class="src" data-s="24"></a></td><td>\(\mathscr L[f(t-\tau)u(t-\tau)]=e^{-s\tau}F(s)\)，\(\tau\gt0\)</td></tr>
+<tr><td>微分 <a class="src" data-s="28"></a></td><td>\(\mathscr L[f'(t)]=sF(s)-f(0)\)，\(\mathscr L[f''(t)]=s^2F(s)-sf(0)-f'(0)\)<br>一般 \(\mathscr L[f^{(n)}]=s^nF-s^{n-1}f(0)-s^{n-2}f'(0)-\cdots-f^{(n-1)}(0)\)</td></tr>
+<tr><td>像函数微分 <a class="src" data-s="30"></a></td><td>\(\mathscr L[t^nf(t)]=(-1)^nF^{(n)}(s)\)</td></tr>
+<tr><td>积分 <a class="src" data-s="35"></a></td><td>\(\mathscr L\left[\int_0^tf(\tau)d\tau\right]=\dfrac{F(s)}s\)</td></tr>
+<tr><td>像函数积分 <a class="src" data-s="37"></a></td><td>\(\mathscr L\left[\dfrac{f(t)}t\right]=\displaystyle\int_s^\infty F(s)\,ds\)</td></tr>
+<tr><td>卷积 <a class="src" data-s="42"></a></td><td>\(\mathscr L[f_1*f_2]=F_1(s)F_2(s)\)，\(f_1*f_2=\displaystyle\int_0^tf_1(\tau)f_2(t-\tau)d\tau\)</td></tr></table></div>
+<details class="deriv"><summary>推导过程：微分性质</summary>
+<div class="fig nofig"><div class="cap">配图见下方 9.4 节：微分方程两边取变换后，初值 \(f(0)\)、\(f'(0)\) 自动进入代数方程。</div></div>
+<div class="step"><b>①</b><div>分部积分：\(\int_0^{+\infty}f'(t)e^{-st}dt=f(t)e^{-st}\Big|_0^{+\infty}+s\int_0^{+\infty}f(t)e^{-st}dt\)。</div></div>
+<div class="step"><b>②</b><div>\(\operatorname{Re}s\) 足够大时 \(f(t)e^{-st}\to0\)，边界项只剩 \(-f(0)\)，所以 \(\mathscr L[f']=sF(s)-f(0)\)。</div></div>
+<div class="step"><b>③</b><div>对 \(f'\) 再用一次：\(\mathscr L[f'']=s\mathscr L[f']-f'(0)=s^2F-sf(0)-f'(0)\)。例：\(f=t^m\)，\(f^{(m)}=m!\)，前 \(m\) 阶导数在 0 处都为 0，\(\mathscr L[m!]=s^m\mathscr L[t^m]\)，又得 \(\frac{m!}{s^{m+1}}\) <a class="src" data-s="29"></a>。</div></div>
+</details>
+<div class="myth"><b>常见误区：</b>用微分性质别漏初值项。延迟性质的结果要带 \(u(t-\tau)\)：\(\mathscr L^{-1}\left[\dfrac{e^{-s}}{s-1}\right]=e^{t-1}u(t-1)\)，不能先把函数化简再变换。</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 9-1</span>用性质求变换 <a class="src" data-s="31"></a> <a class="src" data-s="33"></a> <a class="src" data-s="36"></a></div>
+<p>求 (1) \(\mathscr L[t\sin\omega t]\)；(2) \(\mathscr L[te^{-3t}\sin2t]\)；(3) \(\mathscr L\left[\int_0^tt\sin2t\,dt\right]\)。</p>
+<details class="figfold"><summary>配图：(2) 的像原函数（含解答数值）</summary><div class="fig"><svg id="ex91F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例9-1"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1) 像函数微分：</b>\(\mathscr L[t\sin\omega t]=-\dfrac{d}{ds}\dfrac\omega{s^2+\omega^2}=\dfrac{2\omega s}{(s^2+\omega^2)^2}\)。</div>
+<div class="rs"><b>(2) 先位移再求导：</b>\(\mathscr L[e^{-3t}\sin2t]=\dfrac2{(s+3)^2+4}\)；\(\mathscr L[te^{-3t}\sin2t]=-\dfrac d{ds}\dfrac2{(s+3)^2+4}=\dfrac{4(s+3)}{[(s+3)^2+4]^2}\)。</div>
+<div class="rs"><b>(3) 先微分后积分：</b>\(\mathscr L[t\sin2t]=\dfrac{4s}{(s^2+4)^2}\)，积分性质除以 \(s\)：\(\dfrac4{(s^2+4)^2}\)。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 9-2</span>用拉氏变换计算广义积分 <a class="src" data-s="38"></a> <a class="src" data-s="45"></a>–<a class="src" data-s="47"></a></div>
+<p>计算 (1) \(\displaystyle\int_0^{+\infty}\frac{\sin t}tdt\)；(2) \(\displaystyle\int_0^{+\infty}e^{-3t}\cos2t\,dt\)；(3) \(\displaystyle\int_0^{+\infty}\frac{1-\cos t}te^{-t}dt\)。</p>
+<details class="figfold"><summary>配图：\(\frac{\sin t}t\) 的积分值为 \(\frac\pi2\)（含解答数值）</summary><div class="fig"><svg id="ex92F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例9-2"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>思路：</b>\(\int_0^{+\infty}f(t)e^{-st}dt=F(s)\)，取特殊的 \(s\)：\(\int_0^\infty f\,dt=F(0)\)，\(\int_0^\infty\frac{f}tdt=\int_0^\infty F(s)ds\)，\(\int_0^\infty e^{-at}f\,dt=F(a)\)。</div>
+<div class="rs"><b>(1)</b> \(\mathscr L\left[\frac{\sin t}t\right]=\int_s^\infty\frac{ds}{1+s^2}=\operatorname{arccot}s\)，令 \(s=0\) 得 \(\frac\pi2\)。</div>
+<div class="rs"><b>(2)</b> \(\mathscr L[\cos2t]=\frac s{s^2+4}\)，取 \(s=3\)：\(\frac3{13}\)。</div>
+<div class="rs"><b>(3)</b> \(\mathscr L[1-\cos t]=\frac1{s(s^2+1)}\)，\(\mathscr L\left[\frac{1-\cos t}t\right]=\int_s^\infty\frac{ds}{s(s^2+1)}=\frac12\ln\frac{s^2+1}{s^2}\)，取 \(s=1\)：\(\frac12\ln2\approx0.347\)。</div>
+</div>
+</div>
+
+<h2 id="inv"><span class="n">9.3</span>拉氏逆变换</h2>
+<p>反演积分公式 <a class="src" data-s="49"></a>–<a class="src" data-s="51"></a>：\(f(t)=\dfrac1{2\pi j}\displaystyle\int_{\beta-j\infty}^{\beta+j\infty}F(s)e^{st}ds\)。实际计算用三种方法：</p>
+<ol>
+<li><b>部分分式 + 查表</b>（最常用）<a class="src" data-s="53"></a>–<a class="src" data-s="55"></a>：二次因式配方成 \((s-a)^2+k^2\)，再拆成 \(e^{at}\cos kt\) 与 \(e^{at}\sin kt\) 两项。</li>
+<li><b>留数法</b>（\(F\) 为有理真分式时最稳）<a class="src" data-s="52"></a>：
+\[ f(t)=\sum_k\operatorname{Res}\big[F(s)e^{st},s_k\big],\qquad t\gt0 \]
+对 \(F\) 的所有奇点求和。一阶极点用 \(\dfrac{P(s_k)}{Q'(s_k)}e^{s_kt}\)，高阶极点用第 5 章的 \(m\) 阶公式（对 \(s\) 求导时连 \(e^{st}\) 一起求）。</li>
+<li><b>卷积法</b>：\(F=F_1F_2\) 且 \(F_1\)、\(F_2\) 的逆变换已知，则 \(f=f_1*f_2\)。</li>
+</ol>
+<details class="deriv"><summary>推导过程：留数法的来源</summary>
+<div class="fig"><svg id="bromF" class="wide" viewBox="0 0 640 240" role="img" aria-label="反演积分围线"></svg><div class="cap">以 \(F(s)=\dfrac{5s-1}{(s+1)(s-2)}\) 为例：竖直线 \(\operatorname{Re}s=\beta\)（\(\beta\gt2\)）加左边的大圆弧，把所有极点 \(-1\)、\(2\) 围在里面 <a class="src" data-s="61"></a>。</div></div>
+<div class="step"><b>①</b><div>竖直线 \(\operatorname{Re}s=\beta\) 取在所有奇点右边。补上左侧的大圆弧 \(C_R\)，构成闭路。</div></div>
+<div class="step"><b>②</b><div>\(F\) 是真分式，\(t\gt0\) 时若尔当引理保证圆弧上的积分随 \(R\to\infty\) 趋于 0。</div></div>
+<div class="step"><b>③</b><div>由留数定理，\(\dfrac1{2\pi j}\oint F(s)e^{st}ds=\sum\operatorname{Res}[F(s)e^{st},s_k]\)，即得公式。数值：\(\operatorname{Res}_{-1}=\dfrac{5s-1}{s-2}e^{st}\Big|_{-1}=2e^{-t}\)，\(\operatorname{Res}_2=\dfrac{5s-1}{s+1}e^{st}\Big|_2=3e^{2t}\)。</div></div>
+</details>
+<div class="ex">
+<div class="exh"><span class="tag">例 9-3</span>两种方法求逆变换 <a class="src" data-s="56"></a>–<a class="src" data-s="59"></a></div>
+<p>求 (1) \(\mathscr L^{-1}\left[\dfrac{5s-1}{(s+1)(s-2)}\right]\)；(2) \(\mathscr L^{-1}\left[\dfrac1{(s-2)(s-1)^2}\right]\)。</p>
+<details class="figfold"><summary>配图：(2) 的像原函数（含解答数值）</summary><div class="fig"><svg id="ex93F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例9-3"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1) 部分分式：</b>\(\dfrac{5s-1}{(s+1)(s-2)}=\dfrac2{s+1}+\dfrac3{s-2}\)，\(f=2e^{-t}+3e^{2t}\)。留数法的结果见上面的推导，相同。</div>
+<div class="rs"><b>(2) 部分分式：</b>\(\dfrac1{(s-2)(s-1)^2}=\dfrac1{s-2}-\dfrac1{s-1}-\dfrac1{(s-1)^2}\)，查表 \(\mathscr L^{-1}\left[\frac1{(s-a)^2}\right]=te^{at}\)，\(f=e^{2t}-e^t-te^t\)。</div>
+<div class="rs"><b>(2) 留数法：</b>\(s=2\) 一阶：\(\dfrac{e^{st}}{(s-1)^2}\Big|_2=e^{2t}\)；\(s=1\) 二阶：\(\left(\dfrac{e^{st}}{s-2}\right)'\Big|_1=\dfrac{te^{st}(s-2)-e^{st}}{(s-2)^2}\Big|_1=-te^t-e^t\)。合计相同。检验：\(f(0)=1-1-0=0\)。</div>
+</div>
+</div>
+<div class="ex">
+<div class="exh"><span class="tag">例 9-4</span>卷积法 <a class="src" data-s="43"></a></div>
+<p>求 \(\mathscr L^{-1}\left[\dfrac{s^2}{(s^2+1)^2}\right]\)。</p>
+<details class="figfold"><summary>配图：结果振幅随时间线性增长（含解答数值）</summary><div class="fig"><svg id="ex94F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例9-4"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>拆成乘积：</b>\(F=\dfrac s{s^2+1}\cdot\dfrac s{s^2+1}\)，两个因子的逆变换都是 \(\cos t\)。</div>
+<div class="rs"><b>卷积：</b>\(f=\cos t*\cos t=\int_0^t\cos\tau\cos(t-\tau)d\tau=\dfrac12\int_0^t[\cos t+\cos(2\tau-t)]d\tau\)。</div>
+<div class="rs"><b>积分：</b>\(=\dfrac12\left(t\cos t+\dfrac{\sin(2\tau-t)}2\Big|_0^t\right)=\dfrac12(t\cos t+\sin t)\)。</div>
+</div>
+</div>
+
+<h2 id="ode"><span class="n">9.4</span>解微分方程</h2>
+<div class="panel fig"><svg id="odeF" class="wide" viewBox="0 0 640 170" role="img" aria-label="解题流程"></svg>
+<div class="cap">步骤 <a class="src" data-s="68"></a>：① 两边取拉氏变换，用微分性质代入初值 \(f(0)\)、\(f'(0)\)；② 解出 \(F(s)\)（方程组就解代数方程组）；③ 求逆变换得到 \(f(t)\)。含 \(\int_0^tg(t-x)f(x)dx\) 的积分方程，积分项是卷积 \(g*f\)，变换后是 \(G(s)F(s)\)。</div></div>
+<div class="ex">
+<div class="exh"><span class="tag">例 9-5</span>三阶方程 <a class="src" data-s="70"></a></div>
+<p>解 \(x'''+3x''+3x'+x=6e^{-t}\)，\(x(0)=x'(0)=x''(0)=0\)。</p>
+<details class="figfold"><summary>配图：解曲线 \(x=t^3e^{-t}\)（含解答数值）</summary><div class="fig"><svg id="ex95F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例9-5"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>取变换：</b>初值全为 0，\((s^3+3s^2+3s+1)X=\dfrac6{s+1}\)，即 \((s+1)^3X=\dfrac6{s+1}\)。</div>
+<div class="rs"><b>解代数方程：</b>\(X(s)=\dfrac6{(s+1)^4}=\dfrac{3!}{(s+1)^4}\)。</div>
+<div class="rs"><b>逆变换：</b>查表 \(t^me^{at}\leftrightarrow\frac{m!}{(s-a)^{m+1}}\)，\(m=3\)，\(a=-1\)：\(x(t)=t^3e^{-t}\)。最大值在 \(t=3\)，\(x(3)=27e^{-3}\approx1.34\)。</div>
+</div>
+</div>
+<div class="ex">
+<div class="exh"><span class="tag">例 9-6</span>微分方程组 <a class="src" data-s="71"></a> <a class="src" data-s="72"></a></div>
+<p>解 \(\begin{cases}x'+x-y=e^t\\ y'+3x-2y=2e^t\end{cases}\)，\(x(0)=y(0)=1\)。</p>
+<details class="figfold"><summary>配图：\(x=y=e^t\) 的检验（含解答数值）</summary><div class="fig"><svg id="ex96F" class="wide" viewBox="0 0 640 200" role="img" aria-label="例9-6"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>取变换并代初值：</b>\(sX-1+X-Y=\dfrac1{s-1}\)，\(sY-1+3X-2Y=\dfrac2{s-1}\)。整理：\((s+1)X-Y=\dfrac s{s-1}\)，\(3X+(s-2)Y=\dfrac{s+1}{s-1}\)。</div>
+<div class="rs"><b>解代数方程组：</b>由第一式 \(Y=(s+1)X-\frac s{s-1}\)，代入第二式解得 \(X=\dfrac1{s-1}\)，\(Y=\dfrac1{s-1}\)。</div>
+<div class="rs"><b>逆变换：</b>\(x(t)=y(t)=e^t\)。检验：\(e^t+e^t-e^t=e^t\)，\(e^t+3e^t-2e^t=2e^t\)，初值都是 1。</div>
+</div>
+</div>
+<div class="ex">
+<div class="exh"><span class="tag">例 9-7</span>RL 电路</div>
+<p>电阻 \(R\)、电感 \(L\) 与直流电源 \(E\) 串联，\(t=0\) 时接通，\(Ri+Li'=E\)，\(i(0)=0\)。求 \(i(t)\)。</p>
+<details class="figfold"><summary>配图：\(E=10\,\mathrm V\)，\(R=5\,\Omega\)，\(L=1\,\mathrm H\) 时的电流（含解答数值）</summary><div class="fig"><svg id="ex97F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例9-7"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>取变换：</b>\(RI(s)+L[sI(s)-0]=\dfrac Es\)，\(I(s)=\dfrac E{s(R+sL)}\)。</div>
+<div class="rs"><b>部分分式：</b>\(\dfrac E{s(R+sL)}=\dfrac ER\left(\dfrac1s-\dfrac1{s+R/L}\right)\)，逆变换 \(i(t)=\dfrac ER\left(1-e^{-Rt/L}\right)\)。</div>
+<div class="rs"><b>数值：</b>\(\frac ER=2\,\mathrm A\)，时间常数 \(\frac LR=0.2\,\mathrm s\)：\(i(0.2)=2(1-e^{-1})\approx1.26\,\mathrm A\)，稳态电流 \(2\,\mathrm A\)。</div>
+</div>
+</div>
+<div class="q" data-a="2"><div class="qt">\(\mathscr L[f''(t)]=\)（　）。</div><div class="opts"><button>(A) \(s^2F(s)\)</button><button>(B) \(s^2F(s)-f'(0)\)</button><button>(C) \(s^2F(s)-sf(0)-f'(0)\)</button><button>(D) \(s^2F(s)-f(0)-sf'(0)\)</button></div><div class="qex">\(\mathscr L[f'']=s\mathscr L[f']-f'(0)=s[sF-f(0)]-f'(0)\)。</div></div>
+</article>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261129"></script>
+<script src="assets/ch9.js?v=20261129"></script>
+</body>
+</html>

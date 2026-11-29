@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>题型速查与易错点 · 复变函数讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261129">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="本章目录"></nav>
+<article>
+<div class="eyebrow">复习</div>
+<h1>题型速查与易错点</h1>
+<p class="lead">考场上先认题型，再套方法。下面的总表按章节列出全书的常见题型和对应的方法，每一行都链接到讲义中讲这个方法的小节。后面是考前过一遍的易错点清单，以及课件复习课里两套模拟试题的答案要点。</p>
+
+<h2 id="scope"><span class="n">R.1</span>考试题型与范围</h2>
+<p>课件给出的考试题型 <a class="src" data-s="7"></a>：选择（填空）题、计算题、证明题。计算题的固定类型是：构造解析函数，洛朗展开，用留数计算闭路积分，计算定积分，求像区域，构造共形映射，用拉氏变换解微分方程（组）。主要内容 <a class="src" data-s="8"></a> 与讲义第 1～9 章一一对应；课件范围不含第 7 章（教材标 *）。</p>
+
+<h2 id="table"><span class="n">R.2</span>题型速查总表</h2>
+<div class="tbl"><table><tr><th>题型</th><th>认题特征</th><th>方法</th><th>讲义</th></tr>
+<tr><td>复数运算、开方</td><td>求模、辐角主值、\(\sqrt[n]z\)</td><td>化为 \(re^{i\theta}\)；开方写全 \(n\) 个根</td><td><a href="ch1.html#arg">1.2</a> <a href="ch1.html#mul">1.3</a></td></tr>
+<tr><td>方程表示的曲线</td><td>\(|z-a|\)、\(\operatorname{Re}\)、\(\operatorname{Im}\) 的等式或不等式</td><td>代入 \(z=x+iy\) 化为直角坐标</td><td><a href="ch1.html#curve">1.4</a></td></tr>
+<tr><td>判断可导与解析</td><td>给出 \(u+iv\)</td><td>验证 C-R 方程在哪些点成立</td><td><a href="ch2.html#cr">2.2</a></td></tr>
+<tr><td>已知实部求解析函数</td><td>给出调和函数 \(u\)</td><td>\(f'=u_x-iu_y\)，换成 \(z\) 后积分</td><td><a href="ch2.html#harm">2.3</a></td></tr>
+<tr><td>初等函数求值、解方程</td><td>\(\operatorname{Ln}\)、\(z^\alpha\)、\(\cos z=2\) 等</td><td>按定义化为指数和对数</td><td><a href="ch2.html#elem">2.4</a></td></tr>
+<tr><td>非解析函数沿曲线积分</td><td>含 \(\bar z\)、\(\operatorname{Re}z\)、\(\operatorname{Im}z\)、\(|z|\)</td><td>参数化 \(z=z(t)\)，化为对 \(t\) 的定积分</td><td><a href="ch3.html#param">3.1</a></td></tr>
+<tr><td>解析函数沿曲线积分</td><td>\(f\) 处处解析（多项式、\(e^z\) 等）</td><td>原函数：\(F(\text{终点})-F(\text{起点})\)</td><td><a href="ch3.html#cauchy">3.3</a></td></tr>
+<tr><td>积分估值</td><td>“估计积分的模”“上界”</td><td>长大不等式 \(\left|\int f\,dz\right|\le ML\)</td><td><a href="ch3.html#ml">3.2</a></td></tr>
+<tr><td>闭路积分，分母 \((z-z_0)\)</td><td>一个奇点在圆内，一阶</td><td>柯西积分公式 \(2\pi if(z_0)\)</td><td><a href="ch3.html#cif">3.4</a></td></tr>
+<tr><td>闭路积分，分母 \((z-z_0)^{n+1}\)</td><td>一个奇点在圆内，高阶</td><td>高阶导数公式 \(\frac{2\pi i}{n!}f^{(n)}(z_0)\)</td><td><a href="ch3.html#high">3.5</a></td></tr>
+<tr><td>闭路积分，多个奇点</td><td>分母可因式分解</td><td>判断谁在圆内 → 留数定理</td><td><a href="ch3.html#flow">3.6</a> <a href="ch5.html#thm">5.3</a></td></tr>
+<tr><td>级数敛散</td><td>\(\sum\) 复数项</td><td>先看绝对收敛：\(\sum|a_n|\) 与 \(p\) 级数比较</td><td><a href="ch4.html#seq">4.1</a></td></tr>
+<tr><td>收敛半径</td><td>\(\sum c_nz^n\)</td><td>比值法或根值法；或到最近奇点的距离</td><td><a href="ch4.html#radius">4.2</a></td></tr>
+<tr><td>泰勒展开</td><td>在解析点展开</td><td>套 6 个基本展开式，或逐项求导、积分</td><td><a href="ch4.html#taylor">4.3</a></td></tr>
+<tr><td>洛朗展开</td><td>指定圆环域</td><td>部分分式 + 几何级数（按 \(|z|\) 大小选写法）</td><td><a href="ch4.html#laurent">4.4</a></td></tr>
+<tr><td>奇点分类</td><td>“可去 / 极点 / 本性”</td><td>洛朗展开看负幂项，或看零点阶数</td><td><a href="ch5.html#sing">5.1</a></td></tr>
+<tr><td>求留数</td><td>指定点</td><td>按极点阶数套公式，或展开取 \(c_{-1}\)</td><td><a href="ch5.html#res">5.2</a></td></tr>
+<tr><td>\(\int_0^{2\pi}R(\cos\theta,\sin\theta)d\theta\)</td><td>三角有理式，积分区间一整周</td><td>令 \(z=e^{i\theta}\)，化为单位圆上的闭路积分</td><td><a href="ch5.html#real">5.4</a></td></tr>
+<tr><td>\(\int_{-\infty}^{+\infty}\frac PQdx\)</td><td>有理函数，分母比分子高 \(\ge2\) 次</td><td>\(2\pi i\times\) 上半平面留数之和</td><td><a href="ch5.html#real">5.4</a></td></tr>
+<tr><td>\(\int_{-\infty}^{+\infty}R(x)\cos x\,dx\)</td><td>有理函数乘 \(\cos\) 或 \(\sin\)</td><td>改写成 \(e^{ix}\)，最后取实部或虚部</td><td><a href="ch5.html#real">5.4</a></td></tr>
+<tr><td>数根的个数</td><td>“方程在 \(|z|\lt R\) 内有几个根”</td><td>儒歇定理：取圆上模最大的一项作 \(f\)</td><td><a href="ch5.html#rouche">5.5</a></td></tr>
+<tr><td>求伸缩率与旋转角</td><td>给出 \(w=f(z)\) 和点 \(z_0\)</td><td>\(|f'(z_0)|\) 与 \(\arg f'(z_0)\)</td><td><a href="ch6.html#geo">6.1</a></td></tr>
+<tr><td>求曲线或区域的像</td><td>给出映射，问变成什么</td><td>保圆性 + 边界上取三点 + 保侧性</td><td><a href="ch6.html#mobius">6.2</a></td></tr>
+<tr><td>求共形映射</td><td>把区域 \(A\) 变成上半平面或单位圆</td><td>交点送到 0 与 \(\infty\) → 幂函数/指数函数 → 标准映射</td><td><a href="ch6.html#steps">6.5</a></td></tr>
+<tr><td>由复势求场</td><td>给出复势 \(f(z)\)</td><td>速度 \(=\overline{f'(z)}\)，实部、虚部等于常数得等势线、流线</td><td><a href="ch7.html#vel">7.2</a></td></tr>
+<tr><td>求傅里叶变换</td><td>给出 \(f(t)\)</td><td>查变换对 + 位移、微分、卷积性质；分段函数直接积分</td><td><a href="ch8.html#prop">8.4</a></td></tr>
+<tr><td>求卷积</td><td>\(f_1*f_2\)</td><td>按 \(t\) 分段，确定 \(\tau\) 的积分区间</td><td><a href="ch8.html#prop">8.4</a></td></tr>
+<tr><td>求拉氏变换</td><td>给出 \(f(t)\)</td><td>查表 + 位移、延迟、微分性质</td><td><a href="ch9.html#prop">9.2</a></td></tr>
+<tr><td>求拉氏逆变换</td><td>给出 \(F(s)\)</td><td>部分分式查表，或 \(\sum\operatorname{Res}[F(s)e^{st}]\)</td><td><a href="ch9.html#inv">9.3</a></td></tr>
+<tr><td>解微分方程</td><td>带初值的常系数 ODE</td><td>取变换 → 解 \(F(s)\) → 逆变换</td><td><a href="ch9.html#ode">9.4</a></td></tr></table></div>
+
+<h2 id="pitfall"><span class="n">R.3</span>易错点清单</h2>
+<p>考前过一遍这 18 条：前 10 条来自积分、级数、留数三章作业里最容易丢分的地方，后 8 条是其余章节的常见陷阱。</p>
+<ol>
+<li>参数化积分 \(\bar z\) 时，代入的是 \(\bar z(t)\) 而不是 \(z(t)\)。例：\(z=2+it\) 时要用 \((2-it)\cdot i\,dt\)，注意 \(-it\cdot i=+t\)。</li>
+<li>只有解析函数的积分与路径无关；两条路径算出不同的结果，对 \(\bar z\) 来说是正常的。</li>
+<li>套公式前先判断奇点在不在圆内：圆外的奇点不贡献，圆上的奇点说明积分不存在。</li>
+<li>高阶导数公式：分母 \((z-z_0)^{n+1}\) 对应 \(f\) 的 \(n\) 阶导数，系数是 \(\dfrac{2\pi i}{n!}\)，不要少除 \(n!\)。</li>
+<li>\(\cos i=\cosh1=\dfrac{e+e^{-1}}2\)，\(\sin i=i\sinh1\)，不要当成实数的 \(\cos1\)。</li>
+<li>洛朗展开先看圆环：同一个函数在不同圆环的展开不同，公比的模必须小于 1。</li>
+<li>极点阶数要先约分：分子和分母的公共零点会降低阶数，甚至变成可去奇点。</li>
+<li>留数只看 \(c_{-1}\)；\(c_{-2}\) 等项只决定阶数，不计入留数。</li>
+<li>实积分只取上半平面的极点（第二、三类）或单位圆内的极点（第一类），不要把所有极点都加上。</li>
+<li>第一类积分换元后别漏掉 \(d\theta=\dfrac{dz}{iz}\) 里的 \(\dfrac1{iz}\)；第三类积分算完 \(e^{iz}\) 的结果后要取实部或虚部。</li>
+<li>辐角主值不能直接写 \(\arctan\dfrac yx\)，第二、三象限要 \(\pm\pi\)。</li>
+<li>开 \(n\) 次方要写出全部 \(n\) 个根，不要只写 \(k=0\) 的一个。</li>
+<li>在一点满足 C-R 方程只说明在该点可导，不说明解析；解析要求在一个邻域内处处可导。</li>
+<li>\(\operatorname{Ln}z\)、\(z^\alpha\)、\(\operatorname{Arcsin}z\) 是多值的，答案要带 \(2k\pi i\)；只问主值时才取 \(k=0\)。</li>
+<li>\(\sin z\)、\(\cos z\) 在复平面上无界，\(|\sin z|\le1\) 不再成立。</li>
+<li>分式线性映射的像是直线还是圆，取决于原曲线是否经过分母的零点 \(-\dfrac dc\)；像区域在哪一侧要取一点验证。</li>
+<li>傅里叶变换的指数是 \(e^{-j\omega t}\)，逆变换前有 \(\dfrac1{2\pi}\)；时移乘 \(e^{-j\omega t_0}\)，符号别弄反。</li>
+<li>拉氏变换微分性质别漏初值项；延迟性质的结果要带 \(u(t-\tau)\)，不能先化简函数再变换。</li>
+</ol>
+
+<h2 id="mock1"><span class="n">R.4</span>模拟试题（一）答案要点</h2>
+<p>题目见课件 <a class="src" data-s="32"></a> <a class="src" data-s="33"></a> <a class="src" data-s="34"></a> <a class="src" data-s="35"></a>。先自己做，再展开对照。</p>
+<details class="figfold"><summary>一、填空题</summary>
+<ol>
+<li>\(\left(\frac{1+\sqrt3i}2\right)^3=(e^{i\pi/3})^3=e^{i\pi}=-1\)：模 1，辐角主值 \(\pi\)。</li>
+<li>\(\operatorname{Ln}(-1)=(2k+1)\pi i\)；\(e^{-3+\frac\pi4i}=e^{-3}\left(\frac{\sqrt2}2+\frac{\sqrt2}2i\right)\)。</li>
+<li>\(w=z^3-z\)，\(w'(i)=3i^2-1=-4\)：旋转角 \(\pi\)，伸缩率 4。</li>
+<li>\(u\)、\(v\) 在 \(D\) 内可微，且满足 C-R 方程。</li>
+<li>\(\dfrac1{z(4-3z)}\) 的奇点 0、\(\frac43\)，到 \(1+i\) 的距离 \(\sqrt2\) 和 \(\frac{\sqrt{10}}3\approx1.05\)，收敛半径 \(\frac{\sqrt{10}}3\)。</li>
+<li>\(\dfrac1{e^z-1}-\dfrac1z=\dfrac{z-e^z+1}{z(e^z-1)}\)，分子二阶零点、分母二阶零点，可去奇点（极限 \(-\frac12\)）。</li>
+<li>奇点 \(\pi\)、\(-\frac12\) 都在 \(|z|=\frac14\) 外，积分为 0。</li>
+<li>\(\mathscr F[\delta(t\pm t_0)]=e^{\pm j\omega t_0}\)，所以 \(F(\omega)=\cos\omega t_0+\cos\frac{\omega t_0}2\)。</li>
+</ol></details>
+<details class="figfold"><summary>二、三、构造解析函数与洛朗展开</summary>
+<p>第二题就是讲义 <a href="ch2.html#harm">例 2-6</a>：\(f(z)=-i(z-1)^2\)。第三题 \(\dfrac1{(z-1)(z-2)}\) 分别在 \(z=1\)、\(z=2\) 处展开：以 \(z=1\) 为心时圆环为 \(0\lt|z-1|\lt1\) 和 \(|z-1|\gt1\)，把 \(\frac1{z-2}=\frac1{(z-1)-1}\) 按 \(|z-1|\) 与 1 比较选写法（方法见 <a href="ch4.html#laurent">4.4</a>）。例如 \(0\lt|z-1|\lt1\) 内 \(f=-\sum_{n=0}^\infty(z-1)^{n-1}\)。</p></details>
+<details class="figfold"><summary>四、计算题</summary>
+<ol>
+<li>\(\dfrac1{2\pi i}\oint_{|z|=1}\dfrac{e^z\sin z}{z^3}dz\) 等于 \(e^z\sin z=z+z^2+\frac{z^3}3+\cdots\) 中 \(z^2\) 的系数，为 1。</li>
+<li>\(\oint_{|z|=2}e^{\frac1{z-1}}dz\)：1 是本性奇点，\(c_{-1}=1\)，积分 \(2\pi i\)。</li>
+<li>\(\int_0^\pi\dfrac{d\theta}{1+\sin^2\theta}\)：\(1+\sin^2\theta=\frac{3-\cos2\theta}2\)，令 \(\varphi=2\theta\) 得 \(\int_0^{2\pi}\frac{d\varphi}{3-\cos\varphi}=\frac{2\pi}{\sqrt8}=\frac\pi{\sqrt2}\approx2.221\)。</li>
+<li>\(\int_0^{+\infty}\dfrac{\cos x}{(x^2+1)(x^2+9)}dx=\dfrac12\operatorname{Re}\left\{2\pi i\left[\frac{e^{-1}}{16i}-\frac{e^{-3}}{48i}\right]\right\}=\dfrac{\pi(3e^2-1)}{48e^3}\approx0.0690\)。</li>
+<li>\(f_1*f_2=\int_0^te^{-\tau}(t-\tau)d\tau=t-1+e^{-t}\)（\(t\ge0\)）。</li>
+</ol></details>
+<details class="figfold"><summary>七、解微分方程 \(y''+y=t\)，\(y(0)=1\)，\(y'(0)=-2\)</summary>
+<p>取变换：\(s^2Y-s+2+Y=\frac1{s^2}\)，\(Y=\dfrac{s-2}{s^2+1}+\dfrac1{s^2(s^2+1)}=\dfrac s{s^2+1}-\dfrac3{s^2+1}+\dfrac1{s^2}\)，所以 \(y=\cos t-3\sin t+t\)。检验：\(y(0)=1\)，\(y'(0)=-3+1=-2\)。</p></details>
+
+<h2 id="mock2"><span class="n">R.5</span>模拟试题（二）答案要点</h2>
+<p>题目见课件 <a class="src" data-s="57"></a> <a class="src" data-s="58"></a> <a class="src" data-s="59"></a>。</p>
+<details class="figfold"><summary>一、填空题</summary>
+<ol>
+<li>\(\dfrac{-2i}{1+i}=-1-i\)：模 \(\sqrt2\)，辐角主值 \(-\frac{3\pi}4\)。</li>
+<li>\(f=y^2-ix^2\)：\(u_x=v_y=0\)，\(u_y=2y\)，\(-v_x=2x\)，只在直线 \(y=x\) 上可导，处处不解析。</li>
+<li>\((\sqrt3+i)^2=2+2\sqrt3i=4e^{i\pi/3}\)，\(\operatorname{Ln}=\ln4+i\left(\frac\pi3+2k\pi\right)\)。</li>
+<li>\(z^2-(1+i)z+i=(z-1)(z-i)\)，最近奇点到 0 的距离为 1，收敛半径 1。</li>
+<li>\(\frac{1-\cos z}{z^2}\to\frac12\)，\(\exp\) 后仍有有限极限，可去奇点。</li>
+<li>\(\oint_{|z|=1}\dfrac{1-\sin z}{z(z-2)}dz\)：只有 0 在圆内，\(2\pi i\cdot\dfrac{1-0}{0-2}=-\pi i\)。</li>
+<li>\(f'(z)=2z+2\)，\(f'(-i)=2-2i\)：旋转角 \(-\frac\pi4\)，伸缩率 \(2\sqrt2\)。</li>
+<li>\(\mathscr F[1+2\cos2t]=2\pi\delta(\omega)+2\pi[\delta(\omega-2)+\delta(\omega+2)]\)。</li>
+</ol></details>
+<details class="figfold"><summary>二、计算积分</summary>
+<ol>
+<li>\(\oint_{|z|=2}\dfrac{e^z-1}{z(z-1)^2}dz\)：0 是可去奇点；1 是二阶极点，\(\left(\frac{e^z-1}z\right)'\big|_1=1\)，积分 \(2\pi i\)。</li>
+<li>\(\oint_{|z|=2}z^2e^{\frac1z}\sin\frac1zdz\)：\(e^w\sin w=w+w^2+\frac{w^3}3+0\cdot w^4-\cdots\)，乘 \(z^2\) 后 \(\frac1z\) 的系数为 \(\frac13\)，积分 \(\frac{2\pi i}3\)。</li>
+<li>\(\int_0^{2\pi}\dfrac{d\theta}{2\cos\theta-\sqrt5}=-\dfrac{2\pi}{\sqrt{5-4}}=-2\pi\)。</li>
+<li>\(\int_0^{+\infty}\dfrac{x\sin2x}{x^2+1}dx=\dfrac12\operatorname{Im}\left[2\pi i\cdot\dfrac{ie^{-2}}{2i}\right]=\dfrac\pi{2e^2}\approx0.213\)。</li>
+</ol></details>
+<details class="figfold"><summary>三、已知 \(u=4xy^3+ax^3y\)，求 \(a\) 与 \(f\)，\(f(1)=0\)</summary>
+<p>调和：\(u_{xx}+u_{yy}=6axy+24xy=0\)，\(a=-4\)。\(f'=u_x-iu_y\)，令 \(x=z,y=0\)：\(u_x\to0\)，\(u_y=12xy^2-4x^3\to-4z^3\)，\(f'=4iz^3\)，\(f=iz^4+iC\)。\(f(1)=i+iC=0\)，\(C=-1\)，\(f=i(z^4-1)\)，\(v=x^4-6x^2y^2+y^4-1\)。</p></details>
+</article>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261129"></script>
+<script>initPage(10);</script>
+</body>
+</html>

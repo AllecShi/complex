@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第4章 级数 · 复变函数讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261129">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="本章目录"></nav>
+<article>
+<div class="eyebrow">第 4 章</div>
+<h1>解析函数的级数表示</h1>
+<p class="lead">这一章把解析函数写成幂级数：在解析点附近展开成泰勒级数，在奇点周围的圆环里展开成洛朗级数。展开题几乎都靠几何级数 \(\dfrac1{1-w}=\sum w^n\)（\(|w|\lt1\)）变形，关键是选对 \(w\)，使它的模小于 1。洛朗级数中 \(\dfrac1{z-z_0}\) 项的系数 \(c_{-1}\) 就是第 5 章的留数。</p>
+<div class="key"><b>本章学习目标</b> <a class="src" data-s="2"></a><br>① 会判断复数项级数的敛散，区分绝对收敛与条件收敛　② 会用比值法、根值法求收敛半径，知道收敛半径等于展开点到最近奇点的距离　③ 记住 6 个基本泰勒展开式，会用代换、逐项求导、逐项积分展开　④ 会按圆环选写法，把有理函数展开成洛朗级数</div>
+
+<h2 id="seq"><span class="n">4.1</span>复数项级数</h2>
+<p>复数列 \(z_n=a_n+ib_n\) 收敛于 \(a+ib\)，等价于 \(a_n\to a\) 且 \(b_n\to b\) <a class="src" data-s="4"></a> <a class="src" data-s="5"></a>。同样 <a class="src" data-s="9"></a> <a class="src" data-s="10"></a>：</p>
+<ul>
+<li>\(\sum(a_n+ib_n)\) 收敛 \(\iff\) \(\sum a_n\) 和 \(\sum b_n\) 都收敛。</li>
+<li>必要条件：通项 \(z_n\to0\)；不趋于 0 则直接发散。</li>
+<li>\(\sum|z_n|\) 收敛 \(\Rightarrow\) \(\sum z_n\) 收敛，称为绝对收敛 <a class="src" data-s="13"></a>。\(\sum|z_n|\) 是正项级数，可以用实分析的比较法、比值法。常用比较对象：\(p\) 级数 \(\sum\frac1{n^p}\)，\(p\gt1\) 收敛，\(p\le1\) 发散；几何级数 \(\sum a^n\)，\(|a|\lt1\) 收敛。</li>
+</ul>
+<div class="ex">
+<div class="exh"><span class="tag">例 4-1</span>判断敛散 <a class="src" data-s="11"></a> <a class="src" data-s="14"></a> <a class="src" data-s="15"></a></div>
+<p>判断下列级数的敛散性：(1) \(\sum\left(\dfrac1n+\dfrac i{2^n}\right)\)；(2) \(\sum\dfrac{i^n}{n!}\)；(3) \(\sum\dfrac{i^n}{\sqrt n}\)；(4) \(\sum\dfrac{(-1)^n+i}{n^2}\)。</p>
+<details class="figfold"><summary>配图：(3) 的部分和在复平面上收敛（含解答数值）</summary><div class="fig"><svg id="psumF" class="wide" viewBox="0 0 640 270" role="img" aria-label="部分和"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1)</b> 虚部 \(\sum\frac1{2^n}\) 收敛，但实部 \(\sum\frac1n\) 是调和级数，发散，所以原级数发散。</div>
+<div class="rs"><b>(2)</b> \(\sum\left|\frac{i^n}{n!}\right|=\sum\frac1{n!}=e\)，绝对收敛。</div>
+<div class="rs"><b>(3)</b> \(\sum\frac1{\sqrt n}\) 发散（\(p=\frac12\)），不能说绝对收敛。拆开：\(\frac{i^n}{\sqrt n}\) 的实部 \(-\frac1{\sqrt2}+\frac1{\sqrt4}-\frac1{\sqrt6}+\cdots\)，虚部 \(1-\frac1{\sqrt3}+\frac1{\sqrt5}-\cdots\)，都是莱布尼茨型交错级数，收敛。所以条件收敛。</div>
+<div class="rs"><b>(4)</b> \(|(-1)^n+i|=\sqrt2\)，通项的模为 \(\frac{\sqrt2}{n^2}\)，\(p=2\gt1\)，绝对收敛。</div>
+</div>
+</div>
+
+<h2 id="radius"><span class="n">4.2</span>幂级数与收敛半径</h2>
+<p>形如 \(\sum c_n(z-z_0)^n\) 的级数叫幂级数 <a class="src" data-s="20"></a>。<b>阿贝尔定理</b> <a class="src" data-s="22"></a>：若它在 \(z_1\) 收敛，则在 \(|z-z_0|\lt|z_1-z_0|\) 内绝对收敛；若在 \(z_2\) 发散，则在 \(|z-z_0|\gt|z_2-z_0|\) 外发散。于是存在收敛半径 \(R\)：圆内绝对收敛，圆外发散，圆周上要逐点讨论 <a class="src" data-s="24"></a>。</p>
+<div class="formula boxed">\[ R=\lim_{n\to\infty}\left|\frac{c_n}{c_{n+1}}\right|\qquad\text{或}\qquad \frac1R=\lim_{n\to\infty}\sqrt[n]{|c_n|} \]</div>
+<p>两个公式分别来自比值法和根值法 <a class="src" data-s="27"></a>。在收敛圆内，幂级数可以逐项求导、逐项积分，收敛半径不变 <a class="src" data-s="31"></a>；和函数是解析函数。</p>
+<div class="key"><b>捷径</b>：解析函数在 \(z_0\) 展开的泰勒级数，收敛半径等于 \(z_0\) 到最近奇点的距离 <a class="src" data-s="52"></a>。不用写出级数就能知道 \(R\)。</div>
+<div class="panel fig"><svg id="radF" class="wide" viewBox="0 0 640 250" role="img" aria-label="收敛圆"></svg>
+<div class="cap">左：\(\sum z^n=\dfrac1{1-z}\)，奇点 1 在收敛圆 \(|z|=1\) 上 <a class="src" data-s="26"></a>。右：\(\dfrac1{(1-z)^2}\) 在 \(z_0=i\) 展开，最近奇点仍是 1，\(R=|1-i|=\sqrt2\) <a class="src" data-s="56"></a>。</div></div>
+<div class="ex">
+<div class="exh"><span class="tag">例 4-2</span>求收敛半径 <a class="src" data-s="25"></a> <a class="src" data-s="28"></a> <a class="src" data-s="29"></a></div>
+<p>求收敛半径：(1) \(\sum\dfrac{z^n}{n^2}\)；(2) \(\sum\dfrac{z^n}{n!}\)；(3) \(\sum(nz)^n\)；(4) \(\sum\left(1+\dfrac1n\right)^{n^2}(z-1)^n\)。</p>
+<details class="figfold"><summary>配图：(4) 的收敛圆（含解答数值）</summary><div class="fig"><svg id="ex42F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例4-2"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1) 比值法：</b>\(\left|\dfrac{c_n}{c_{n+1}}\right|=\dfrac{(n+1)^2}{n^2}\to1\)，\(R=1\)。在圆周上 \(\sum\left|\frac{z^n}{n^2}\right|=\sum\frac1{n^2}\) 收敛，所以闭圆盘上都收敛。</div>
+<div class="rs"><b>(2)</b> \(\dfrac{c_n}{c_{n+1}}=\dfrac{(n+1)!}{n!}=n+1\to\infty\)，\(R=+\infty\)，全平面收敛。</div>
+<div class="rs"><b>(3)</b> 对任意 \(z\ne0\)，\(|nz|^n\to\infty\)，通项不趋于 0，发散。只在 \(z=0\) 收敛，\(R=0\)。</div>
+<div class="rs"><b>(4) 根值法：</b>\(\sqrt[n]{|c_n|}=\left(1+\frac1n\right)^n\to e\)，\(R=\frac1e\approx0.368\)，收敛圆 \(|z-1|\lt\frac1e\)。</div>
+</div>
+</div>
+
+<h2 id="taylor"><span class="n">4.3</span>泰勒级数</h2>
+<div class="key"><b>泰勒定理</b> <a class="src" data-s="47"></a>：\(f\) 在 \(|z-z_0|\lt R\) 内解析，则
+\[ f(z)=\sum_{n=0}^\infty c_n(z-z_0)^n,\qquad c_n=\frac{f^{(n)}(z_0)}{n!}=\frac1{2\pi i}\oint_C\frac{f(\zeta)}{(\zeta-z_0)^{n+1}}d\zeta \]
+展开式唯一 <a class="src" data-s="51"></a>：用任何方法得到的幂级数都是同一个，所以实际计算都用间接法。</div>
+<details class="deriv"><summary>推导过程：由柯西积分公式和几何级数</summary>
+<div class="fig nofig"><div class="cap">配图见上方收敛圆：\(z\) 在圆 \(C\) 内，\(\zeta\) 在圆 \(C\) 上，所以 \(\left|\frac{z-z_0}{\zeta-z_0}\right|\lt1\)。</div></div>
+<div class="step"><b>①</b><div>在收敛圆内作圆 \(C:|\zeta-z_0|=r\)，\(z\) 在 \(C\) 内。柯西公式：\(f(z)=\dfrac1{2\pi i}\oint_C\dfrac{f(\zeta)}{\zeta-z}d\zeta\)。</div></div>
+<div class="step"><b>②</b><div>几何级数：\(\dfrac1{\zeta-z}=\dfrac1{(\zeta-z_0)-(z-z_0)}=\dfrac1{\zeta-z_0}\cdot\dfrac1{1-\frac{z-z_0}{\zeta-z_0}}=\sum_{n=0}^\infty\dfrac{(z-z_0)^n}{(\zeta-z_0)^{n+1}}\)，在 \(C\) 上一致收敛。</div></div>
+<div class="step"><b>③</b><div>逐项积分：\(f(z)=\sum(z-z_0)^n\cdot\dfrac1{2\pi i}\oint_C\dfrac{f(\zeta)}{(\zeta-z_0)^{n+1}}d\zeta\)。由高阶导数公式，系数等于 \(\dfrac{f^{(n)}(z_0)}{n!}\)。</div></div>
+</details>
+<p>必须背熟的 6 个展开式（\(z_0=0\)）<a class="src" data-s="54"></a> <a class="src" data-s="55"></a>：</p>
+<div class="formula">\[ \begin{aligned} \frac1{1-z}&=\sum_{n=0}^\infty z^n=1+z+z^2+\cdots, & |z|&\lt1\\ \frac1{1+z}&=\sum_{n=0}^\infty(-1)^nz^n=1-z+z^2-\cdots, & |z|&\lt1\\ e^z&=\sum_{n=0}^\infty\frac{z^n}{n!}=1+z+\frac{z^2}{2!}+\cdots, & |z|&\lt\infty\\ \sin z&=\sum_{n=0}^\infty\frac{(-1)^nz^{2n+1}}{(2n+1)!}=z-\frac{z^3}{3!}+\cdots, & |z|&\lt\infty\\ \cos z&=\sum_{n=0}^\infty\frac{(-1)^nz^{2n}}{(2n)!}=1-\frac{z^2}{2!}+\frac{z^4}{4!}-\cdots, & |z|&\lt\infty\\ \ln(1+z)&=\sum_{n=1}^\infty\frac{(-1)^{n-1}z^n}{n}=z-\frac{z^2}2+\frac{z^3}3-\cdots, & |z|&\lt1 \end{aligned} \]</div>
+<p>变形技巧：代换（\(z\) 换成 \(-z\)、\(z^2\)、\(\frac z3\)、\(\frac1z\)，收敛域跟着换）；逐项求导、逐项积分（\(\ln(1+z)\) 由 \(\frac1{1+z}\) 从 0 到 \(z\) 积分得到）；乘幂函数（\(ze^{1/z}\) 就是把 \(e^{1/z}\) 的每一项乘 \(z\)）。</p>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 4-3</span>在非零点展开 <a class="src" data-s="56"></a></div>
+<p>将 \(f(z)=\dfrac1{(1-z)^2}\) 在 \(z=i\) 展开为幂级数。</p>
+<details class="figfold"><summary>配图：收敛圆 \(|z-i|\lt\sqrt2\)（见上方收敛圆右图）</summary><div class="fig nofig"><div class="cap">上方收敛圆的右图就是本题：圆心 \(i\)，半径 \(\sqrt2\)，奇点 1 在圆周上。</div></div></details>
+<div class="reveal">
+<div class="rs"><b>收敛半径：</b>唯一奇点 \(z=1\)，\(R=|1-i|=\sqrt2\)。</div>
+<div class="rs"><b>先展开 \(\frac1{1-z}\)：</b>凑出 \(z-i\)：\(\dfrac1{1-z}=\dfrac1{(1-i)-(z-i)}=\dfrac1{1-i}\cdot\dfrac1{1-\frac{z-i}{1-i}}=\sum_{n=0}^\infty\dfrac{(z-i)^n}{(1-i)^{n+1}}\)，\(|z-i|\lt\sqrt2\)。</div>
+<div class="rs"><b>逐项求导：</b>\(\dfrac1{(1-z)^2}=\left(\dfrac1{1-z}\right)'=\sum_{n=1}^\infty\dfrac{n(z-i)^{n-1}}{(1-i)^{n+1}}=\sum_{n=0}^\infty\dfrac{(n+1)(z-i)^n}{(1-i)^{n+2}}\)，\(|z-i|\lt\sqrt2\)。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 4-4</span>逐项积分 <a class="src" data-s="57"></a> <a class="src" data-s="58"></a></div>
+<p>将 \(f(z)=\ln(1+z)\) 分别在 \(z=0\) 和 \(z=1\) 展开为幂级数。</p>
+<details class="figfold"><summary>配图：两个收敛圆都以 \(-1\) 为边界（含解答数值）</summary><div class="fig"><svg id="ex44F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例4-4"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>在 \(z=0\)：</b>\(f'(z)=\dfrac1{1+z}=\sum(-1)^nz^n\)，\(|z|\lt1\)。从 0 到 \(z\) 积分，\(f(0)=0\)：\(\ln(1+z)=\sum_{n=0}^\infty\dfrac{(-1)^n}{n+1}z^{n+1}\)，\(|z|\lt1\)。</div>
+<div class="rs"><b>在 \(z=1\)：</b>\(f'(z)=\dfrac1{2+(z-1)}=\dfrac12\cdot\dfrac1{1+\frac{z-1}2}=\sum\dfrac{(-1)^n}{2^{n+1}}(z-1)^n\)，\(|z-1|\lt2\)。</div>
+<div class="rs"><b>积分：</b>从 1 到 \(z\) 积分，\(f(1)=\ln2\)：\(\ln(1+z)=\ln2+\sum_{n=0}^\infty\dfrac{(-1)^n}{(n+1)2^{n+1}}(z-1)^{n+1}\)，\(|z-1|\lt2\)。两个半径 1 和 2 都是展开点到奇点 \(-1\) 的距离。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 4-5</span>化成已知展开式 <a class="src" data-s="59"></a> <a class="src" data-s="60"></a></div>
+<p>在 \(z=0\) 展开 (1) \(\sin^2z\)；(2) \(e^z\sin z\)。</p>
+<details class="figfold"><summary>配图：前几项部分和逼近 \(\sin^2x\)（含解答数值）</summary><div class="fig"><svg id="ex45F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例4-5"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1) 降幂：</b>\(\sin^2z=\dfrac{1-\cos2z}2=\dfrac12\left[\dfrac{(2z)^2}{2!}-\dfrac{(2z)^4}{4!}+\cdots\right]=z^2-\dfrac{z^4}3+\dfrac{2z^6}{45}-\cdots\)，\(|z|\lt\infty\)。</div>
+<div class="rs"><b>(2) 化成指数：</b>\(e^z\sin z=\dfrac{e^{(1+i)z}-e^{(1-i)z}}{2i}=\dfrac1{2i}\sum\dfrac{(1+i)^n-(1-i)^n}{n!}z^n\)。</div>
+<div class="rs"><b>(2) 化简系数：</b>\(1\pm i=\sqrt2e^{\pm i\pi/4}\)，\((1+i)^n-(1-i)^n=2i(\sqrt2)^n\sin\dfrac{n\pi}4\)。所以 \(e^z\sin z=\sum\dfrac{(\sqrt2)^n\sin\frac{n\pi}4}{n!}z^n=z+z^2+\dfrac{z^3}3+\cdots\)，\(|z|\lt\infty\)。</div>
+</div>
+</div>
+
+<h2 id="laurent"><span class="n">4.4</span>洛朗级数</h2>
+<p>\(\dfrac1{z(1-z)}\) 在 \(z=0\) 不解析，不能展开成 \(z\) 的幂级数；但在去心圆盘 \(0\lt|z|\lt1\) 内可以写成 \(\dfrac1z+1+z+z^2+\cdots\)，多了一个负幂项 <a class="src" data-s="63"></a>–<a class="src" data-s="65"></a>。允许负幂项，就能在奇点周围的圆环里展开。</p>
+<div class="key"><b>洛朗定理</b> <a class="src" data-s="69"></a> <a class="src" data-s="70"></a>：\(f\) 在圆环 \(r\lt|z-z_0|\lt R\) 内解析，则可唯一地展开为
+\[ f(z)=\sum_{n=-\infty}^{+\infty}c_n(z-z_0)^n,\qquad c_n=\frac1{2\pi i}\oint_C\frac{f(\zeta)}{(\zeta-z_0)^{n+1}}d\zeta \]
+\(C\) 是圆环内绕 \(z_0\) 的任一正向闭曲线。负幂项部分叫主要部分，正幂项部分叫解析部分 <a class="src" data-s="71"></a>。课程小练习 <a href="practice/contour.html">围道积分的离散化</a> 就是用这个系数公式，把积分拆成 16 个点的平均来数值计算 \(c_n\)。</div>
+<p>实际不用系数公式算（太繁 <a class="src" data-s="72"></a>），而用间接法：展开唯一，所以怎么展开都对 <a class="src" data-s="73"></a>。</p>
+<ol>
+<li>按奇点到展开点的距离，把平面（或题目指定的区域）分成若干个圆环 <a class="src" data-s="74"></a>。</li>
+<li>拆成部分分式，例如 \(\dfrac1{z(z-3)}=\dfrac13\left(\dfrac1{z-3}-\dfrac1z\right)\)。</li>
+<li>对每个 \(\dfrac1{z-a}\) 型的项，按圆环选写法，保证公比的模小于 1：</li>
+</ol>
+<div class="formula boxed">\[ \frac1{z-a}=\begin{cases}-\dfrac1a\cdot\dfrac1{1-z/a}=-\displaystyle\sum_{n=0}^\infty\frac{z^n}{a^{n+1}}, & |z|\lt|a|\\[4mm] \dfrac1z\cdot\dfrac1{1-a/z}=\displaystyle\sum_{n=0}^\infty\frac{a^n}{z^{n+1}}, & |z|\gt|a|\end{cases} \]</div>
+<p>口诀：\(|z|\) 比 \(|a|\) 小就提出 \(a\)，\(|z|\) 比 \(|a|\) 大就提出 \(z\)。已经是 \(\frac1{z-z_0}\) 的项不用动，它本身就是洛朗项。\(e^{1/z}\)、\(\sin\frac1z\)、\(\cos\frac1z\) 直接代入泰勒展开式，得到无穷多个负幂项。</p>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 4-6</span>同一函数在三个圆环内展开 <a class="src" data-s="75"></a>–<a class="src" data-s="78"></a></div>
+<p>将 \(f(z)=\dfrac1{(z-1)(z-2)}\) 在 \(z=0\) 处展开为洛朗级数。</p>
+<div class="tabs" id="lauTabs"><div class="tabbar"><button>① \(0\le|z|\lt1\)</button><button>② \(1\lt|z|\lt2\)</button><button>③ \(|z|\gt2\)</button></div>
+<div class="tab"><div class="fig"><svg id="lau1F" class="wide" viewBox="0 0 640 250" role="img" aria-label="圆环1"></svg></div><p>\(f=\dfrac1{1-z}-\dfrac1{2-z}=\sum z^n-\dfrac12\sum\dfrac{z^n}{2^n}=\sum_{n=0}^\infty\left(1-\dfrac1{2^{n+1}}\right)z^n\)。没有负幂项，就是泰勒级数。</p></div>
+<div class="tab"><div class="fig"><svg id="lau2F" class="wide" viewBox="0 0 640 250" role="img" aria-label="圆环2"></svg></div><p>\(|z|\gt1\)：\(\dfrac1{1-z}=-\dfrac1z\cdot\dfrac1{1-\frac1z}=-\sum\dfrac1{z^{n+1}}\)；\(|z|\lt2\)：\(\dfrac1{2-z}=\sum\dfrac{z^n}{2^{n+1}}\)。所以 \(f=-\sum_{n=0}^\infty\dfrac1{z^{n+1}}-\sum_{n=0}^\infty\dfrac{z^n}{2^{n+1}}\)。</p></div>
+<div class="tab"><div class="fig"><svg id="lau3F" class="wide" viewBox="0 0 640 250" role="img" aria-label="圆环3"></svg></div><p>两项都提出 \(z\)：\(f=-\sum\dfrac1{z^{n+1}}+\sum\dfrac{2^n}{z^{n+1}}=\sum_{n=0}^\infty\dfrac{2^n-1}{z^{n+1}}\)。只有负幂项。</p></div>
+</div>
+<div class="myth"><b>常见误区：</b>洛朗展开先看圆环。同一个函数在不同圆环里的展开式不同；写出的每个几何级数，公比的模都必须小于 1。例如在 \(1\lt|z|\lt2\) 内把 \(\frac1{1-z}\) 写成 \(\sum z^n\) 就错了，因为这里 \(|z|\gt1\)。</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 4-7</span>在奇点处展开 <a class="src" data-s="79"></a>–<a class="src" data-s="81"></a></div>
+<p>将 \(f(z)=\dfrac1{1+z^2}\) 在 \(z=i\) 处展开为洛朗级数。</p>
+<details class="figfold"><summary>配图：以 \(i\) 为心，\(-i\) 把平面分成两个圆环（含解答数值）</summary><div class="fig"><svg id="ex47F" class="wide" viewBox="0 0 640 250" role="img" aria-label="例4-7"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>分圆环：</b>\(f=\dfrac1{(z-i)(z+i)}\)，奇点 \(\pm i\)。以 \(i\) 为心，\(-i\) 到 \(i\) 的距离为 2，得 ① \(0\lt|z-i|\lt2\)，② \(|z-i|\gt2\)。因子 \(\frac1{z-i}\) 已经是洛朗项，不用拆部分分式。</div>
+<div class="rs"><b>①</b> \(\dfrac1{z+i}=\dfrac1{2i+(z-i)}=\dfrac1{2i}\cdot\dfrac1{1+\frac{z-i}{2i}}=\sum\dfrac{(-1)^n(z-i)^n}{(2i)^{n+1}}\)，于是 \(f=\sum_{n=0}^\infty\dfrac{(-1)^n}{(2i)^{n+1}}(z-i)^{n-1}\)。</div>
+<div class="rs"><b>②</b> 提出 \(z-i\)：\(\dfrac1{z+i}=\dfrac1{z-i}\cdot\dfrac1{1+\frac{2i}{z-i}}=\sum\dfrac{(-2i)^n}{(z-i)^{n+1}}\)，于是 \(f=\sum_{n=0}^\infty\dfrac{(-2i)^n}{(z-i)^{n+2}}\)。</div>
+<div class="rs"><b>与第 5 章的联系：</b>① 中 \((z-i)^{-1}\) 的系数是 \(n=0\) 项 \(\dfrac1{2i}=-\dfrac i2\)，这就是 \(f\) 在 \(i\) 的留数。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 4-8</span>二阶奇点处展开 <a class="src" data-s="82"></a>–<a class="src" data-s="84"></a></div>
+<p>将 \(f(z)=\dfrac{z}{(z-1)^2(2-z)}\) 在 \(z=1\) 处展开为洛朗级数。</p>
+<details class="figfold"><summary>配图：以 1 为心的两个圆环（含解答数值）</summary><div class="fig"><svg id="ex48F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例4-8"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>改写：</b>记 \(w=z-1\)，\(z=w+1\)，\(2-z=1-w\)：\(f=\left(\dfrac1w+\dfrac1{w^2}\right)\cdot\dfrac1{1-w}\)。</div>
+<div class="rs"><b>① \(0\lt|w|\lt1\)：</b>\(\frac1{1-w}=\sum w^n\)，\(f=\sum w^{n-1}+\sum w^{n-2}=\dfrac1{(z-1)^2}+2\sum_{n=0}^\infty(z-1)^{n-1}\)。\(c_{-2}=1\)，\(c_{-1}=2\)。</div>
+<div class="rs"><b>② \(|w|\gt1\)：</b>\(\frac1{1-w}=-\sum_{n=1}^\infty\frac1{w^n}\)，\(f=-\sum_{n\ge1}w^{-n-1}-\sum_{n\ge1}w^{-n-2}=-\dfrac1{(z-1)^2}-2\sum_{n=3}^\infty\dfrac1{(z-1)^n}\)。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 4-9</span>本性奇点处展开 <a class="src" data-s="85"></a></div>
+<p>在 \(0\lt|z|\lt+\infty\) 内把 \(z^3e^{1/z}\) 和 \(\dfrac{e^z}{z^2}\) 展开为洛朗级数。</p>
+<details class="figfold"><summary>配图：\(z^3e^{1/z}\) 的系数（含解答数值）</summary><div class="fig"><svg id="ex49F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例4-9"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>代换：</b>\(e^{1/z}=1+\dfrac1z+\dfrac1{2!z^2}+\dfrac1{3!z^3}+\cdots\)，\(0\lt|z|\lt\infty\)。</div>
+<div class="rs"><b>乘 \(z^3\)：</b>\(z^3e^{1/z}=z^3+z^2+\dfrac z{2!}+\dfrac1{3!}+\dfrac1{4!z}+\dfrac1{5!z^2}+\cdots\)。负幂项有无穷多个，\(c_{-1}=\frac1{24}\)。</div>
+<div class="rs"><b>\(\dfrac{e^z}{z^2}\)：</b>\(\dfrac1{z^2}\left(1+z+\dfrac{z^2}{2!}+\cdots\right)=\dfrac1{z^2}+\dfrac1z+\dfrac1{2!}+\dfrac z{3!}+\cdots\)。负幂项只有两个，\(c_{-1}=1\)。</div>
+</div>
+</div>
+<div class="q" data-a="1"><div class="qt">\(\dfrac1{z-2}\) 在圆环 \(|z|\gt2\) 内的洛朗展开式为（　）。</div><div class="opts"><button>(A) \(-\sum\limits_{n=0}^\infty\dfrac{z^n}{2^{n+1}}\)</button><button>(B) \(\sum\limits_{n=0}^\infty\dfrac{2^n}{z^{n+1}}\)</button><button>(C) \(\sum\limits_{n=0}^\infty\dfrac{z^n}{2^{n+1}}\)</button><button>(D) \(-\sum\limits_{n=0}^\infty\dfrac{2^n}{z^{n+1}}\)</button></div><div class="qex">\(|z|\gt2\)，提出 \(z\)：\(\dfrac1z\cdot\dfrac1{1-2/z}=\sum\dfrac{2^n}{z^{n+1}}\)，公比 \(\left|\frac2z\right|\lt1\)。(A) 是 \(|z|\lt2\) 时的展开。</div></div>
+</article>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261129"></script>
+<script src="assets/ch4.js?v=20261129"></script>
+</body>
+</html>

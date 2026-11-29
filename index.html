@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复变函数讲义 · 目录</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261129">
+</head>
+<body>
+<div class="layout">
+<article>
+<div class="eyebrow">复变函数与积分变换 · 图解自学讲义</div>
+<h1>复变函数讲义</h1>
+<p class="lead">对照课件逐章讲解复变函数与积分变换。主线按考前速记的题型组织：每一章先讲方法，再给出带数值的配图和分步解答的例题；公式的推导放在可展开的“推导过程”里。适合学过高等数学的同学备考使用，从第 1 章顺序往下学，考前用最后的“题型速查与易错点”复习。</p>
+
+<div class="chgrid" id="chs"></div>
+
+<h2 id="how">使用说明</h2>
+<ul>
+<li>左侧目录列出全部章节，当前章会展开到各小节，点击即可跳转（手机上点左上角“目录”）。</li>
+<li>灰色的 <span class="src" style="cursor:default">课件 S48</span> 点开是对应的课件原页；紫色的 <b style="color:var(--violet)">▸ 推导过程</b> 点开是公式的完整推导。</li>
+<li>例题先在纸上做，再逐步展开答案对照；选择题可以先点选项。</li>
+<li>配图约定全讲义统一：青绿色带箭头的线是积分路径或曲线，<span style="color:var(--red)">红色 ×</span> 是奇点，浅色底纹是区域；映射图里原像和像的对应边界用同一种颜色；青绿色的字是数值。</li>
+<li>第 8、9 章（积分变换）按课件和教材的习惯用 \(j\) 表示虚数单位，其余各章用 \(i\)。</li>
+</ul>
+
+<h2 id="path">知识主线</h2>
+<div class="panel fig"><svg id="road" class="wide" viewBox="0 0 700 250" role="img" aria-label="知识主线"></svg>
+<div class="cap">第 1 章准备好复数的运算；第 2 章定义解析函数，判别工具是 C-R 方程；第 3 章得到解析函数积分的核心结论（柯西定理与柯西公式）；第 4 章把解析函数展开成级数，洛朗级数的 \(c_{-1}\) 就是第 5 章的留数，留数定理统一了闭路积分和三类实积分。第 6 章从几何角度看解析函数（共形映射），第 7 章用它处理平面场。第 8、9 章的积分变换里，求拉氏逆变换又会用到留数。</div></div>
+
+<h2 id="tips">学习建议</h2>
+<ul>
+<li><b>第 1、2 章</b>：辐角主值按象限修正、开方写全 \(n\) 个根、C-R 方程判断可导与解析、已知实部求解析函数，这几类题每年都考，要练到不出错。</li>
+<li><b>第 3～5 章</b>是全书的核心，闭路积分题的流程只有一条：找奇点，判断在不在围线内，再选柯西公式、高阶导数公式或留数定理。</li>
+<li><b>第 6 章</b>：记住分式线性映射的三大性质和两个典型映射，构造映射时先画图。</li>
+<li><b>第 8、9 章</b>：查表加性质，少直接积分。解微分方程是拉氏变换的固定题型。</li>
+</ul>
+
+<h2 id="src">资料来源</h2>
+<ul>
+<li>课件（各章幻灯片、复习课与两套模拟试题）来自 <a href="https://github.com/N-E-E/hust-complex_functions">N-E-E/hust-complex_functions</a>。讲义只收录正文中实际引用的课件页，点开灰色的课件页码可以对照原页。</li>
+<li>各章主线、题型速查总表和易错点清单依据本人整理的《复变函数与积分变换 考前速记》。</li>
+<li><a href="practice/contour.html">围道积分的离散化</a>：课程中小练习题目的讲解（交互动画）。</li>
+</ul>
+</article>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261129"></script>
+<script>
+(function(){
+document.getElementById('chs').innerHTML = CHAPTERS.map(function(c){
+  return '<a class="chcard" href="' + c.file + '"><div class="no">' + chLab(c) + '</div><h3>' + c.title + '</h3><p>' + c.desc + '</p></a>'; }).join('');
+var s = new Sch('road');
+var nodes = [[70, 55, '第1章', '复数'], [200, 55, '第2章', '解析函数'], [330, 55, '第3章', '复积分'], [460, 55, '第4章', '级数'], [600, 55, '第5章', '留数'],
+  [200, 160, '第6章', '共形映射'], [330, 160, '第7章', '平面场'], [460, 160, '第8章', '傅里叶变换'], [600, 160, '第9章', '拉氏变换']];
+[[0, 1], [1, 2], [2, 3], [3, 4]].forEach(function(e){ var a = nodes[e[0]], b = nodes[e[1]]; s.arrow(a[0] + 54, a[1], b[0] - 56, b[1], '', 'acc'); });
+s.arrow(200, 85, 200, 128, '', 'ink'); s.arrow(256, 160, 274, 160, '', 'ink'); s.arrow(516, 160, 544, 160, '', 'acc');
+s.arrow(600, 85, 600, 128, '', 'ink');
+nodes.forEach(function(n){ mk('rect', {x:n[0] - 54, y:n[1] - 28, width:108, height:56, rx:8, class:'body'}, s.g); s.text(n[0], n[1] - 5, n[2], 'ts', 'middle'); s.text(n[0], n[1] + 16, n[3], 'tb', 'middle'); });
+s.text(606, 112, '留数求逆变换', 'ts', 'start');
+s.text(350, 232, '洛朗级数的 c_{−1} = 留数；留数定理统一闭路积分与实积分', 'ts', 'middle');
+initPage(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>围道积分的离散化 · 交互式动画</title>
+<style>
+:root{
+  --ink:#152238; --navy:#12395e; --navy-deep:#0d2b47;
+  --paper:#f3f5f9; --card:#ffffff; --line:#e4e9f1;
+  --muted:#6d7a8c; --amber:#c8862b; --red:#c9463f;
+  --serif:"Cambria Math","Latin Modern Math","Cambria","Times New Roman",serif;
+  --sans:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
+  --mono:"Cascadia Mono","Consolas","SF Mono",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;
+  background:radial-gradient(1200px 620px at 78% -12%, #e8eef8 0%, rgba(232,238,248,0) 62%), var(--paper);
+  background-attachment:fixed;
+}
+.wrap{max-width:1280px;margin:0 auto;padding:38px 26px 76px;}
+
+/* ---------- 页头 ---------- */
+.head{margin-bottom:6px}
+.eyebrow{font-size:12px;letter-spacing:.16em;color:var(--muted)}
+h1{font-size:33px;line-height:1.22;margin:10px 0 8px;color:var(--navy-deep);font-weight:700;letter-spacing:.01em}
+.sub{margin:0;color:#47576c;font-size:15.5px;max-width:820px}
+.meta{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.meta span{font-family:var(--mono);font-size:12px;color:var(--navy);background:#e9eff8;border:1px solid #d6e2f2;padding:3px 10px;border-radius:999px}
+
+/* ---------- 区块标题 ---------- */
+.secttl{display:flex;align-items:baseline;gap:10px;margin:40px 0 14px}
+.secttl .no{font-family:var(--mono);font-size:13px;color:var(--amber);letter-spacing:.08em}
+.secttl h2{font-size:19px;margin:0;color:var(--navy-deep);font-weight:600}
+.secttl .tail{font-size:13px;color:var(--muted);margin-left:4px}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;
+  box-shadow:0 1px 2px rgba(18,35,60,.04),0 16px 36px -26px rgba(18,35,60,.45)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.card-head h3{font-size:15px;margin:0;color:var(--navy-deep);font-weight:600;letter-spacing:.01em}
+.card-head h3 em{font-style:normal;color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+.tagline{font-family:var(--mono);font-size:11.5px;color:var(--navy);background:#eef3fa;border-radius:8px;padding:3px 9px;white-space:nowrap}
+
+/* ---------- 数学排版 ---------- */
+.m{font-family:var(--serif);font-style:normal}
+i{font-family:var(--serif);font-style:italic}
+sub,sup{font-size:.68em;line-height:0}
+.eqblock{font-family:var(--serif);font-size:19px;line-height:2.7;color:#0e1e34;
+  padding:16px 20px;border-radius:12px;background:#fbfcfe;border:1px solid #eef2f8;overflow-x:auto}
+.eqblock .row{white-space:normal;display:block}
+.eqblock .row + .row{margin-top:6px}
+.stage{padding:3px 6px;border-radius:8px;white-space:nowrap;transition:background .4s,box-shadow .4s}
+.stage.on{background:rgba(200,134,43,.15);box-shadow:inset 0 0 0 1px rgba(200,134,43,.42)}
+.rel,.op{margin:0 .42em;color:#5d6c81}
+.op{font-size:1.95em;vertical-align:-.24em;line-height:1;font-family:var(--serif);margin:0 .06em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .16em;line-height:1.16}
+.fr .nu{padding:0 .2em .05em}
+.fr .de{padding:.05em .2em 0;border-top:1.15px solid currentColor}
+.lims{display:inline-flex;flex-direction:column;align-items:flex-start;vertical-align:middle;
+  font-size:.62em;line-height:1.14;margin-left:.03em}
+.sublim{font-size:.62em;vertical-align:-.45em;margin-left:.05em;color:#31435a}
+.sumop{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .1em}
+.sumop .sym{font-size:1.8em;line-height:.92}
+.sumop .su,.sumop .sd{font-size:.62em}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:#4b5a70}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{color:var(--amber);font-family:var(--mono);font-weight:600;font-size:11.5px}
+
+/* ---------- 图 1 ---------- */
+.figwrap{margin:2px auto 6px;max-width:560px}
+.figwrap svg{width:100%;height:auto;display:block}
+.figcap{margin:10px 0 0;text-align:center;font-size:12.5px;color:#5c6a7d;line-height:1.6}
+.figcap b{color:var(--navy);font-weight:600}
+
+/* ---------- 说明条目 ---------- */
+.notes{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.notes li{display:grid;grid-template-columns:30px 1fr;gap:10px;font-size:14px;color:#3a4a5f}
+.notes .k{font-family:var(--mono);font-size:11.5px;color:var(--amber);padding-top:4px}
+.notes .fm{font-family:var(--serif);font-size:15.5px;color:#132238;background:#f6f8fc;border-radius:5px;padding:0 4px}
+
+/* ---------- 控件 ---------- */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:12px 18px;margin-bottom:16px}
+.group{display:flex;align-items:center;gap:8px}
+.btn{appearance:none;border:1px solid #d5deea;background:#fff;color:var(--navy);font-family:var(--sans);
+  font-size:13.5px;padding:7px 14px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;
+  gap:7px;transition:.18s;line-height:1.2}
+.btn:hover{border-color:#b3c4da;background:#f5f9fd}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff;padding:7px 18px}
+.btn.primary:hover{background:#0e2c4a}
+.btn .ic{font-size:10.5px;opacity:.9}
+.sel{font-size:13px;color:#4c5a6e;display:inline-flex;align-items:center;gap:7px}
+.sel select{font-family:var(--mono);font-size:13px;border:1px solid #d5deea;border-radius:8px;
+  background:#fff;padding:5px 8px;color:var(--navy);cursor:pointer}
+.chipbtn{appearance:none;border:1px solid #d5deea;background:#fff;color:#54647a;font-family:var(--mono);
+  font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer;transition:.18s}
+.chipbtn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.pip{font-size:11.5px;color:#8b96a6;border:1px solid #e4e9f1;border-radius:999px;padding:3px 9px;background:#fafcff;transition:.22s;white-space:nowrap;cursor:pointer}
+.pip:hover{color:var(--navy);border-color:#c4d4e6}
+.pip b{font-family:var(--mono);font-weight:400;margin-right:3px;opacity:.8}
+.pip.on{color:#fff;background:var(--navy);border-color:var(--navy)}
+.pip.on b{opacity:.65}
+.pip.done{color:var(--amber);border-color:#efdcbe;background:#fdf8f1}
+
+.hintline{font-size:12.5px;color:#7a879a;margin-top:10px;line-height:1.7}
+.hintline .fm{font-family:var(--serif);font-size:14px;color:#33445a}
+
+/* ---------- 布局 ---------- */
+.grid-main{display:grid;grid-template-columns:1.06fr 1fr;gap:18px;align-items:start}
+.grid-sub{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.animwrap{display:grid;grid-template-columns:1fr 1.14fr 1fr;gap:16px;align-items:start}
+.animwrap .card{padding:14px 16px 12px}
+.animwrap .card-head{margin-bottom:6px}
+.animwrap h3{font-size:14px}
+.animwrap h3 em{font-size:12px}
+.animwrap .tagline{font-size:11px;padding:2px 7px}
+.nin{width:58px;font-family:var(--mono);font-size:13.5px;border:1px solid #d5deea;border-radius:8px;
+  background:#fff;padding:5px 6px;color:var(--navy);text-align:center}
+.nin:focus{outline:none;border-color:#7fa6cc;box-shadow:0 0 0 3px rgba(127,166,204,.18)}
+.frs{font-family:var(--mono);font-size:12.5px;color:#43536a}
+.animwrap .expansion{font-size:15.5px;line-height:2.05;padding:4px 0 0}
+.animwrap .bars{height:74px;margin:6px 0 2px}
+.animwrap .kv{font-size:12px;margin-top:6px}
+.animwrap .kv th{padding:4px 8px 4px 0}
+.animwrap .kv td{padding:4px 0;font-size:12px}
+.animwrap .mathfoot{font-size:11.5px;line-height:1.65;margin-top:8px;padding-top:8px}
+.animwrap .plotfoot{font-size:11.5px;margin-top:4px}
+.animwrap .mini-eq{font-size:13.5px;padding:0 0 4px}
+@media (max-width:1180px){.animwrap{grid-template-columns:1fr 1fr}.animwrap .card:last-child{grid-column:1 / -1}}
+@media (max-width:980px){.grid-main,.grid-sub,.animwrap{grid-template-columns:1fr}.animwrap .card:last-child{grid-column:auto}}
+
+.plotwrap{max-width:620px;margin:0 auto}
+.plotwrap svg{width:100%;height:auto;display:block}
+.plotfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px;font-size:12px;color:#7a879a}
+.status{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#43536a;margin:2px 0 12px;min-height:24px}
+.status .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(200,134,43,.16);flex:none}
+.status b{color:var(--navy-deep);font-weight:600}
+
+/* ---------- 展开式 ---------- */
+.mini-eq{font-family:var(--serif);font-size:15px;color:#43536a;line-height:1.9;padding:2px 0 6px}
+.mini-eq .sep{margin:0 8px;color:#9aa6b6}
+.mathfoot{margin-top:14px;padding-top:10px;border-top:1px dashed #e6ecf4;font-size:12.5px;color:#7a879a;line-height:1.7}
+.expansion{font-family:var(--serif);font-size:17px;line-height:2.35;color:#9aa6b6;
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 3px;padding:6px 0 2px}
+.expansion .lead{color:#43536a;margin-right:4px}
+.gterm{padding:1px 4px;border-radius:6px;transition:background .2s;white-space:nowrap}
+.gterm.on{color:var(--c)}
+.gterm.cur{background:var(--cs);color:var(--c);font-weight:600}
+.expansion .bs{color:#8fa0b5;font-size:1.15em;margin:0 2px}
+
+/* ---------- 柱状（16 项幅值） ---------- */
+.bars{display:flex;align-items:flex-end;gap:3px;height:88px;padding:6px 2px 0;
+  border-bottom:1px solid #e8eef6;margin:8px 0 4px}
+.barbtn{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+  gap:5px;background:none;border:none;padding:0;cursor:pointer;height:100%}
+.bx{width:100%;max-width:15px;border-radius:4px 4px 2px 2px;background:#e2e9f2;transition:height .25s,background .25s,box-shadow .25s}
+.barbtn.rev .bx{background:var(--c);opacity:.62}
+.barbtn.on .bx{background:var(--c);opacity:1;box-shadow:0 0 0 2px var(--cs),0 0 12px var(--cs)}
+.bk{font-family:var(--mono);font-size:9.5px;color:#a2aebd;line-height:1}
+.barbtn.on .bk{color:var(--navy-deep);font-weight:700}
+.barbtn:hover .bk{color:var(--navy)}
+
+/* ---------- 数值表 ---------- */
+.kv{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.kv th{text-align:left;font-weight:400;color:#6d7a8c;padding:5px 10px 5px 0;white-space:nowrap;width:41%;vertical-align:top}
+.kv td{font-family:var(--mono);font-size:12.5px;color:var(--navy-deep);padding:5px 0;font-variant-numeric:tabular-nums}
+.kv tr + tr th,.kv tr + tr td{border-top:1px dashed #eef2f8}
+.kv .em td{color:var(--amber);font-weight:600}
+.kv .em th{color:#8a6431}
+
+/* ---------- 结果卡 ---------- */
+.plane svg{width:100%;height:auto;display:block}
+.conv{width:100%;border-collapse:collapse;font-size:12.5px;font-family:var(--mono);margin-top:8px}
+.conv th{text-align:left;font-weight:400;color:#7a879a;padding:5px 8px 4px 0;border-bottom:1px solid #e8eef6}
+.conv td{padding:4px 8px 4px 0;color:#24364d;font-variant-numeric:tabular-nums}
+.conv .barcell{width:42%}
+.conv .cbar{height:6px;border-radius:3px;background:linear-gradient(90deg,#dbe4f0,#bbcbdf)}
+.conv tr.curN td{color:var(--amber);font-weight:700}
+.conv tr.curN .cbar{background:linear-gradient(90deg,#e7c79a,#c8862b)}
+
+/* ---------- 03 练习 ---------- */
+.qplot svg{width:100%;height:auto;display:block}
+.qgrid{stroke:#eff3f9}
+.qaxis{stroke:#c3ccda;stroke-width:1}
+.qtip{fill:#c3ccda}
+.qring{fill:none;stroke:#173f68;stroke-width:1.8;opacity:.62}
+.qrad{stroke:#c8862b;stroke-width:1.2;stroke-dasharray:5 3;opacity:.85}
+.qhit{fill:transparent}
+.qdot{fill:#fff;stroke:#96a5b7;stroke-width:1.3;transition:fill .15s,stroke .15s}
+.qp.filled .qdot{fill:#173f68;stroke:#173f68}
+.qp.bad .qdot{fill:#cf3b2e;stroke:#cf3b2e}
+.qp.bad .qk{fill:#b62d20;font-weight:700}
+.qp.sel .qdot{fill:#c8862b;stroke:#e0a95a;stroke-width:2.4}
+.qp.sel.bad .qdot{fill:#cf3b2e;stroke:#e6b184}
+.qk{font-family:var(--mono);font-size:11px;fill:#98a5b6;text-anchor:middle;dominant-baseline:middle}
+.qp.filled .qk{fill:#41536a}
+.qp.sel .qk{fill:#a9711f;font-weight:700}
+.qp{cursor:pointer}
+.qp:hover .qdot{stroke:#c8862b}
+.qlab{font-family:var(--serif);font-size:11.5px;fill:#6d7a8c}
+.qlab.c{text-anchor:middle}
+.qlab.b{fill:#2a4a6d}
+.qlegend{display:flex;gap:16px;margin-top:10px;font-size:11.5px;color:#7a879a;flex-wrap:wrap}
+.qlegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.qstat{font-size:12.5px;color:#6d7a8c;margin-left:auto;white-space:nowrap}
+.qstat b{color:var(--navy-deep);font-family:var(--mono);font-size:14px}
+.qinput{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
+.qinput label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#6d7a8c}
+.qinput input{width:118px;padding:8px 10px;border:1px solid #cfdaea;border-radius:8px;
+  font-family:var(--mono);font-size:14px;color:var(--navy-deep);background:#fff;text-align:right}
+.qinput input:focus{outline:none;border-color:#7fa6cc;box-shadow:0 0 0 3px rgba(127,166,204,.18)}
+.qinput input.ok{border-color:#9fbbe0;background:#f7fbff}
+.qinput input.err{border-color:#e0a79f;background:#fff8f7}
+.qinput .btn.tiny{margin-left:auto;font-size:12px;padding:7px 10px;color:#7a879a}
+.qavg{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;background:#fbfcff}
+.qavg .rl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;font-size:12.5px;color:#5b6b80}
+.qavg .num{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--navy-deep)}
+.qavg .rl.big{padding-bottom:6px}
+.qavg .rl.big .num{font-size:18px;font-weight:600}
+.verdict{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:600;
+  padding:4px 10px;border-radius:8px;line-height:1.5}
+.verdict.wait{color:#8794a6;background:#eff3f9;font-weight:400}
+.verdict.ok{color:#12489f;background:rgba(26,99,200,.10);box-shadow:inset 0 0 0 1px rgba(26,99,200,.28)}
+.verdict.bad{color:#b62d20;background:rgba(207,59,46,.09);box-shadow:inset 0 0 0 1px rgba(207,59,46,.28)}
+.qsamp{margin-top:12px}
+.qsamp th:first-child,.qsamp td:first-child{width:52px}
+.qchip{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:6px;white-space:nowrap;font-weight:400}
+.qchip.ok{color:#12489f;background:rgba(26,99,200,.10)}
+.qchip.bad{color:#b62d20;background:rgba(207,59,46,.10)}
+.qchip.wait{color:#9aa6b6;background:#f3f6fb}
+
+/* ---------- 03 表格与采样 ---------- */
+.qseg{display:inline-flex;align-items:center;gap:6px;margin-left:4px}
+.qseg .slab{font-size:12px;color:#6d7a8c;margin-right:2px}
+.btn.tiny{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn.tiny.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.qtab{display:flex;flex-direction:column;font-size:12.5px;font-family:var(--mono);
+  font-variant-numeric:tabular-nums}
+.qtab .qhead,.qtab .qrow{display:grid;
+  grid-template-columns:46px 74px 128px 132px 108px 108px 76px 1fr;
+  align-items:center}
+.qtab .qhead{font-family:var(--sans);font-size:11.5px;color:#7a879a;
+  padding:5px 0 6px;border-bottom:1px solid #e6edf6}
+.qtab .qrow{padding:3px 0;border-top:1px dashed #eef2f8}
+.qtab .qrow.sel{background:#fdf6e9}
+.qtab .qrow.dim{opacity:.42}
+.qtab .qk2{font-weight:700;color:var(--navy)}
+.qtab .st{text-align:left}
+.qtab .on{text-align:left;font-family:var(--sans);color:#7a879a}
+.qtab .qcell{width:92px;padding:4px 8px;border:1px solid #dbe3ee;border-radius:7px;
+  font-family:var(--mono);font-size:12.5px;text-align:right;color:var(--navy-deep);background:#fff;
+  font-variant-numeric:tabular-nums}
+.qtab .qcell:focus{outline:none;border-color:#7fa6cc;box-shadow:0 0 0 2px rgba(127,166,204,.16)}
+.qtab .qcell.ok{border-color:#b9d2ec;background:#f9fbff}
+.qtab .qcell.err{border-color:#e0a79f;background:#fff8f7}
+.qp.dim .qdot{fill:#eef2f8;stroke:#c6d2e1}
+.qp.dim .qk{fill:#b2bece}
+
+/* ---------- 页脚 ---------- */
+.foot{margin-top:44px;padding-top:16px;border-top:1px solid #e2e8f2;font-size:12px;color:#8592a4;line-height:1.9}
+.foot b{color:#54647a;font-weight:600}
+:focus-visible{outline:2px solid #7fa6cc;outline-offset:2px}
+
+/* ---------- 触屏通用 ---------- */
+button,.pip,.qp,.qrow,#plot,#bars,#expansion{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (hover:none){
+  .btn:hover{border-color:#d5deea;background:#fff}
+  .btn.primary:hover{background:var(--navy)}
+  .pip:hover{color:#8b96a6;border-color:#e4e9f1}
+  .pip.on:hover{color:#fff;border-color:var(--navy)}
+  .pip.done:hover{color:var(--amber);border-color:#efdcbe}
+  .qp:hover .qdot{stroke:#96a5b7}
+  .qp.filled:hover .qdot{stroke:#173f68}
+}
+
+/* ---------- 移动端（≤640px） ---------- */
+@media (max-width:640px){
+  body{font-size:14.5px;background-attachment:scroll}
+  .wrap{padding:22px 16px 52px}
+  h1{font-size:25px;margin:8px 0 6px}
+  .eyebrow{font-size:11px;letter-spacing:.1em}
+  .sub{font-size:14.5px}
+  .meta{margin-top:12px;gap:6px}
+  .meta span{font-size:11.5px;padding:2px 8px}
+
+  .secttl{flex-wrap:wrap;gap:4px 10px;margin:30px 0 12px}
+  .secttl h2{font-size:17px}
+  .secttl .tail{margin-left:0;flex-basis:100%;font-size:12px}
+
+  .card{padding:14px 14px;border-radius:14px}
+  .card-head{flex-wrap:wrap;gap:6px 10px}
+  .card-head h3 em{display:block;margin-left:0;margin-top:2px}
+
+  .eqblock{font-size:16px;line-height:2.4;padding:10px 10px}
+  .legend{gap:8px;flex-direction:column}
+
+  .notes li{grid-template-columns:22px 1fr;gap:6px;font-size:13.5px}
+
+  /* 工具栏 */
+  .toolbar{padding:12px 12px;gap:10px 12px}
+  .group{flex-wrap:wrap;gap:8px}
+  .btn{min-height:40px;padding:8px 14px}
+  .btn.primary{padding:8px 18px}
+  .chipbtn{min-height:36px;padding:6px 12px}
+  .pips{margin-left:0;flex-basis:100%;gap:6px}
+  .pip{padding:6px 10px;font-size:12px}
+  /* iOS 输入框小于 16px 会自动放大页面 */
+  .nin,.sel select,.qinput input,.qtab .qcell{font-size:16px}
+  .nin{width:64px;min-height:38px}
+  .sel select{min-height:38px}
+
+  .status{font-size:13px;align-items:flex-start}
+  .status .dot{margin-top:7px}
+
+  /* 动画三卡片 */
+  .animwrap .card{padding:12px 12px 10px}
+  .animwrap .expansion{font-size:14.5px;line-height:1.95}
+  .plotfoot{flex-wrap:wrap;gap:2px 12px}
+  .bars{gap:2px}
+  .bars[data-n="32"] .barbtn:nth-child(even) .bk{visibility:hidden}
+  .kv th{white-space:normal;width:44%}
+  .kv td{word-break:break-word}
+
+  /* 03 练习 */
+  .qlegend{gap:6px 12px}
+  .qk{font-size:20px}
+  .qlab{font-size:19px}
+  .qinput{gap:8px}
+  .qinput label{flex:1 1 0;min-width:0}
+  .qinput input{width:100%;min-height:42px}
+  .qinput .btn.tiny{margin-left:0;flex-basis:100%;justify-content:center;min-height:40px}
+  .qstat{margin-left:0;white-space:normal}
+  .qseg{margin-left:0;flex-wrap:wrap}
+  .btn.tiny{min-height:36px;padding:6px 12px}
+  .qavg{padding:10px 12px}
+  .qavg .rl.big{flex-wrap:wrap}
+  .qavg .rl.big .num{font-size:16px;white-space:nowrap;margin-left:auto}
+  .conv{font-size:12px}
+  .conv td,.conv th{padding-right:6px}
+
+  /* 16 行表：每行改为两行小卡片 */
+  .qtab .qhead{display:none}
+  .qtab .qrow{
+    grid-template-columns:34px 1fr 1fr;
+    grid-template-areas:"k th st" "k z z" "k u u" "k re im";
+    gap:4px 8px;padding:9px 4px;font-size:12px;align-items:center
+  }
+  .qtab .qrow > :nth-child(1){grid-area:k;align-self:start;padding-top:1px}
+  .qtab .qrow > :nth-child(2){grid-area:th;color:#6d7a8c}
+  .qtab .qrow > :nth-child(2)::before{content:"θ = "}
+  .qtab .qrow > :nth-child(2)::after{content:"°"}
+  .qtab .qrow > :nth-child(3){grid-area:z}
+  .qtab .qrow > :nth-child(3)::before{content:"z = ";color:#7a879a}
+  .qtab .qrow > :nth-child(4){grid-area:u}
+  .qtab .qrow > :nth-child(4)::before{content:"e⁻ⁱⁿᶿ = ";color:#7a879a}
+  .qtab .qrow > :nth-child(5){grid-area:re}
+  .qtab .qrow > :nth-child(6){grid-area:im}
+  .qtab .qrow > :nth-child(7){grid-area:st;justify-self:end}
+  .qtab .qrow > :nth-child(8){display:none}
+  .qtab .qcell{width:100%;min-width:0;min-height:40px;padding:6px 10px}
+
+  .foot{font-size:11.5px;margin-top:32px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <div class="eyebrow">复变函数 · LAURENT 系数 · 数值围道积分</div>
+    <h1>围道积分的离散化</h1>
+    <p class="sub">把一个围道积分 ∮ 拆成 N 份求和 Σ：圆周采样、逐项累加、与闭式解核对。整段动画放在同一屏里，每一项都与圆上的一个采样点同步高亮。</p>
+    <div class="meta">
+      <span>f(z) = z</span>
+      <span>z₀ = 1 + i</span>
+      <span>R = 1</span>
+      <span>N = 16（默认）</span>
+    </div>
+  </header>
+
+  <!-- ===================== 01 问题陈述 ===================== -->
+  <div class="secttl"><span class="no">01</span><h2>问题：怎样把一个围道积分变成求和？</h2></div>
+
+  <div class="card" style="margin-bottom:18px">
+    <p style="margin:0 0 12px;color:#3f4f64;font-size:14.5px">
+      取 <span class="m">f(z)=z</span>（整函数，处处解析，没有奇点），圆心 <span class="m">z₀ = 1 + i</span>、半径 <span class="m">R = 1</span>。
+      则 <span class="m">f</span> 在 <span class="m">z₀</span> 处的 Taylor/Laurent 系数 <span class="m">a<sub>n</sub></span> 由下列围道积分给出；
+      沿圆周取 <span class="m">N</span> 个等分点，它就被拆成 <span class="m">N</span> 个可逐项相加的小块。
+    </p>
+
+    <div class="eqblock" id="eqchain">
+      <span class="row">
+        <span class="stage" data-s="1"><i>a</i><sub><i>n</i></sub><span class="rel">=</span><span class="fr"><span class="nu">1</span><span class="de">2π<i>i</i></span></span><span class="op">∮</span><span class="sublim">|<i>z</i>−<i>z</i><sub>0</sub>| = <i>R</i></span><span class="fr"><span class="nu"><i>f</i>(<i>z</i>)</span><span class="de">(<i>z</i>−<i>z</i><sub>0</sub>)<sup><i>n</i>+1</sup></span></span>d<i>z</i></span>
+        <span class="rel">=</span>
+        <span class="stage" data-s="2"><span class="fr"><span class="nu">1</span><span class="de">2π</span></span><span class="op">∫</span><span class="lims"><span>2π</span><span>0</span></span><i>g</i><sub><i>n</i></sub>(<i>θ</i>)&nbsp;d<i>θ</i></span>
+        <span class="rel">≈</span>
+        <span class="stage" data-s="3"><span class="fr"><span class="nu">1</span><span class="de">2π</span></span><span class="sumop"><span class="su"><i>N</i>−1</span><span class="sym">∑</span><span class="sd"><i>k</i>=0</span></span><i>g</i><sub><i>n</i>,<i>k</i></sub>&nbsp;Δ<i>θ</i></span>
+        <span class="rel">=</span>
+        <span class="stage" data-s="4"><span class="fr"><span class="nu">1</span><span class="de"><i>N</i></span></span><span class="sumop"><span class="su"><i>N</i>−1</span><span class="sym">∑</span><span class="sd"><i>k</i>=0</span></span><i>g</i><sub><i>n</i>,<i>k</i></sub></span>
+      </span>
+    </div>
+
+    <div class="legend">
+      <span><b>①</b> 柯西积分公式：围道积分给出系数</span>
+      <span><b>②</b> 参数化 <span class="m">z(θ)=z₀+R e<sup>iθ</sup></span>，<span class="m">dz=iR e<sup>iθ</sup>dθ</span></span>
+      <span><b>③</b> <span class="m">N</span> 等分采样，<span class="m">Δθ=2π/N</span></span>
+      <span><b>④</b> 求和化为算术平均：系数从 <span class="m">1/2π</span> 变成 <span class="m">1/N</span></span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-head"><h3>图 1 · 圆周采样索引 k<em>（n 固定时，沿圆周累加 16 个 g<sub>n,k</sub>）</em></h3><span class="tagline">N = 16 · R = 1</span></div>
+    <div class="figwrap" id="introFig"></div>
+    <div class="figcap">图 1：圆周采样索引 <span class="m">k</span> 示意图（以 <span class="m">N = 16</span> 为例）。红点为标注点，黑点为其余采样点；圆心 <span class="m">z₀ = 1 + i</span>、半径 <span class="m">R = 1</span>，采样点从 <span class="m">k = 0</span> 起按逆时针编号。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>为什么可以这样拆</h3></div>
+    <ul class="notes">
+      <li><span class="k">①</span><span>参数化：<span class="fm">z(θ) = z₀ + R e<sup>iθ</sup>，dz = iR e<sup>iθ</sup>dθ</span>，θ 从 0 走到 2π，正好绕行一周。</span></li>
+      <li><span class="k">②</span><span>代入后 <span class="fm">(z−z₀)<sup>n+1</sup> = R<sup>n+1</sup>e<sup>i(n+1)θ</sup></span>，与 <span class="fm">dz = iR e<sup>iθ</sup>dθ</span> 以及前置的 <span class="fm">1/2πi</span> 相消（<span class="fm">i/2πi = 1/2π</span>），只剩 <span class="fm">g<sub>n</sub>(θ) = f(z(θ)) / (R<sup>n</sup> e<sup>inθ</sup>)</span> —— 这正是图上每个采样点处被积函数的值。</span></li>
+      <li><span class="k">③</span><span>离散：<span class="fm">θ<sub>k</sub> = 2πk/N</span>，每份弧长权重 <span class="fm">Δθ = 2π/N</span>；于是 <span class="fm">(1/2π)·Δθ = 1/N</span>，求和变成 16 项的平均。</span></li>
+      <li><span class="k">④</span><span>收敛：误差大小与采样点的多少有关 —— <span class="fm">N</span> 取得越密，离散平均越贴近真正的积分值；不同 <span class="fm">N</span> 算出的数会略有出入，但都朝着同一个<b>确定数值</b>靠拢，那个数就是 <span class="fm">a<sub>n</sub></span>。（本例 <span class="fm">f(z)=z</span> 是多项式，<span class="fm">N ≥ n+1</span> 时已经精确相等，不再有明显误差。）</span></li>
+    </ul>
+  </div>
+
+  <!-- ===================== 02 交互动画 ===================== -->
+  <div class="secttl"><span class="no">02</span><h2>交互动画：16 段逐项累加</h2><span class="tail">播放关键帧 / 单步 / 任意跳转</span></div>
+
+  <div class="card toolbar">
+    <div class="group">
+      <button class="btn primary" id="btnPlay"><span class="ic">▶</span><span id="playTxt">播放</span></button>
+      <button class="btn" id="btnStep"><span class="ic">⏭</span>单步</button>
+      <button class="btn" id="btnReset"><span class="ic">↺</span>重置</button>
+    </div>
+    <div class="group">
+      <label class="sel">阶 <i>n</i> =
+        <input class="nin" id="inpOrder" type="number" min="0" max="12" step="1" value="0" title="可自己输入阶数（0–12）">
+      </label>
+      <label class="sel">段数 <i>N</i>
+        <select id="selParts"><option value="8">8</option><option value="16" selected>16</option><option value="32">32</option></select>
+      </label>
+    </div>
+    <div class="group" id="speedBox">
+      <span style="font-size:13px;color:#4c5a6e">速度</span>
+      <button class="chipbtn" data-sp="0.5">0.5×</button>
+      <button class="chipbtn on" data-sp="1">1×</button>
+      <button class="chipbtn" data-sp="2">2×</button>
+    </div>
+    <div class="pips" id="pips"></div>
+  </div>
+
+  <div class="status" id="status"><span class="dot"></span><span id="statusTxt"></span></div>
+
+  <div class="animwrap">
+    <!-- ① 圆周 -->
+    <div class="card">
+      <div class="card-head"><h3>圆周上的 N 等分<em>（弧 = 已累加的段）</em></h3><span class="tagline" id="plotTag">k = —</span></div>
+      <div class="plotwrap" id="plot"></div>
+      <div class="plotfoot">
+        <span>逆时针 · <i>Δθ</i> = 2π/<i>N</i></span>
+        <span>点圆上一点跳到该项</span>
+      </div>
+    </div>
+
+    <!-- ② 求和项 -->
+    <div class="card">
+      <div class="card-head"><h3>逐项展开<em>（n 可自己改）</em></h3><span class="tagline" id="nTag">n = 0</span></div>
+      <div class="mini-eq"><i>g</i><sub><i>n</i>,<i>k</i></sub> = <i>f</i>(<i>z</i><sub><i>k</i></sub>)(<i>R e</i><sup><i>iθ</i><sub><i>k</i></sub></sup>)<sup>−<i>n</i></sup><span class="sep">，</span><i>a</i><sub><i>n</i></sub> ≈ <span class="frs">1⁄<i>N</i></span> Σ<i>g</i><sub><i>n</i>,<i>k</i></sub></div>
+      <div class="expansion" id="expansion"></div>
+      <div class="bars" id="bars"></div>
+      <table class="kv" id="readout"></table>
+      <div class="mathfoot"><b>闭式</b>（closed form）＝ 不经数值逼近、直接用有限个初等运算写出的精确式：<span class="fm">a<sub>n</sub> = f<sup>(n)</sup>(z₀)/n!</span>。本例 <span class="fm">f=z</span> ⇒ <span class="fm">a₀=1+i，a₁=1，a<sub>n≥2</sub>=0</span>。</div>
+    </div>
+
+    <!-- ③ 复平面 -->
+    <div class="card">
+      <div class="card-head"><h3>复数平面：向量首尾相接</h3><span class="tagline" id="planeTag">S = —</span></div>
+      <div class="plane" id="plane"></div>
+      <div class="plotfoot"><span>箭头末端应落在 <i>a<sub>n</sub></i>（靶心）</span><span>每箭头 = 一项 <i>g<sub>n,k</sub></i>/<i>N</i></span></div>
+    </div>
+  </div>
+
+  <!-- ===================== 03 学生练习 ===================== -->
+  <div class="secttl"><span class="no">03</span><h2>动手练习：16 个点的 <i>g</i> 值表</h2><span class="tail">表 1A · <i>f</i>(<i>z</i>)=<i>z</i> · <i>z</i><sub>0</sub>=1+<i>i</i> · <i>R</i>=1</span></div>
+
+  <div class="card" style="margin-bottom:12px">
+    <p style="margin:0;color:#3f4f64;font-size:14px;line-height:1.78">
+      本例 <span class="m">f(z)=z</span>、<span class="m">z₀ = 1 + i</span>、<span class="m">R = 1</span>（多项式，无极点）。代入定义
+      <span class="m">g<sub>n,k</sub> = f(z<sub>k</sub>) e<sup>−inθ<sub>k</sub></sup> / R<sup>n</sup> = z<sub>k</sub> e<sup>−inθ<sub>k</sub></sup></span>。
+      由于 <span class="m">z = z₀ + (z − z₀)</span>，闭式只有两项：<span class="m">a₀ = z₀ = 1+i</span>、<span class="m">a₁ = 1</span>，<span class="m">a<sub>n ≥ 2</sub> = 0</span>。
+      <b>三种填法可以混用</b>：点圆上的编号逐点算、直接在下面的表里改数、或先选 2 / 4 / 8 / 16 点采样再看平均值。
+    </p>
+  </div>
+
+  <div class="card toolbar">
+    <div class="group">
+      <label class="sel">求系数 <i>n</i>
+        <select id="qOrder">
+          <option value="0">a₀（n = 0）</option>
+          <option value="1">a₁（n = 1）</option>
+          <option value="2">a₂（n = 2）</option>
+          <option value="3">a₃（n = 3）</option>
+        </select>
+      </label>
+      <div class="qseg">
+        <span class="slab">采样</span>
+        <button class="btn tiny mbtn" data-m="2">2 点</button>
+        <button class="btn tiny mbtn" data-m="4">4 点</button>
+        <button class="btn tiny mbtn" data-m="8">8 点</button>
+        <button class="btn tiny mbtn on" data-m="16">16 点</button>
+      </div>
+    </div>
+    <div class="group">
+      <button class="btn" id="qClear">清空本题</button>
+      <button class="btn" id="qAnswer">填入标准答案</button>
+      <span class="qstat">已填 <b id="qDone">0</b>/16 &nbsp;·&nbsp; 容差 ±0.02</span>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <!-- 左：圆上 16 点 -->
+    <div class="card">
+      <div class="card-head"><h3>圆周 16 个采样点<em>（点编号＝选中该点）</em></h3><span class="tagline" id="qTag">第 0 点</span></div>
+      <div class="qplot" id="qplot"></div>
+      <div class="qlegend">
+        <span><i style="background:#fff;box-shadow:inset 0 0 0 1.5px #96a5b7"></i>未填</span>
+        <span><i style="background:#173f68"></i>填对</span>
+        <span><i style="background:#cf3b2e"></i>填错</span>
+        <span><i style="background:#c8862b"></i>当前选中</span>
+        <span><i style="background:#fff;box-shadow:inset 0 0 0 1.5px #cbd6e4"></i>淡色＝不在当前采样组</span>
+      </div>
+      <div class="hintline">点圆上的编号，分步面板给出 <span class="fm">θ<sub>k</sub></span>、<span class="fm">z<sub>k</sub></span>、<span class="fm">e<sup>−inθ<sub>k</sub></sup></span>，两个框填完即写入下方表格；按 <b>Enter</b> 跳下一个空点。</div>
+    </div>
+
+    <!-- 右：运算与判读 -->
+    <div class="card">
+      <div class="card-head"><h3>第 <i>k</i> 点分步<em>（<span class="fm">g<sub>n,k</sub>=z<sub>k</sub>e<sup>−inθ<sub>k</sub></sup></span>）</em></h3><span class="tagline" id="qWhere">k = 0</span></div>
+      <table class="kv" id="qcalc"></table>
+      <div class="qinput">
+        <label><span>实部 Re <i>g</i></span><input id="qRe" type="text" autocomplete="off" enterkeyhint="next" placeholder="如 1.71"></label>
+        <label><span>虚部 Im <i>g</i></span><input id="qIm" type="text" autocomplete="off" enterkeyhint="next" placeholder="如 1.38"></label>
+        <button class="btn tiny" id="qPeek">看这一项</button>
+      </div>
+      <div class="qavg">
+        <div class="rl big"><span class="lab" id="qAvgLab">16 点平均 (1/16)Σg</span><span class="num" id="qAvg">—</span></div>
+        <div class="rl"><span class="lab">闭式 <i>a<sub>n</sub></i></span><span class="num" id="qTrue">—</span></div>
+        <div class="rl"><span class="lab">差 &nbsp;|平均 − 闭式|</span><span class="num" id="qDiff">—</span></div>
+        <div id="qVerdict" class="verdict wait">填满当前采样组的点后自动判定</div>
+      </div>
+      <table class="conv qsamp" id="qsamp"></table>
+      <div class="hintline" style="margin-top:6px">同一批数据只取 <b>2 / 4 / 8</b> 个点求平均：点数越少，<span class="fm">e<sup>−inθ</sup></span> 越容易被混叠成错误值——这正是表 1A 里 2 点行会偏离真值的原因。</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-head"><h3>16 个点的 <i>g</i> 值<em>（每格都能直接改：实部、虚部分开填）</em></h3><span class="tagline" id="qTabTag">n = 0 · 参与 16 点</span></div>
+    <div class="qtab" id="qtable"></div>
+  </div>
+
+  <div class="foot">
+    <b>说明：</b>页面中所有数值（采样点、<i>g</i><sub>n,k</sub>、平均值、闭式解、差值）均由浏览器按 <i>f</i>(<i>z</i>)=<i>z</i>、<i>z</i><sub>0</sub>=1+<i>i</i>、<i>R</i>=1 实时计算，没有写死的数字；图形为 SVG 实时绘制。<br>
+    本例 <i>g</i><sub>n,k</sub> = <i>z</i><sub>k</sub><i>e</i><sup>−<i>inθ<sub>k</sub></sup>：把 <i>z</i><sub>k</sub> = <i>z</i><sub>0</sub> + <i>e</i><sup><i>iθ<sub>k</sub></i></sup> 代入后，<i>N</i> 点平均只可能剩下两部分：当 <i>n</i> 是 <i>N</i> 的倍数时贡献一个 <i>z</i><sub>0</sub>，当 <i>n</i>−1 是 <i>N</i> 的倍数时贡献一个 1，其余情况都相互抵消为 0（因为 <i>N</i> 个等分点上的 <i>e</i><sup><i>imθ<sub>k</sub></i></sup> 相加，只有 <i>m</i> 是 <i>N</i> 的倍数时才不为 0）。所以 <i>N</i> ≥ <i>n</i>+1（且 <i>N</i> ≥ 2）时 <i>N</i> 点平均就是精确的；而 2 点采样会发生混叠（<i>n</i>=2 平均得 1+<i>i</i>，<i>n</i>=3 平均得 1），可用于讲采样定理。
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   1. 复数工具
+   ============================================================ */
+function cadd(a,b){ return {re:a.re+b.re, im:a.im+b.im}; }
+function csub(a,b){ return {re:a.re-b.re, im:a.im-b.im}; }
+function cmul(a,b){ return {re:a.re*b.re-a.im*b.im, im:a.re*b.im+a.im*b.re}; }
+function cdiv(a,b){
+  var d=b.re*b.re+b.im*b.im;
+  return {re:(a.re*b.re+a.im*b.im)/d, im:(a.im*b.re-a.re*b.im)/d};
+}
+function cscale(a,s){ return {re:a.re*s, im:a.im*s}; }
+function cabs(a){ return Math.hypot(a.re,a.im); }
+
+var Z0 = {re:1, im:1};       /* 与表 1A 一致：z₀ = 1 + i */
+var R = 1.0;
+
+/* ============================================================
+   2. 坐标映射（数学坐标 -> SVG 像素）
+   ============================================================ */
+var B = (function(){
+  var x0=Math.min(0,Z0.re-R)-0.95, x1=Math.max(0,Z0.re+R)+0.95;
+  var y0=Math.min(0,Z0.im-R)-0.95, y1=Math.max(0,Z0.im+R)+0.95;
+  var m=Math.max(x1-x0,y1-y0);
+  var cx=(x0+x1)/2, cy=(y0+y1)/2;
+  return {x0:cx-m/2, y0:cy-m/2, m:m};
+})();
+var SC = 600/B.m;
+function X(x){ return (x-B.x0)*SC; }
+function Y(y){ return 600-(y-B.y0)*SC; }
+var SX = X(Z0.re), SY = Y(Z0.im), RPX = R*SC;
+
+/* 移动端：SVG 被缩到约一半宽，文字与点击半径需要同比放大 */
+var MQ = window.matchMedia ? window.matchMedia('(max-width:640px)') : null;
+var FS = (MQ && MQ.matches) ? 1.6 : 1;
+function fsz(v){ return (v*FS).toFixed(1); }
+function onMQ(fn){
+  if(!MQ) return;
+  if(MQ.addEventListener) MQ.addEventListener('change', fn);
+  else if(MQ.addListener) MQ.addListener(fn);
+}
+
+/* ============================================================
+   3. 状态与缓存
+   ============================================================ */
+var state = {
+  n: 0, N: 16,
+  stage: 4,
+  revealedPoints: 16,
+  revealedTerms: 16,
+  activeK: -1,
+  playing: false,
+  speed: 1,
+  frameIndex: 0,
+  sweepOn: false,
+  sweepDeg: 0
+};
+var cache = null;
+var timeline = [];
+var timer = null, rafId = null;
+
+function hdeg(k){ return 205 + 360*k/state.N; }
+function hsl(k){ return 'hsl(' + (hdeg(k)%360).toFixed(1) + ',58%,48%)'; }
+function hsla(k,a){ return 'hsla(' + (hdeg(k)%360).toFixed(1) + ',58%,48%,' + a + ')'; }
+
+/* 计算所有采样点 */
+function computeAll(n, N){
+  var pts=[], partials=[{re:0,im:0}], part={re:0,im:0};
+  var mod = Math.pow(R, n);
+  for(var k=0;k<N;k++){
+    var th = 2*Math.PI*k/N;
+    var z = {re: Z0.re + R*Math.cos(th), im: Z0.im + R*Math.sin(th)};
+    var fz = z;                                    // f(z) = z
+    // g_n(θ) = f(z(θ))·e^{−inθ} / R^n  （(1/2πi)·i = 1/2π，故不含额外的 i）
+    var g = cmul(fz, {re: Math.cos(-n*th)/mod, im: Math.sin(-n*th)/mod});
+    var term = cscale(g, 1/N);
+    part = cadd(part, term);
+    partials.push(part);
+    pts.push({k:k, th:th, z:z, fz:fz, g:g, term:term, partial:part});
+  }
+  var exact = exactAn(n);
+  return {pts:pts, partials:partials, exact:exact, total:part, sumG:(function(){
+    var s={re:0,im:0}; pts.forEach(function(p){ s=cadd(s,p.g); }); return s;
+  })()};
+}
+
+/* 闭式解（closed form）：aₙ = f⁽ⁿ⁾(z₀)/n!  —— 用初等运算写出的精确表达式，不做任何数值逼近。
+   本例 f(z)=z ⇒ f′(z₀)=1，f⁽ⁿ⁾(z₀)=0 (n≥2)，所以 a₀=z₀=1+i，a₁=1，aₙ≥2=0。 */
+function exactAn(n){
+  if(n===0) return {re:Z0.re, im:Z0.im};
+  if(n===1) return {re:1, im:0};
+  return {re:0, im:0};
+}
+function sumFor(n,N){
+  var s={re:0,im:0}, mod=Math.pow(R,n);
+  for(var k=0;k<N;k++){
+    var th=2*Math.PI*k/N;
+    var z={re:Z0.re+R*Math.cos(th), im:Z0.im+R*Math.sin(th)};
+    var g=cmul(z,{re:Math.cos(-n*th)/mod, im:Math.sin(-n*th)/mod});
+    s=cadd(s,cscale(g,1/N));
+  }
+  return s;
+}
+
+/* ============================================================
+   4. 数字与文本格式化
+   ============================================================ */
+function fnum(x,dp){
+  if(!isFinite(x)) return '—';
+  if(x===0 || Math.abs(x) < Math.pow(10,-dp)/2) return '0';
+  var s = Math.abs(x).toFixed(dp);
+  return (x<0?'−':'') + s;
+}
+function fC(z,dp){
+  dp = (dp===undefined)?4:dp;
+  var im = fnum(Math.abs(z.im),dp);
+  return fnum(z.re,dp) + (z.im<0?' − ':' + ') + im + 'i';
+}
+function fE(x){ return x.toExponential(2).replace('e-','e−').replace('e+','e+'); }
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a||1; }
+function thetaFrac(k,N){
+  var num=2*k, den=N, g=gcd(num,den), a=num/g, b=den/g;
+  if(a===0) return '0';
+  if(b===1) return (a===1?'π':a+'π');
+  return (a===1?'π':a+'π')+'/'+b;
+}
+
+/* ============================================================
+   5. 圆图绘制
+   ============================================================ */
+function arcD(th0,th1,steps){
+  var d='';
+  for(var i=0;i<=steps;i++){
+    var t=th0+(th1-th0)*i/steps;
+    var x=X(Z0.re+R*Math.cos(t)), y=Y(Z0.im+R*Math.sin(t));
+    d += (i?' L':'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }
+  return d;
+}
+function ptOf(k,cfgN){
+  var N=cfgN||state.N, th=2*Math.PI*k/N;
+  return {px:X(Z0.re+R*Math.cos(th)), py:Y(Z0.im+R*Math.sin(th))};
+}
+function labelSpot(k,cfgN){
+  var N=cfgN||state.N, th=2*Math.PI*k/N, rr=R+0.30;
+  var px=X(Z0.re+rr*Math.cos(th)), py=Y(Z0.im+rr*Math.sin(th));
+  var ux=Math.cos(th), uy=Math.sin(th);
+  var anchor='middle', dx=0, dy=0;
+  if(ux>0.35){ anchor='start'; dx=4; }
+  else if(ux<-0.35){ anchor='end'; dx=-4; }
+  if(uy>0.5) dy=-6; else if(uy<-0.5) dy=14*FS;
+  return {px:px, py:py, anchor:anchor, dx:dx, dy:dy};
+}
+
+function plotSVG(cfg){
+  cfg = cfg||{};
+  var N = cfg.N || state.N;
+  var revP = (cfg.revealedP!==undefined)?cfg.revealedP:state.revealedPoints;
+  var revT = (cfg.revealedT!==undefined)?cfg.revealedT:state.revealedTerms;
+  var act  = (cfg.activeK!==undefined)?cfg.activeK:state.activeK;
+  var emph = cfg.emph || null;
+  var sweep = (cfg.sweep!==undefined)?cfg.sweep:state.sweepOn;
+  var radiusTo = (cfg.radiusTo!==undefined)?cfg.radiusTo:(act>=0?act:null);
+
+  var s='';
+  s += '<rect x="0" y="0" width="600" height="600" fill="#fdfefe"/>';
+
+  /* 网格 */
+  var gxStart = Math.ceil(B.x0), gxEnd = Math.floor(B.x0+B.m);
+  for(var gx=gxStart; gx<=gxEnd; gx++){
+    s += '<line x1="'+X(gx).toFixed(1)+'" y1="0" x2="'+X(gx).toFixed(1)+'" y2="600" stroke="#eef2f8" stroke-width="1"/>';
+  }
+  for(var gy=gxStart; gy<=gxEnd; gy++){
+    s += '<line x1="0" y1="'+Y(gy).toFixed(1)+'" x2="600" y2="'+Y(gy).toFixed(1)+'" stroke="#eef2f8" stroke-width="1"/>';
+  }
+
+  /* 坐标轴 */
+  var axL=B.x0+0.1, axR=B.x0+B.m-0.12, ayB=B.y0+0.1, ayT=B.y0+B.m-0.12;
+  var oy=Y(0), ox=X(0);
+  s += '<line x1="'+X(axL).toFixed(1)+'" y1="'+oy.toFixed(1)+'" x2="'+X(axR).toFixed(1)+'" y2="'+oy.toFixed(1)+'" stroke="#b9c5d4" stroke-width="1.1"/>';
+  s += '<line x1="'+ox.toFixed(1)+'" y1="'+Y(ayB).toFixed(1)+'" x2="'+ox.toFixed(1)+'" y2="'+Y(ayT).toFixed(1)+'" stroke="#b9c5d4" stroke-width="1.1"/>';
+  /* 轴箭头 */
+  s += '<polygon points="'+X(axR)+','+oy+' '+(X(axR)-9)+','+(oy-4)+' '+(X(axR)-9)+','+(oy+4)+'" fill="#b9c5d4"/>';
+  s += '<polygon points="'+ox+','+Y(ayT)+' '+(ox-4)+','+(Y(ayT)+9)+' '+(ox+4)+','+(Y(ayT)+9)+'" fill="#b9c5d4"/>';
+  s += '<text x="'+(X(axR)-2)+'" y="'+(oy+22)+'" text-anchor="end" font-size="'+fsz(13)+'" fill="#6f7d90" font-family="Cambria Math,serif" font-style="italic">Re</text>';
+  s += '<text x="'+(ox+12)+'" y="'+(Y(ayT)+18)+'" font-size="'+fsz(13)+'" fill="#6f7d90" font-family="Cambria Math,serif" font-style="italic">Im</text>';
+
+  /* 原点（参照点；f(z)=z 处处解析，这里没有极点） */
+  s += '<circle cx="'+ox.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="4.2" fill="#c9463f"/>';
+  s += '<text x="'+(ox-9).toFixed(1)+'" y="'+(oy+19).toFixed(1)+'" text-anchor="end" font-size="'+fsz(12.5)+'" fill="#c9463f">0</text>';
+
+  /* 圆周底 */
+  s += '<circle cx="'+SX.toFixed(1)+'" cy="'+SY.toFixed(1)+'" r="'+RPX.toFixed(1)+'" fill="none" stroke="#173f68" stroke-width="1.8" opacity=".62"/>';
+
+  /* 已累加的弧 —— 色相 = 项 k */
+  if(act>=0 && act<revT){
+    var th0a=2*Math.PI*act/N, th1a=2*Math.PI*(act+1)/N;
+    s += '<path d="'+arcD(th0a,th1a,8)+'" fill="none" stroke="'+hsla(act,0.22)+'" stroke-width="19" stroke-linecap="round"/>';
+  }
+  for(var k=0;k<revT;k++){
+    var th0=2*Math.PI*k/N, th1=2*Math.PI*(k+1)/N;
+    s += '<path d="'+arcD(th0,th1,8)+'" fill="none" stroke="'+hsl(k)+'" stroke-width="'+(k===act?9:5.5)+'" stroke-linecap="round" opacity="'+(k===act?1:0.9)+'"/>';
+  }
+
+  /* 半径虚线 */
+  if(radiusTo!==null && radiusTo!==undefined && radiusTo>=0){
+    var pr=ptOf(radiusTo,N);
+    s += '<line x1="'+SX.toFixed(1)+'" y1="'+SY.toFixed(1)+'" x2="'+pr.px.toFixed(1)+'" y2="'+pr.py.toFixed(1)+'" stroke="#c9463f" stroke-width="1.4" stroke-dasharray="5 4" opacity=".8"/>';
+    var mx=(SX+pr.px)/2, my=(SY+pr.py)/2;
+    s += '<text x="'+(mx+7).toFixed(1)+'" y="'+(my+4).toFixed(1)+'" font-size="'+fsz(11.5)+'" fill="#c9463f" font-family="Cambria Math,serif" font-style="italic">R</text>';
+  }
+
+  /* 采样点 */
+  for(var p2=0;p2<revP;p2++){
+    if(p2===act) continue;
+    var pp=ptOf(p2,N);
+    var rad = (emph && emph.indexOf(p2)>=0) ? 5.2 : 3.4;
+    var fill = (emph && emph.indexOf(p2)>=0) ? '#c9463f' : '#1c2b41';
+    s += '<circle cx="'+pp.px.toFixed(1)+'" cy="'+pp.py.toFixed(1)+'" r="'+rad+'" fill="'+fill+'"/>';
+  }
+  /* 活跃点 */
+  if(act>=0 && act<revP){
+    var pa=ptOf(act,N);
+    s += '<circle cx="'+pa.px.toFixed(1)+'" cy="'+pa.py.toFixed(1)+'" r="12" fill="'+hsla(act,0.9)+'" opacity=".16">'
+       + '<animate attributeName="r" values="9;15;9" dur="1.6s" repeatCount="indefinite"/></circle>';
+    s += '<circle cx="'+pa.px.toFixed(1)+'" cy="'+pa.py.toFixed(1)+'" r="6.6" fill="#ffffff" stroke="'+hsl(act)+'" stroke-width="3"/>';
+    s += '<circle cx="'+pa.px.toFixed(1)+'" cy="'+pa.py.toFixed(1)+'" r="3.1" fill="'+hsl(act)+'"/>';
+  }
+
+  /* 圆心 */
+  s += '<circle cx="'+SX.toFixed(1)+'" cy="'+SY.toFixed(1)+'" r="4.4" fill="#12395e"/>';
+  s += '<text x="'+(SX-11).toFixed(1)+'" y="'+(SY+21).toFixed(1)+'" text-anchor="end" font-size="'+fsz(12.5)+'" fill="#12395e" font-family="Cambria Math,serif" font-style="italic">z₀ = 1 + i</text>';
+
+  /* 标题 */
+  s += '<text x="'+SX.toFixed(1)+'" y="'+Y(Z0.im+R+0.62).toFixed(1)+'" text-anchor="middle" font-size="'+fsz(13.5)+'" fill="#12395e" font-family="Microsoft YaHei,sans-serif">R = 1（'+N+' 等分）</text>';
+
+  /* 标注点 */
+  var labelSet = cfg.labels || (function(){
+    var arr=[0];
+    if(N%16===0) arr.push(N/16);
+    arr.push(N/4, N/2, 3*N/4);
+    return arr.filter(function(v,i,a){ return v<N && a.indexOf(v)===i; });
+  })();
+  labelSet.forEach(function(kk){
+    if(kk>=revP) return;
+    var lp=labelSpot(kk,N);
+    var isEmph = emph && emph.indexOf(kk)>=0;
+    var color = (kk===act) ? hsl(kk) : (isEmph ? '#c9463f' : '#33506f');
+    var weight = (kk===act||isEmph) ? '600' : '400';
+    var txt = cfg.short ? ('k='+kk) : ((kk===0) ? 'k=0（θ₀=0）' : 'k='+kk+'（'+thetaFrac(kk,N)+'）');
+    s += '<text x="'+(lp.px+lp.dx).toFixed(1)+'" y="'+(lp.py+lp.dy).toFixed(1)+'" text-anchor="'+lp.anchor+'" '
+       + 'font-size="'+fsz(12)+'" fill="'+color+'" font-weight="'+weight+'" font-family="Microsoft YaHei,sans-serif">'+txt+'</text>';
+  });
+
+  /* 扫描指示 */
+  s += '<g id="sweepG" opacity="'+(sweep?1:0)+'" transform="rotate('+(-state.sweepDeg).toFixed(1)+' '+SX.toFixed(1)+' '+SY.toFixed(1)+')">'
+     + '<line x1="'+SX.toFixed(1)+'" y1="'+SY.toFixed(1)+'" x2="'+(SX+RPX).toFixed(1)+'" y2="'+SY.toFixed(1)+'" stroke="#c9463f" stroke-width="1.8" stroke-dasharray="7 5"/>'
+     + '<circle cx="'+(SX+RPX).toFixed(1)+'" cy="'+SY.toFixed(1)+'" r="4.5" fill="#c9463f"/>'
+     + '</g>';
+
+  /* 移动端字号放大后，左右标注会超出画框：横向各留 48 单位余量 */
+  var vb=(cfg.vb||'0 0 600 600').split(/\s+/).map(Number);
+  if(FS>1){ vb[0]-=48; vb[2]+=96; vb[1]-=6; vb[3]+=14; }
+  return '<svg viewBox="'+vb.join(' ')+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="圆周 N 等分采样示意图">'+s+'</svg>';
+}
+
+/* ============================================================
+   6. 复数平面累加图
+   ============================================================ */
+function planeSVG(){
+  var W=420, H=340;
+  var head = state.revealedTerms;
+  var body='';
+  if(!head){
+    body = '<text x="'+(W/2)+'" y="'+(H/2-6*FS)+'" text-anchor="middle" font-size="'+fsz(12.5)+'" fill="#9aa6b6">逐项累加后，这里显示 N 个小向量首尾相接</text>'
+         + '<text x="'+(W/2)+'" y="'+(H/2+14*FS)+'" text-anchor="middle" font-size="'+fsz(12)+'" fill="#b0bac7">其末端应当落在 aₙ 上</text>';
+    return '<svg viewBox="0 0 '+W+' '+H+'">'+'<rect width="'+W+'" height="'+H+'" fill="#fdfefe"/>'+body+'</svg>';
+  }
+
+  var all=[];
+  for(var i=0;i<cache.partials.length;i++) all.push(cache.partials[i]);
+  all.push(cache.exact);
+  var minx=Infinity,maxx=-Infinity,miny=Infinity,maxy=-Infinity;
+  all.forEach(function(p){
+    minx=Math.min(minx,p.re); maxx=Math.max(maxx,p.re);
+    miny=Math.min(miny,p.im); maxy=Math.max(maxy,p.im);
+  });
+  var w=Math.max(maxx-minx,1e-9), h=Math.max(maxy-miny,1e-9);
+  var span=Math.max(w,h)*1.16;
+  var sc=Math.min(W,H-56)/Math.max(span,1e-9);
+  var cx=(minx+maxx)/2, cy=(miny+maxy)/2;
+  function px(x){ return W/2 + (x-cx)*sc; }
+  function py(y){ return H/2 - (y-cy)*sc; }
+
+  body += '<rect width="'+W+'" height="'+H+'" fill="#fdfefe"/>';
+  /* 原点十字 */
+  var ox=px(0), oy=py(0);
+  if(ox>-20 && ox<W+20 && oy>-20 && oy<H+20){
+    body += '<line x1="'+ox.toFixed(1)+'" y1="0" x2="'+ox.toFixed(1)+'" y2="'+H+'" stroke="#eef2f8" stroke-width="1"/>';
+    body += '<line x1="0" y1="'+oy.toFixed(1)+'" x2="'+W+'" y2="'+oy.toFixed(1)+'" stroke="#eef2f8" stroke-width="1"/>';
+  }
+
+  /* 起点到终点的理想直线 */
+  var e=px(cache.exact.re), f=py(cache.exact.im);
+  body += '<line x1="'+(px(0)).toFixed(1)+'" y1="'+(py(0)).toFixed(1)+'" x2="'+e.toFixed(1)+'" y2="'+f.toFixed(1)+'" stroke="#c8d3e2" stroke-width="1" stroke-dasharray="4 5"/>';
+
+  /* 箭头 */
+  for(var k2=0;k2<head;k2++){
+    var A=cache.partials[k2], Bp=cache.partials[k2+1];
+    var x1=px(A.re), y1=py(A.im), x2=px(Bp.re), y2=py(Bp.im);
+    var ang=Math.atan2(y2-y1,x2-x1), len=Math.hypot(x2-x1,y2-y1);
+    var active=(k2===state.activeK);
+    var col = active ? hsl(k2) : hsla(k2,0.62);
+    var lw = active ? 3.4 : 1.9;
+    if(len<3){ continue; }
+    var ah=Math.min(active?11:7.5, len*0.55), aw=ah*0.46;
+    var bx=x2-ah*Math.cos(ang), by=y2-ah*Math.sin(ang);
+    var p1x=bx+aw*Math.sin(ang), p1y=by-aw*Math.cos(ang);
+    var p2x=bx-aw*Math.sin(ang), p2y=by+aw*Math.cos(ang);
+    body += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+bx.toFixed(1)+'" y2="'+by.toFixed(1)+'" stroke="'+col+'" stroke-width="'+lw+'" stroke-linecap="round"/>';
+    body += '<polygon points="'+x2.toFixed(1)+','+y2.toFixed(1)+' '+p1x.toFixed(1)+','+p1y.toFixed(1)+' '+p2x.toFixed(1)+','+p2y.toFixed(1)+'" fill="'+col+'"/>';
+  }
+
+  /* 顶点 */
+  for(var v=1;v<=head;v++){
+    var P=cache.partials[v];
+    body += '<circle cx="'+px(P.re).toFixed(1)+'" cy="'+py(P.im).toFixed(1)+'" r="1.9" fill="#7c8ca1" opacity=".85"/>';
+  }
+
+  /* 精确值靶心 */
+  body += '<circle cx="'+e.toFixed(1)+'" cy="'+f.toFixed(1)+'" r="8.5" fill="none" stroke="#12395e" stroke-width="1.6" stroke-dasharray="3 3"/>';
+  body += '<line x1="'+(e-13).toFixed(1)+'" y1="'+f.toFixed(1)+'" x2="'+(e+13).toFixed(1)+'" y2="'+f.toFixed(1)+'" stroke="#12395e" stroke-width="1.2"/>';
+  body += '<line x1="'+e.toFixed(1)+'" y1="'+(f-13).toFixed(1)+'" x2="'+e.toFixed(1)+'" y2="'+(f+13).toFixed(1)+'" stroke="#12395e" stroke-width="1.2"/>';
+  /* 靶心靠右时标签放到左侧，避免被画框裁掉 */
+  var labR = (e+15+5.2*11.5*FS > W);
+  body += '<text x="'+(labR?e-15:e+15).toFixed(1)+'" y="'+(f-12).toFixed(1)+'" text-anchor="'+(labR?'end':'start')+'" font-size="'+fsz(11.5)+'" fill="#12395e" font-family="Cambria Math,serif" font-style="italic">aₙ（精确）</text>';
+
+  /* 当前端点 */
+  var S=cache.partials[head];
+  body += '<circle cx="'+px(S.re).toFixed(1)+'" cy="'+py(S.im).toFixed(1)+'" r="7" fill="#ffffff" stroke="#c8862b" stroke-width="2.6"/>';
+  body += '<circle cx="'+px(S.re).toFixed(1)+'" cy="'+py(S.im).toFixed(1)+'" r="2.6" fill="#c8862b"/>';
+
+  /* 起点 */
+  body += '<circle cx="'+(px(0)).toFixed(1)+'" cy="'+(py(0)).toFixed(1)+'" r="3" fill="#12395e" opacity=".8"/>';
+
+  return '<svg viewBox="0 0 '+W+' '+H+'">'+body+'</svg>';
+}
+
+/* ============================================================
+   7. 右侧面板：展开式 / 柱状 / 读数
+   ============================================================ */
+function buildExpansion(){
+  var N=state.N, n=state.n, html='';
+  html += '<span class="lead"><i>a</i><sub><i>n</i></sub> ≈ <span style="font-size:.9em">1/'+N+'</span></span><span class="bs">[</span>';
+  for(var k=0;k<N;k++){
+    if(k) html += '<span style="color:#c3cddc">+</span>';
+    html += '<span class="gterm" data-k="'+k+'" style="--c:'+hsl(k)+';--cs:'+hsla(k,0.16)+'"><i>g</i><sub>'+n+','+k+'</sub></span>';
+  }
+  html += '<span class="bs">]</span>';
+  document.getElementById('expansion').innerHTML = html;
+}
+
+function buildBars(){
+  var N=state.N, maxM=0;
+  cache.pts.forEach(function(p){ maxM=Math.max(maxM,cabs(p.term)); });
+  var html='';
+  for(var k=0;k<N;k++){
+    var p=cache.pts[k], hh=Math.max(6,cabs(p.term)/maxM*100);
+    html += '<button class="barbtn" data-k="'+k+'" style="--c:'+hsl(k)+';--cs:'+hsla(k,0.22)+'" title="k='+k+'，|g/N| = '+fE(cabs(p.term))+'">'
+          + '<span class="bx" style="height:'+hh.toFixed(1)+'%"></span>'
+          + '<span class="bk">'+k+'</span></button>';
+  }
+  var barsEl=document.getElementById('bars');
+  barsEl.setAttribute('data-n', N);
+  barsEl.innerHTML = html;
+}
+
+function updateExpansion(){
+  var els=document.querySelectorAll('#expansion .gterm');
+  var cur=state.activeK, rev=state.revealedTerms;
+  els.forEach(function(el){
+    var k=+el.getAttribute('data-k');
+    el.classList.toggle('on', k<rev);
+    el.classList.toggle('cur', k===cur);
+  });
+}
+
+function updateBars(){
+  var els=document.querySelectorAll('#bars .barbtn');
+  var cur=state.activeK, rev=state.revealedTerms;
+  els.forEach(function(el){
+    var k=+el.getAttribute('data-k');
+    el.classList.toggle('rev', k<rev);
+    el.classList.toggle('on', k===cur);
+  });
+}
+
+function updateReadout(){
+  var N=state.N, n=state.n, tbl=document.getElementById('readout');
+  var rows;
+  if(state.activeK>=0){
+    var p=cache.pts[state.activeK];
+    rows = [
+      ['当前项', 'k = '+state.activeK+' ／ 共 '+N+' 项'],
+      ['<i>θ</i><sub><i>k</i></sub>', thetaFrac(state.activeK,N)+' = '+p.th.toFixed(4)+' rad'],
+      ['<i>z</i><sub><i>k</i></sub> = <i>z</i><sub>0</sub>+<i>R e</i><sup><i>iθ</i></sup>', fC(p.z,4)],
+      ['<i>g</i><sub>'+n+','+state.activeK+'</sub> = <i>z</i><sub><i>k</i></sub><i>e</i><sup>−<i>i</i>'+n+'<i>θ</i></sup>', fC(p.g,4)],
+      ['本项贡献 <i>g</i>/<i>N</i>', fC(p.term,4)],
+      ['累计 <i>S</i>（前 '+(state.activeK+1)+' 项）', fC(p.partial,4)]
+    ];
+  } else {
+    var dth=2*Math.PI/N, avg=cache.partials[N], err=cabs(csub(avg,cache.exact));
+    var zero=(err<1e-12);
+    rows = [
+      ['Σ<i>g</i><sub>'+n+',<i>k</i></sub>（'+N+' 项）', fC(cache.sumG,4)],
+      ['平均 Σ<i>g</i>/<i>N</i>', fC(avg,4)],
+      ['闭式 <i>a</i><sub><i>n</i></sub> = <i>f</i><sup>(<i>n</i>)</sup>(<i>z</i><sub>0</sub>)<i>/n</i>!', fC(cache.exact,4)],
+      ['差 |平均 − <i>a</i><sub><i>n</i></sub>|', (zero?'<span style="color:#3d7a4a">'+(N>=n+1?'0（N ≥ n+1 即精确）':'0（n 和 n−1 都不是 N 的倍数，恰好没有混叠）')+'</span>'
+        :fE(err)+(n>=N?'<span style="color:#b62d20">（n ≥ N：采样混叠）</span>':''))],
+      ['每份 <i>Δθ</i>', (360/N).toFixed(2)+'° = '+dth.toFixed(4)+' rad']
+    ];
+  }
+  var h='';
+  rows.forEach(function(r,idx){ h += '<tr'+(idx===2?' class="em"':'')+'><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>'; });
+  tbl.innerHTML=h;
+  document.getElementById('nTag').textContent = 'n = '+n;
+}
+
+/* ============================================================
+   8. 状态栏 / 步骤指示
+   ============================================================ */
+var PIPS=[
+  {s:1,t:'围道积分'},
+  {s:2,t:'参数化 z(θ)'},
+  {s:3,t:'N 等分采样'},
+  {s:4,t:'逐项累加 Σ'}
+];
+function updatePips(){
+  var h='';
+  PIPS.forEach(function(p){
+    var cls = state.stage===p.s ? ' on' : (state.stage>p.s ? ' done' : '');
+    h += '<span class="pip'+cls+'" data-s="'+p.s+'" role="button" tabindex="0"><b>'+['①','②','③','④'][p.s-1]+'</b>'+p.t+'</span>';
+  });
+  document.getElementById('pips').innerHTML=h;
+}
+
+function updateStatus(){
+  var N=state.N, txt='', tag='';
+  if(state.stage===1){
+    txt='<b>阶段 ①</b>　围道积分：a<sub>n</sub> 由 f(z)/(z−z₀)<sup>n+1</sup> 沿圆周积分给出。';
+  } else if(state.stage===2){
+    txt='<b>阶段 ②</b>　参数化：z(θ) = z₀ + R e<sup>iθ</sup>，dz = iR e<sup>iθ</sup>dθ，扫描一周（0 → 2π）。';
+    tag='θ = 0 → 2π';
+  } else if(state.stage===3){
+    txt='<b>阶段 ③</b>　'+N+' 等分：已放置 <b>'+state.revealedPoints+' / '+N+'</b> 个采样点，θ<sub>k</sub> = 2πk/N。';
+    tag='k = '+(state.revealedPoints>0?state.revealedPoints-1:'—')+' / '+(N-1);
+  } else {
+    if(state.activeK>=0){
+      txt='<b>阶段 ④</b>　逐项累加：第 <b>'+(state.activeK+1)+' / '+N+'</b> 项（k = '+state.activeK+'），S = '+fC(cache.pts[state.activeK].partial,4)+'。';
+      tag='k = '+state.activeK+' / '+(N-1);
+    } else {
+      txt='<b>阶段 ④</b>　累加完成：'+N+' 项平均 = '+fC(cache.partials[N]||{re:0,im:0},4)+'，与闭式 a<sub>n</sub> = '+fC(cache.exact,4)+' 对应。';
+      tag='k = 0 … '+(N-1);
+    }
+  }
+  document.getElementById('statusTxt').innerHTML=txt;
+  document.getElementById('plotTag').textContent=tag||'k = —';
+  document.getElementById('planeTag').textContent='S = '+fC(cache.partials[state.revealedTerms]||{re:0,im:0},4);
+}
+
+function highlightEquationStage(){
+  var s=state.stage;
+  document.querySelectorAll('#eqchain .stage').forEach(function(el){
+    el.classList.toggle('on', +el.getAttribute('data-s')===s);
+  });
+}
+
+/* ============================================================
+   9. 主渲染
+   ============================================================ */
+function render(){
+  document.getElementById('plot').innerHTML = plotSVG({vb:'70 8 520 522', short:true});
+  document.getElementById('plane').innerHTML = planeSVG();
+  updateExpansion();
+  updateBars();
+  updateReadout();
+  updatePips();
+  updateStatus();
+  highlightEquationStage();
+  syncButtons();
+}
+
+function syncButtons(){
+  document.getElementById('playTxt').textContent = state.playing ? '暂停' : '播放';
+  document.querySelector('#btnPlay .ic').textContent = state.playing ? '❚❚' : '▶';
+}
+
+/* ============================================================
+   10. 时间轴
+   ============================================================ */
+function buildTimeline(){
+  var N=state.N, t=[];
+  t.push({d:800, act:function(){ state.stage=1; state.revealedPoints=0; state.revealedTerms=0; state.activeK=-1; state.sweepOn=false; }});
+  t.push({d:2000, act:function(){ state.stage=2; state.revealedPoints=0; state.revealedTerms=0; state.activeK=-1; state.sweepOn=true; startSweep(); }});
+  t.push({d:450, act:function(){ state.sweepOn=false; cancelAnimationFrame(rafId); }});
+  for(var k=0;k<N;k++){
+    (function(kk){
+      t.push({d:105, act:function(){ state.stage=3; state.revealedPoints=kk+1; state.activeK=-1; }});
+    })(k);
+  }
+  t.push({d:420, act:function(){ state.stage=3; state.revealedPoints=N; }});
+  for(var k2=0;k2<N;k2++){
+    (function(kk){
+      t.push({d:560, act:function(){ state.stage=4; state.revealedTerms=kk+1; state.activeK=kk; }});
+    })(k2);
+  }
+  t.push({d:1000, act:function(){ state.stage=4; state.activeK=-1; state.revealedTerms=N; }});
+  return t;
+}
+
+function startSweep(){
+  cancelAnimationFrame(rafId);
+  var t0=performance.now(), dur=1900/state.speed;
+  function tick(now){
+    if(!state.sweepOn){ rafId=null; return; }
+    var p=Math.min(1,(now-t0)/dur);
+    state.sweepDeg=p*360;
+    var g=document.getElementById('sweepG');
+    if(g) g.setAttribute('transform','rotate('+(-state.sweepDeg).toFixed(1)+' '+SX.toFixed(1)+' '+SY.toFixed(1)+')');
+    if(p<1) rafId=requestAnimationFrame(tick); else rafId=null;
+  }
+  rafId=requestAnimationFrame(tick);
+}
+
+function stepFrame(){
+  clearTimeout(timer);
+  if(state.frameIndex>=timeline.length){ return; }
+  var ev=timeline[state.frameIndex];
+  ev.act();
+  state.frameIndex++;
+  render();
+}
+
+function runFrame(){
+  if(!state.playing) return;
+  clearTimeout(timer);
+  if(state.frameIndex>=timeline.length){
+    state.playing=false; state.sweepOn=false; cancelAnimationFrame(rafId);
+    render(); return;
+  }
+  var ev=timeline[state.frameIndex];
+  ev.act();
+  state.frameIndex++;
+  render();
+  timer=setTimeout(runFrame, ev.d/state.speed);
+}
+
+function playPause(){
+  if(state.playing){
+    state.playing=false; state.sweepOn=false;
+    clearTimeout(timer); cancelAnimationFrame(rafId); rafId=null;
+    render(); return;
+  }
+  if(state.frameIndex>=timeline.length) resetToStart();
+  state.playing=true;
+  render();
+  runFrame();
+}
+
+function resetToStart(){
+  state.playing=false; state.frameIndex=0; state.sweepOn=false;
+  state.stage=1; state.revealedPoints=0; state.revealedTerms=0; state.activeK=-1;
+  clearTimeout(timer); cancelAnimationFrame(rafId);
+}
+
+function landing(){
+  state.playing=false; state.frameIndex=0; state.sweepOn=false;
+  state.stage=4; state.revealedPoints=state.N; state.revealedTerms=state.N; state.activeK=-1;
+  clearTimeout(timer); cancelAnimationFrame(rafId);
+}
+
+/* ============================================================
+   11. 重建（切换 n / N）
+   ============================================================ */
+function rebuild(){
+  cache=computeAll(state.n,state.N);
+  timeline=buildTimeline();
+  buildExpansion();
+  buildBars();
+  landing();
+  render();
+}
+
+/* ============================================================
+   12. 初始化 & 交互绑定
+   ============================================================ */
+function renderIntro(){
+  document.getElementById('introFig').innerHTML = plotSVG({
+    N:16, revealedP:16, revealedT:0, activeK:-1, emph:[0,1,4,8,12], sweep:false, radiusTo:1
+  });
+}
+renderIntro();
+/* 跨越移动端断点（旋转屏幕 / 调整窗口）时按新字号重绘 */
+onMQ(function(){ FS = MQ.matches ? 1.6 : 1; renderIntro(); render(); });
+
+/* 点击圆上采样点 */
+document.getElementById('plot').addEventListener('click', function(e){
+  var svg=e.currentTarget.querySelector('svg');
+  if(!svg) return;
+  var ctm=svg.getScreenCTM();
+  if(!ctm) return;
+  var pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+  var loc=pt.matrixTransform(ctm.inverse());
+  var vx=loc.x, vy=loc.y;
+  var best=-1, bestD=(FS>1?30:26);
+  for(var k=0;k<state.N;k++){
+    var p=ptOf(k,state.N);
+    var d=Math.hypot(p.px-vx,p.py-vy);
+    if(d<bestD){ bestD=d; best=k; }
+  }
+  if(best>=0) jumpTo(best);
+});
+
+/* 点击柱状 */
+document.getElementById('bars').addEventListener('click', function(e){
+  var btn=e.target.closest('.barbtn');
+  if(btn) jumpTo(+btn.getAttribute('data-k'));
+});
+
+/* 点击展开式里的项 */
+document.getElementById('expansion').addEventListener('click', function(e){
+  var el=e.target.closest('.gterm');
+  if(el) jumpTo(+el.getAttribute('data-k'));
+});
+
+function jumpTo(k){
+  state.playing=false; clearTimeout(timer); cancelAnimationFrame(rafId); state.sweepOn=false;
+  state.stage=4;
+  state.revealedPoints=state.N;
+  state.revealedTerms=k+1;
+  state.activeK=k;
+  /* 让时间轴位置与该状态大致对齐，再播放时从这里继续 */
+  var base=3+state.N;              /* 前 3 帧 + N 个点帧 */
+  state.frameIndex=Math.min(timeline.length, base+state.revealedTerms);
+  render();
+}
+
+/* 阶段跳转 */
+document.getElementById('pips').addEventListener('click', function(e){
+  var p=e.target.closest('.pip');
+  if(!p) return;
+  var s=+p.getAttribute('data-s');
+  jumpToStage(s);
+});
+
+function jumpToStage(s){
+  var idx = ({1:0, 2:1, 3:3+state.N, 4:4+state.N})[s];
+  if(idx===undefined || idx>=timeline.length) return;
+  state.playing=false; clearTimeout(timer); cancelAnimationFrame(rafId); state.sweepOn=false; rafId=null;
+  state.frameIndex=idx;
+  timeline[idx].act();
+  state.frameIndex=idx+1;
+  if(s===2){ /* 停在起扫姿态，不自动旋转 */ state.sweepOn=true; state.sweepDeg=0; cancelAnimationFrame(rafId); rafId=null; }
+  render();
+}
+
+/* 按钮 */
+document.getElementById('btnPlay').addEventListener('click', playPause);
+document.getElementById('btnStep').addEventListener('click', function(){
+  state.playing=false; clearTimeout(timer); cancelAnimationFrame(rafId); state.sweepOn=false;
+  if(state.frameIndex>=timeline.length) resetToStart();
+  stepFrame();
+});
+document.getElementById('btnReset').addEventListener('click', function(){ landing(); render(); });
+
+/* 选择器 */
+/* 阶 n：用户自己输入（0–12），每次改动都重算 */
+var inpOrder=document.getElementById('inpOrder');
+inpOrder.addEventListener('input', function(e){
+  var raw=e.target.value;
+  if(raw==='') return;
+  var v=+raw;
+  if(!isFinite(v)) v=0;
+  v=Math.max(0, Math.min(12, Math.round(v)));
+  if(v!==state.n){ state.n=v; rebuild(); }
+});
+inpOrder.addEventListener('change', function(){ inpOrder.value=state.n; });
+inpOrder.addEventListener('blur', function(){ inpOrder.value=state.n; });
+document.getElementById('selParts').addEventListener('change', function(e){
+  state.N=+e.target.value; rebuild();
+});
+
+/* 速度 */
+document.getElementById('speedBox').addEventListener('click', function(e){
+  var b=e.target.closest('.chipbtn');
+  if(!b) return;
+  state.speed=+b.getAttribute('data-sp');
+  this.querySelectorAll('.chipbtn').forEach(function(x){ x.classList.toggle('on', x===b); });
+});
+
+/* 键盘 */
+document.addEventListener('keydown', function(e){
+  var tg=(e.target.tagName||'');
+  if(tg==='SELECT'||tg==='INPUT'||tg==='TEXTAREA') return;
+  if(e.code==='Space'&&tg!=='BUTTON'){ e.preventDefault(); playPause(); }
+  if(e.code==='ArrowRight'){ e.preventDefault(); state.playing=false; clearTimeout(timer); stepFrame(); }
+});
+
+/* 启动 */
+rebuild();
+
+/* 深链：#k=7 直接定位到第 7 项 */
+var hm = location.hash.match(/#k=(\d+)/);
+if(hm){ jumpTo(Math.min(state.N-1, Math.max(0, +hm[1]))); }
+
+/* ============================================================
+   5. 模块 03：学生填表练习（表 1A：f(z)=z、R=1、16 等分）
+   ============================================================ */
+(function quiz(){
+  var ZQ={re:1,im:1}, RQ=1, NQ=16, TOL=0.02, DEG=180/Math.PI;
+  var qn=0, qk=0, qm=16;
+  var store=[], a0, b0;
+  for(a0=0;a0<4;a0++){ store.push([]); for(b0=0;b0<NQ;b0++) store[a0].push(null); }
+
+  var plotEl=document.getElementById('qplot'), calcEl=document.getElementById('qcalc'),
+      sampEl=document.getElementById('qsamp'), tabEl=document.getElementById('qtable'),
+      inRe=document.getElementById('qRe'), inIm=document.getElementById('qIm'),
+      selEl=document.getElementById('qOrder'), tabTag=document.getElementById('qTabTag');
+
+  /* --- 数学 --- */
+  function th(k){ return 2*Math.PI*k/NQ; }
+  function zOf(k){ return {re:ZQ.re+RQ*Math.cos(th(k)), im:ZQ.im+RQ*Math.sin(th(k))}; }
+  function unitOf(n,k){ var ang=-n*th(k); return {re:Math.cos(ang), im:Math.sin(ang)}; }
+  function gOf(n,k){ return cmul(zOf(k), unitOf(n,k)); }
+  /* f(z)=z 绕 z₀ 的 Laurent 系数：a₀=z₀，a₁=1，n≥2 全为 0（闭式） */
+  function trueA(n){ return n===0?{re:ZQ.re,im:ZQ.im} : n===1?{re:1,im:0} : {re:0,im:0}; }
+  /* 采样组：m 点均匀取 k=0,16/m,2*16/m,… */
+  function group(m){ var ks=[], st=NQ/m, j; for(j=0;j<m;j++) ks.push(j*st); return ks; }
+  function isOn(k){ return group(qm).indexOf(k)>=0; }
+
+  /* --- 坐标 --- */
+  var SC2=124, CT=300;
+  function qx(x){ return CT+(x-1)*SC2; }
+  function qy(y){ return CT-(y-1)*SC2; }
+  function q1(v){ return Math.round(v*10)/10; }
+
+  /* --- 格式化 --- */
+  function nz(v,d){ return Math.abs(v)<Math.pow(10,-d)/2 ? 0 : v; }
+  function fx(v,d){ d=(d===undefined)?2:d; return nz(v,d).toFixed(d); }
+  function cs(c,d){
+    d=(d===undefined)?2:d;
+    var m=nz(c.im,d);
+    return fx(c.re,d)+' '+(m<0?'−':'+')+' '+fx(Math.abs(m),d)+'i';
+  }
+  function num(s){
+    if(s==null) return NaN;
+    s=String(s).replace(/[−–—]/g,'-').replace(/[ｉiI\s]/g,'').replace(/，/g,'.').trim();
+    if(!s || s==='-' || s==='.') return NaN;
+    var v=Number(s); return isFinite(v)?v:NaN;
+  }
+
+  /* --- 圆图 --- */
+  function plotSVG(){
+    var s='<svg viewBox="0 14 600 532" role="img" aria-label="圆周上 16 个采样点">';
+    var g;
+    for(g=0;g<=3;g++){
+      s+='<line class="qgrid" x1="'+q1(qx(g))+'" y1="'+q1(qy(-0.75))+'" x2="'+q1(qx(g))+'" y2="'+q1(qy(3.1))+'"/>';
+      s+='<line class="qgrid" x1="'+q1(qx(-0.55))+'" y1="'+q1(qy(g))+'" x2="'+q1(qx(3.1))+'" y2="'+q1(qy(g))+'"/>';
+    }
+    var ax=qy(0), ay=qx(0);
+    s+='<line class="qaxis" x1="'+q1(qx(-0.55))+'" y1="'+q1(ax)+'" x2="'+q1(qx(3.12))+'" y2="'+q1(ax)+'"/>';
+    s+='<polygon class="qtip" points="'+q1(qx(3.12)+9)+','+q1(ax)+' '+q1(qx(3.12)+1)+','+q1(ax-4)+' '+q1(qx(3.12)+1)+','+q1(ax+4)+'"/>';
+    s+='<line class="qaxis" x1="'+q1(ay)+'" y1="'+q1(qy(-0.75))+'" x2="'+q1(ay)+'" y2="'+q1(qy(3.12))+'"/>';
+    s+='<polygon class="qtip" points="'+q1(ay)+','+q1(qy(3.12)-9)+' '+q1(ay-4)+','+q1(qy(3.12)-1)+' '+q1(ay+4)+','+q1(qy(3.12)-1)+'"/>';
+    s+='<text class="qlab" x="'+q1(qx(3.19))+'" y="'+q1(ax+16)+'">Re</text>';
+    s+='<text class="qlab" x="'+q1(ay+10)+'" y="'+q1(qy(3.19))+'">Im</text>';
+
+    s+='<circle class="qring" cx="'+q1(qx(ZQ.re))+'" cy="'+q1(qy(ZQ.im))+'" r="'+(RQ*SC2)+'"/>';
+    var zp=zOf(qk);
+    s+='<line class="qrad" x1="'+q1(qx(ZQ.re))+'" y1="'+q1(qy(ZQ.im))+'" x2="'+q1(qx(zp.re))+'" y2="'+q1(qy(zp.im))+'"/>';
+    s+='<circle cx="'+q1(qx(ZQ.re))+'" cy="'+q1(qy(ZQ.im))+'" r="3.2" fill="#12395e"/>';
+    s+='<text class="qlab b" x="'+q1(qx(ZQ.re)+10)+'" y="'+q1(qy(ZQ.im)+17)+'">z₀ = 1 + i</text>';
+    s+='<text class="qlab c" x="'+q1(qx(1))+'" y="'+q1(qy(2.56))+'">R = 1（16 等分）</text>';
+
+    for(var i=0;i<NQ;i++){
+      var z=zOf(i), e=store[qn][i], bad=false;
+      if(e){ var gh=gOf(qn,i); bad=(Math.abs(e.re-gh.re)>TOL||Math.abs(e.im-gh.im)>TOL); }
+      var cls='qp'+(on_(i)?'':' dim')+(e?' filled':'')+(bad?' bad':'')+(i===qk?' sel':'');
+      var lx=ZQ.re+1.27*Math.cos(th(i)), ly=ZQ.im+1.27*Math.sin(th(i));
+      s+='<g class="'+cls+'" data-k="'+i+'">';
+      s+='<circle class="qhit" cx="'+q1(qx(z.re))+'" cy="'+q1(qy(z.im))+'" r="'+(FS>1?22:11)+'"/>';
+      s+='<circle class="qdot" cx="'+q1(qx(z.re))+'" cy="'+q1(qy(z.im))+'" r="'+(i===qk?5.8:4.6)+'"/>';
+      s+='<text class="qk" x="'+q1(qx(lx))+'" y="'+q1(qy(ly))+'">'+i+'</text>';
+      s+='</g>';
+    }
+    s+='</svg>';
+    return s;
+  }
+  function on_(k){ return isOn(k); }
+
+  /* --- 右侧分步 --- */
+  function calcRows(){
+    var z=zOf(qk), u=unitOf(qn,qk), e=store[qn][qk];
+    var out='';
+    out+='<tr><th>θ<sub>k</sub> = 2πk/16</th><td>'+fx(th(qk),4)+' rad（'+fx(th(qk)*DEG,1)+'°）</td></tr>';
+    out+='<tr><th>z<sub>k</sub> = z₀ + e<sup>iθ<sub>k</sub></sup></th><td>'+cs(z,4)+'</td></tr>';
+    out+='<tr><th>e<sup>−i'+qn+'θ<sub>k</sub></sup> = cos − i sin</th><td>'+cs(u,4)+'</td></tr>';
+    out+='<tr><th>g<sub>'+qn+','+qk+'</sub> = 两者之积</th><td>'+(e?'<span style="color:#12489f">'+cs(e,4)+'</span>':'<span style="color:#a8b3c2">待填</span>')+'</td></tr>';
+    out+='<tr><th>计入平均？</th><td>'+(isOn(qk)?'<span style="color:#2f6a3d">✓ 在 '+qm+' 点组内</span>':'<span style="color:#9aa6b6">— 不在 '+qm+' 点组内</span>')+'</td></tr>';
+    return out;
+  }
+
+  /* --- 平均与判定 --- */
+  function renderAvg(){
+    var tr=trueA(qn), ks=group(qm), sum={re:0,im:0}, miss=0, j, v;
+    for(j=0;j<ks.length;j++){
+      v=store[qn][ks[j]];
+      if(v){ sum=cadd(sum,v); } else miss++;
+    }
+    var avg={re:sum.re/ks.length, im:sum.im/ks.length};
+    var d=Math.hypot(avg.re-tr.re, avg.im-tr.im);
+    var avgEl=document.getElementById('qAvg'), diffEl=document.getElementById('qDiff'),
+        vd=document.getElementById('qVerdict');
+    document.getElementById('qAvgLab').innerHTML=qm+' 点平均 &nbsp;(1/'+qm+')Σ<i>g</i><sub>'+qn+',k</sub>';
+    document.getElementById('qTrue').textContent=cs(tr,4);
+    avgEl.textContent=cs(avg,4); avgEl.style.color='';
+    diffEl.textContent=fx(d,4); diffEl.style.color='';
+    vd.className='verdict ';
+    if(miss>0){
+      vd.className+='wait';
+      vd.innerHTML='当前 '+qm+' 点组还差 '+miss+' 个点（未填按 0 计，暂不可信）';
+    } else if(d<=TOL){
+      vd.className+='ok';
+      vd.innerHTML='✓ 正确：'+qm+' 点平均 = 闭式 a<sub>'+qn+'</sub>（偏差 '+fx(d,4)+' ≤ '+TOL+'）';
+      avgEl.style.color='#12489f'; diffEl.style.color='#12489f';
+    } else {
+      vd.className+='bad';
+      vd.innerHTML='✗ 偏差 '+fx(d,3)+'：'+(qm<NQ?'点数太少，e<sup>−i'+qn+'θ</sup> 在粗采样下混叠了——换成 8 / 16 点再试':'检查哪一项填错了');
+      avgEl.style.color='#b62d20'; diffEl.style.color='#b62d20';
+    }
+  }
+
+  /* --- 2 / 4 / 8 / 16 点对照 --- */
+  function renderSamp(){
+    var tr=trueA(qn), out='<tr><th>点组</th><th>取的 k</th><th>该组平均</th><th>判定</th></tr>', modes=[2,4,8,16], g, j;
+    for(g=0;g<modes.length;g++){
+      var m=modes[g], ks=group(m), sum={re:0,im:0}, ok=true;
+      for(j=0;j<ks.length;j++){
+        var v=store[qn][ks[j]];
+        if(!v){ ok=false; break; }
+        sum=cadd(sum,v);
+      }
+      var val='—', chip='<span class="qchip wait">待填</span>';
+      if(ok){
+        var avg={re:sum.re/ks.length, im:sum.im/ks.length};
+        var d=Math.hypot(avg.re-tr.re, avg.im-tr.im);
+        val=cs(avg,3);
+        chip=d<=TOL?'<span class="qchip ok">✓ 对</span>':'<span class="qchip bad">✗ 错</span>';
+      }
+      out+='<tr'+(m===qm?' class="curN"':'')+'><td>'+m+' 点</td><td>'+(m===NQ?'0 … 15':ks.join(', '))+'</td><td>'+val+'</td><td>'+chip+'</td></tr>';
+    }
+    sampEl.innerHTML=out;
+  }
+
+  /* --- 16 行表格 --- */
+  function chipFor(e,k){
+    if(!e) return '<span class="qchip wait">待填</span>';
+    var gh=gOf(qn,k), bad=(Math.abs(e.re-gh.re)>TOL||Math.abs(e.im-gh.im)>TOL);
+    return bad?'<span class="qchip bad">✗ 错</span>':'<span class="qchip ok">✓ 对</span>';
+  }
+  function renderTable(){
+    var h='<div class="qhead"><span>k</span><span>θ<sub>k</sub>（°）</span><span>z<sub>k</sub></span>'
+      +'<span>e<sup>−i'+qn+'θ<sub>k</sub></sup></span><span>Re <i>g</i></span><span>Im <i>g</i></span>'
+      +'<span>判定</span><span>参与</span></div>';
+    for(var i=0;i<NQ;i++){
+      var z=zOf(i), u=unitOf(qn,i), e=store[qn][i];
+      h+='<div class="qrow '+(i===qk?'sel ':'')+(isOn(i)?'':'dim')+'" data-k="'+i+'">'
+        +'<span class="qk2">'+(i===qk?'▶ ':'')+i+'</span>'
+        +'<span>'+(th(i)*DEG).toFixed(1)+'</span>'
+        +'<span>'+cs(z,2)+'</span>'
+        +'<span>'+cs(u,2)+'</span>'
+        +'<input class="qcell" data-p="re" type="text" autocomplete="off" enterkeyhint="done" aria-label="第 '+i+' 点 Re g" value="'+(e?fx(e.re,2):'')+'" placeholder="Re">'
+        +'<input class="qcell" data-p="im" type="text" autocomplete="off" enterkeyhint="done" aria-label="第 '+i+' 点 Im g" value="'+(e?fx(e.im,2):'')+'" placeholder="Im">'
+        +'<span class="st">'+chipFor(e,i)+'</span>'
+        +'<span class="on">'+(isOn(i)?'✓':'—')+'</span>'
+        +'</div>';
+    }
+    tabEl.innerHTML=h;
+    tabTag.textContent='n = '+qn+' · 参与 '+qm+' 点';
+  }
+  /* 只刷新某一行（避免整表重建打断输入） */
+  function patchRow(k, src){
+    var row=tabEl.querySelector('.qrow[data-k="'+k+'"]');
+    if(!row) return;
+    var e=store[qn][k];
+    row.className='qrow '+(k===qk?'sel ':'')+(isOn(k)?'':'dim');
+    row.querySelector('.st').innerHTML=chipFor(e,k);
+    row.querySelector('.on').textContent=isOn(k)?'✓':'—';
+    var cells=row.querySelectorAll('.qcell');
+    if(src==='panel'){
+      cells[0].value=e?fx(e.re,2):'';
+      cells[1].value=e?fx(e.im,2):'';
+    }
+    cells[0].classList.toggle('ok', !!e); cells[1].classList.toggle('ok', !!e);
+  }
+
+  function updateChrome(){
+    var c=0, i;
+    for(i=0;i<NQ;i++) if(store[qn][i]) c++;
+    document.getElementById('qDone').textContent=c;
+    document.getElementById('qTag').textContent='第 '+qk+' 点 · θ = '+(th(qk)*DEG).toFixed(1)+'°';
+    document.getElementById('qWhere').textContent='k = '+qk;
+    selEl.value=String(qn);
+    var btns=document.querySelectorAll('.mbtn'), j;
+    for(j=0;j<btns.length;j++) btns[j].classList.toggle('on', +btns[j].getAttribute('data-m')===qm);
+  }
+
+  function syncPanel(){
+    var e=store[qn][qk];
+    inRe.value=e?fx(e.re,2):''; inIm.value=e?fx(e.im,2):'';
+    inRe.classList.toggle('ok', !!e); inIm.classList.toggle('ok', !!e);
+  }
+
+  /* 局部刷新：圆、分步、平均、对照、状态、该行 */
+  function refresh(k, src){
+    plotEl.innerHTML=plotSVG();
+    calcEl.innerHTML=calcRows();
+    renderAvg(); renderSamp(); updateChrome();
+    patchRow(k||qk, src);
+    if(src==='table' && k===qk){
+      var e=store[qn][qk];
+      inRe.value=e?fx(e.re,2):''; inIm.value=e?fx(e.im,2):'';
+      inRe.classList.toggle('ok', !!e); inIm.classList.toggle('ok', !!e);
+    }
+  }
+  /* 全量刷新（换 n、换采样、清空、填答案） */
+  function renderAll(){
+    plotEl.innerHTML=plotSVG();
+    calcEl.innerHTML=calcRows();
+    renderAvg(); renderSamp(); updateChrome();
+    renderTable(); syncPanel();
+  }
+
+  function nextEmpty(from){
+    for(var s=1;s<=NQ;s++){ var k=(from+s)%NQ; if(!store[qn][k]) return k; }
+    return -1;
+  }
+
+  /* --- 事件：圆图选点 --- */
+  plotEl.addEventListener('click', function(ev){
+    var gp=ev.target.closest('.qp');
+    if(!gp) return;
+    qk=+gp.getAttribute('data-k');
+    refresh(qk, 'sel'); syncPanel();
+    inRe.focus(); inRe.select();
+  });
+
+  /* --- 事件：右侧两个框 --- */
+  function onPanelType(){
+    var r=num(inRe.value), m=num(inIm.value);
+    var hasR=inRe.value.trim()!=='', hasM=inIm.value.trim()!=='';
+    inRe.classList.toggle('err', hasR&&isNaN(r));
+    inIm.classList.toggle('err', hasM&&isNaN(m));
+    if(!isNaN(r)&&!isNaN(m)){ store[qn][qk]={re:r,im:m}; }
+    else { store[qn][qk]=null; }
+    inRe.classList.toggle('ok', !isNaN(r)&&!isNaN(m));
+    inIm.classList.toggle('ok', !isNaN(r)&&!isNaN(m));
+    refresh(qk, 'panel');
+  }
+  inRe.addEventListener('input', onPanelType);
+  inIm.addEventListener('input', onPanelType);
+  [inRe,inIm].forEach(function(el){
+    el.addEventListener('keydown', function(ev){
+      if(ev.key!=='Enter') return;
+      ev.preventDefault();
+      var nx=nextEmpty(qk);
+      if(nx>=0) qk=nx;
+      refresh(qk, 'sel'); syncPanel();
+      inRe.focus(); inRe.select();
+    });
+  });
+
+  /* --- 事件：表格内直接填 --- */
+  tabEl.addEventListener('input', function(ev){
+    var el=ev.target;
+    if(!el.classList.contains('qcell')) return;
+    var tr=el.closest('.qrow'), k=+tr.getAttribute('data-k');
+    var iRe=tr.querySelector('.qcell[data-p="re"]'), iIm=tr.querySelector('.qcell[data-p="im"]');
+    var r=num(iRe.value), m=num(iIm.value);
+    if(!isNaN(r)&&!isNaN(m)){ store[qn][k]={re:r,im:m}; }
+    else { store[qn][k]=null; }
+    iRe.classList.toggle('err', iRe.value.trim()!=='' && isNaN(r));
+    iIm.classList.toggle('err', iIm.value.trim()!=='' && isNaN(m));
+    iRe.classList.toggle('ok', !isNaN(r)&&!isNaN(m));
+    iIm.classList.toggle('ok', !isNaN(r)&&!isNaN(m));
+    refresh(k, 'table');
+  });
+  tabEl.addEventListener('keydown', function(ev){
+    if(ev.key!=='Enter') return;
+    var el=ev.target;
+    if(!el.classList.contains('qcell')) return;
+    ev.preventDefault();
+    el.blur();
+  });
+  /* 点行（非输入框）＝选中该点 */
+  tabEl.addEventListener('click', function(ev){
+    if(ev.target.classList.contains('qcell')) return;
+    var tr=ev.target.closest('.qrow');
+    if(!tr) return;
+    qk=+tr.getAttribute('data-k');
+    refresh(qk, 'sel'); syncPanel();
+  });
+
+  /* --- 工具栏 --- */
+  selEl.addEventListener('change', function(ev){
+    qn=+ev.target.value; renderAll();
+  });
+  document.querySelectorAll('.mbtn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      qm=+btn.getAttribute('data-m');
+      renderAll();
+    });
+  });
+  document.getElementById('qClear').addEventListener('click', function(){
+    for(var i=0;i<NQ;i++) store[qn][i]=null;
+    renderAll();
+  });
+  document.getElementById('qAnswer').addEventListener('click', function(){
+    for(var i=0;i<NQ;i++){
+      var g=gOf(qn,i);
+      store[qn][i]={re:Math.round(g.re*100)/100, im:Math.round(g.im*100)/100};
+    }
+    renderAll();
+  });
+  document.getElementById('qPeek').addEventListener('click', function(){
+    var g=gOf(qn,qk);
+    store[qn][qk]={re:Math.round(g.re*100)/100, im:Math.round(g.im*100)/100};
+    refresh(qk, 'panel'); syncPanel();
+  });
+
+  renderAll();
+  onMQ(function(){ plotEl.innerHTML=plotSVG(); });
+})();
+})();
+</script>
+</body>
+</html>
+

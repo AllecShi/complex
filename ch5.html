@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第5章 留数 · 复变函数讲义</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261129">
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="本章目录"></nav>
+<article>
+<div class="eyebrow">第 5 章</div>
+<h1>留数及其应用</h1>
+<p class="lead">留数就是洛朗展开式里 \(\dfrac1{z-z_0}\) 项的系数 \(c_{-1}\)。由第 3 章的基本积分，闭路积分只“看见”这一项，所以闭路积分 \(=2\pi i\times\) 围线内留数之和（留数定理）。这一章先给孤立奇点分类，再给出按奇点类型计算留数的公式，最后用留数定理计算三类实积分：把实积分变成闭路积分，是本章最重要的应用。</p>
+<div class="key"><b>本章学习目标</b> <a class="src" data-s="1"></a><br>① 会判断零点的阶数和孤立奇点的类型（可去奇点、\(m\) 阶极点、本性奇点）　② 熟练使用留数计算公式，必要时用洛朗展开取 \(c_{-1}\)　③ 会用留数定理计算闭路积分，会用无穷远点的留数简化计算　④ 会计算三类实积分　⑤ 会用儒歇定理数根的个数</div>
+
+<h2 id="sing"><span class="n">5.1</span>零点与孤立奇点</h2>
+<p><b>零点的阶</b> <a class="src" data-s="2"></a> <a class="src" data-s="3"></a>：若 \(f(z)=(z-z_0)^m\varphi(z)\)，\(\varphi\) 在 \(z_0\) 解析且 \(\varphi(z_0)\ne0\)，称 \(z_0\) 为 \(f\) 的 \(m\) 阶零点。等价条件：\(f(z_0)=f'(z_0)=\cdots=f^{(m-1)}(z_0)=0\)，\(f^{(m)}(z_0)\ne0\)；或泰勒展开的最低次项是 \((z-z_0)^m\) <a class="src" data-s="4"></a>。例 <a class="src" data-s="6"></a> <a class="src" data-s="7"></a>：\(z-\sin z=\frac{z^3}{3!}-\cdots\)，0 是三阶零点；\(1-\cos z=\frac{z^2}{2!}-\cdots\)，0 是二阶零点；\(e^z-z-1=\frac{z^2}{2!}+\cdots\)，0 是二阶零点。</p>
+<p><b>孤立奇点</b> <a class="src" data-s="8"></a>：\(f\) 在 \(z_0\) 不解析，但在某个去心邻域 \(0\lt|z-z_0|\lt\delta\) 内解析。例如 \(\frac1z\) 的 0 是孤立奇点；\(\ln z\) 的原点和负实轴上的点都是奇点，但不是孤立的。按去心邻域内洛朗展开的负幂项分类 <a class="src" data-s="10"></a>–<a class="src" data-s="14"></a>：</p>
+<div class="tbl"><table><tr><th>类型</th><th>洛朗展开的负幂项</th><th>\(z\to z_0\) 时的极限</th><th>留数</th></tr>
+<tr><td>可去奇点</td><td>没有</td><td>有限值</td><td>0</td></tr>
+<tr><td>\(m\) 阶极点</td><td>有限个，最低到 \((z-z_0)^{-m}\)</td><td>\(\infty\)</td><td>套公式</td></tr>
+<tr><td>本性奇点</td><td>无穷多个</td><td>不存在（也不是 \(\infty\)）</td><td>只能展开取 \(c_{-1}\)</td></tr></table></div>
+<div class="grid3">
+<div class="panel"><svg id="sg1F" viewBox="0 0 230 190" role="img" aria-label="可去奇点"></svg><div class="cap">\(\dfrac{\sin z}z=1-\dfrac{z^2}{3!}+\cdots\)：没有负幂项，可去 <a class="src" data-s="15"></a>。</div></div>
+<div class="panel"><svg id="sg2F" viewBox="0 0 230 190" role="img" aria-label="极点"></svg><div class="cap">\(\dfrac{e^z}{(z-1)^2}=\dfrac{e}{(z-1)^2}+\dfrac{e}{z-1}+\cdots\)：二阶极点 <a class="src" data-s="17"></a>。</div></div>
+<div class="panel"><svg id="sg3F" viewBox="0 0 230 190" role="img" aria-label="本性奇点"></svg><div class="cap">\(e^{1/z}=1+\dfrac1z+\dfrac1{2!z^2}+\cdots\)：无穷多个负幂项，本性奇点 <a class="src" data-s="16"></a>。</div></div>
+</div>
+<p><b>用零点的阶判极点的阶</b> <a class="src" data-s="19"></a> <a class="src" data-s="20"></a>：\(f=\dfrac PQ\)，\(z_0\) 是 \(P\) 的 \(k\) 阶零点、\(Q\) 的 \(l\) 阶零点，则 \(l\gt k\) 时 \(z_0\) 是 \(l-k\) 阶极点，\(l\le k\) 时是可去奇点。分子分母的公共零点会降低阶数，所以先约分再判断。</p>
+<div class="ex">
+<div class="exh"><span class="tag">例 5-1</span>判断奇点类型 <a class="src" data-s="21"></a>–<a class="src" data-s="24"></a></div>
+<p>判断下列函数的奇点类型：(1) \(\dfrac{z^2-1}{z^3-z^2-z+1}\)；(2) \(\dfrac1{z(z^2+1)^2}\)；(3) \(\dfrac{\cos z}{\sin^2z}\)；(4) \(\dfrac{e^z-1}{z-\sin z}\)。</p>
+<details class="figfold"><summary>配图：(1)(2) 的奇点分布（含解答数值）</summary><div class="fig"><svg id="ex51F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例5-1"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1) 先因式分解：</b>\(z^3-z^2-z+1=(z+1)(z-1)^2\)，\(f=\dfrac{(z+1)(z-1)}{(z+1)(z-1)^2}\)。\(z=-1\)：分子分母都是一阶零点，可去奇点；\(z=1\)：分子一阶、分母二阶，一阶极点。</div>
+<div class="rs"><b>(2)</b> \(f=\dfrac1{z(z-i)^2(z+i)^2}\)：\(z=0\) 一阶极点，\(z=\pm i\) 二阶极点。</div>
+<div class="rs"><b>(3)</b> \(z_k=k\pi\) 是 \(\sin^2z\) 的二阶零点，而 \(\cos z_k=\pm1\ne0\)，所以是二阶极点。</div>
+<div class="rs"><b>(4)</b> \(z=0\) 是 \(z-\sin z\) 的三阶零点，是 \(e^z-1\) 的一阶零点，\(3-1=2\)，二阶极点。</div>
+</div>
+</div>
+
+<h2 id="res"><span class="n">5.2</span>留数的计算</h2>
+<p>\(f\) 在孤立奇点 \(z_0\) 的去心邻域内展开为 \(\sum c_n(z-z_0)^n\)，定义留数 <a class="src" data-s="32"></a></p>
+<div class="formula boxed">\[ \operatorname{Res}[f,z_0]=\frac1{2\pi i}\oint_Cf(z)\,dz=c_{-1} \]</div>
+<p>计算规则 <a class="src" data-s="33"></a>–<a class="src" data-s="36"></a>：</p>
+<ul>
+<li>可去奇点：留数为 0。本性奇点：只能写出洛朗展开，读 \(\frac1{z-z_0}\) 的系数。</li>
+<li>一阶极点：\(\operatorname{Res}[f,z_0]=\lim\limits_{z\to z_0}(z-z_0)f(z)\)；若 \(f=\frac PQ\)，\(P(z_0)\ne0\)，\(Q(z_0)=0\)，\(Q'(z_0)\ne0\)，则 \(\operatorname{Res}=\dfrac{P(z_0)}{Q'(z_0)}\)。</li>
+<li>\(m\) 阶极点：</li>
+</ul>
+<div class="formula boxed">\[ \operatorname{Res}[f,z_0]=\frac1{(m-1)!}\lim_{z\to z_0}\frac{d^{m-1}}{dz^{m-1}}\Big[(z-z_0)^mf(z)\Big] \]</div>
+<details class="deriv"><summary>推导过程：\(m\) 阶极点的留数公式</summary>
+<div class="fig nofig"><div class="cap">配图见上方中间的二阶极点图：负幂项到 \((z-1)^{-2}\) 为止。</div></div>
+<div class="step"><b>①</b><div>\(m\) 阶极点：\(f=\dfrac{c_{-m}}{(z-z_0)^m}+\cdots+\dfrac{c_{-1}}{z-z_0}+c_0+c_1(z-z_0)+\cdots\)。</div></div>
+<div class="step"><b>②</b><div>乘 \((z-z_0)^m\)：\((z-z_0)^mf=c_{-m}+\cdots+c_{-1}(z-z_0)^{m-1}+c_0(z-z_0)^m+\cdots\)，变成解析函数，\(c_{-1}\) 是 \((z-z_0)^{m-1}\) 项的系数。</div></div>
+<div class="step"><b>③</b><div>求 \(m-1\) 阶导数，前面的项消失，\(c_{-1}\) 项变成 \((m-1)!\,c_{-1}\)，后面的项还带 \((z-z_0)\) 的正幂，令 \(z\to z_0\) 消失。例：\(\dfrac{e^z}{(z-1)^2}\)，\(m=2\)：\(\lim(e^z)'=e\)，与展开式中的 \(\frac{e}{z-1}\) 一致。</div></div>
+</details>
+<div class="myth"><b>常见误区：</b>阶数判断错了，公式就不能用。把 \(m\) 取得偏大不影响结果（多求几次导，多出的项仍然消失），取得偏小就错 <a class="src" data-s="46"></a>。\(c_{-2}\) 等更高的负幂项只决定阶数，不计入留数。分子分母有公共零点时先约分。</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 5-2</span>按类型求留数 <a class="src" data-s="37"></a> <a class="src" data-s="38"></a> <a class="src" data-s="41"></a> <a class="src" data-s="43"></a></div>
+<p>求下列函数在各奇点的留数：(1) \(\dfrac1{z(z-1)}\)；(2) \(\dfrac{\cos z}{4z^3}\)；(3) \((1+z)e^{1/z}\)；(4) \(\dfrac{e^{1/z}}{z(z-1)}\)。</p>
+<details class="figfold"><summary>配图：(4) 中两个奇点的留数相互抵消（含解答数值）</summary><div class="fig"><svg id="ex52F" class="wide" viewBox="0 0 640 220" role="img" aria-label="例5-2"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1)</b> 0 和 1 都是一阶极点：\(\operatorname{Res}[f,0]=\lim\frac1{z-1}=-1\)，\(\operatorname{Res}[f,1]=\lim\frac1z=1\)。</div>
+<div class="rs"><b>(2)</b> 0 是三阶极点：\(\dfrac1{2!}\lim\left(z^3\cdot\dfrac{\cos z}{4z^3}\right)''=\dfrac12\cdot\dfrac{-\cos0}4=-\dfrac18\)。</div>
+<div class="rs"><b>(3)</b> 0 是本性奇点，展开：\((1+z)\left(1+\frac1z+\frac1{2!z^2}+\cdots\right)\)，\(\frac1z\) 的系数来自 \(1\cdot\frac1z\) 和 \(z\cdot\frac1{2!z^2}\)：\(1+\frac12=\frac32\)。</div>
+<div class="rs"><b>(4)</b> \(z=1\) 一阶极点：\(\lim\frac{e^{1/z}}z=e\)。\(z=0\) 本性奇点：\(f=-\frac1z\cdot\frac1{1-z}\cdot e^{1/z}=-\frac1z(1+z+z^2+\cdots)(1+\frac1z+\frac1{2!z^2}+\cdots)\)，\(\frac1z\) 的系数是 \(-(1+1+\frac1{2!}+\frac1{3!}+\cdots)=-e\)。</div>
+</div>
+</div>
+
+<div class="ex">
+<div class="exh"><span class="tag">例 5-3</span>四个一阶极点 <a class="src" data-s="39"></a></div>
+<p>求 \(f(z)=\dfrac{z^2}{z^4+1}\) 在各奇点的留数。</p>
+<details class="figfold"><summary>配图：单位圆上的四个极点及其留数（含解答数值）</summary><div class="fig"><svg id="ex53F" class="wide" viewBox="0 0 640 250" role="img" aria-label="例5-3"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>奇点：</b>\(z^4=-1\)，\(z_k=e^{i\frac{\pi+2k\pi}4}\)：\(e^{i\pi/4}\)，\(e^{i3\pi/4}\)，\(e^{-i3\pi/4}\)，\(e^{-i\pi/4}\)，都是一阶极点。</div>
+<div class="rs"><b>用 \(\frac P{Q'}\)：</b>\(\operatorname{Res}=\dfrac{z^2}{4z^3}\Big|_{z_k}=\dfrac1{4z_k}\)。比求极限省事得多。</div>
+<div class="rs"><b>结果：</b>\(\operatorname{Res}[f,e^{i\pi/4}]=\frac14e^{-i\pi/4}\)，\(\operatorname{Res}[f,e^{i3\pi/4}]=\frac14e^{-i3\pi/4}\)，另两个是它们的共轭。四个留数之和为 0。</div>
+</div>
+</div>
+
+<h2 id="thm"><span class="n">5.3</span>留数定理与无穷远点的留数</h2>
+<div class="key"><b>留数定理</b> <a class="src" data-s="47"></a>：\(f\) 在 \(C\) 内除 \(z_1,\cdots,z_n\) 外解析，在 \(C\) 上解析，则
+\[ \oint_Cf(z)\,dz=2\pi i\sum_{k=1}^n\operatorname{Res}[f,z_k] \]</div>
+<details class="deriv"><summary>推导过程：复合闭路定理加留数的定义</summary>
+<div class="fig nofig"><div class="cap">配图见下方例 5-4：每个奇点外作一个小圆。</div></div>
+<div class="step"><b>①</b><div>在每个 \(z_k\) 周围作互不相交的小圆 \(C_k\)。由复合闭路定理，\(\oint_C=\sum\oint_{C_k}\)。</div></div>
+<div class="step"><b>②</b><div>在 \(C_k\) 上把 \(f\) 展成洛朗级数并逐项积分。由基本积分，只有 \(\frac{c_{-1}}{z-z_k}\) 项给出 \(2\pi i\,c_{-1}\)，其余各项都是 0。</div></div>
+<div class="step"><b>③</b><div>所以 \(\oint_{C_k}f\,dz=2\pi i\operatorname{Res}[f,z_k]\)，相加即得。</div></div>
+</details>
+<div class="ex">
+<div class="exh"><span class="tag">例 5-4</span>用留数定理计算闭路积分 <a class="src" data-s="48"></a> <a class="src" data-s="49"></a> <a class="src" data-s="50"></a> <a class="src" data-s="52"></a></div>
+<p>计算 (1) \(\oint_{|z|=2}\dfrac{e^z}{z(z-1)^2}dz\)；(2) \(\oint_{|z|=2}\dfrac{\sin^2z}{z^2(z-1)}dz\)；(3) \(\oint_{|z|=2}\sin\dfrac z{z-1}dz\)；(4) \(\oint_{|z|=1}\dfrac{e^z-1}{z^3}dz\)。</p>
+<details class="figfold"><summary>配图：(1) 的两个奇点都在 \(|z|=2\) 内（含解答数值）</summary><div class="fig"><svg id="ex54F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例5-4"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1)</b> 0 一阶、1 二阶极点。\(\operatorname{Res}[f,0]=\lim\frac{e^z}{(z-1)^2}=1\)；\(\operatorname{Res}[f,1]=\lim\left(\frac{e^z}z\right)'=\lim\frac{e^z(z-1)}{z^2}=0\)。积分 \(=2\pi i(1+0)=2\pi i\)。</div>
+<div class="rs"><b>(2)</b> 0：\(\sin^2z\) 是二阶零点，抵消 \(z^2\)，可去，留数 0。1：一阶极点，\(\lim\frac{\sin^2z}{z^2}=\sin^21\)。积分 \(=2\pi i\sin^21\)。</div>
+<div class="rs"><b>(3)</b> 1 是本性奇点。\(\sin\frac z{z-1}=\sin\left(1+\frac1{z-1}\right)=\sin1\cos\frac1{z-1}+\cos1\sin\frac1{z-1}\)。\(\cos\frac1{z-1}\) 只有偶次负幂，\(\sin\frac1{z-1}=\frac1{z-1}-\cdots\)，所以 \(c_{-1}=\cos1\)，积分 \(=2\pi i\cos1\)。</div>
+<div class="rs"><b>(4)</b> \(\frac{e^z-1}{z^3}=\frac1{z^2}+\frac1{2!\,z}+\cdots\)，\(c_{-1}=\frac12\)，积分 \(=\pi i\)。也可以用高阶导数公式：\(\frac{2\pi i}{2!}(e^z-1)''\big|_0=\pi i\)。</div>
+</div>
+</div>
+<p><b>无穷远点的留数</b> <a class="src" data-s="59"></a>–<a class="src" data-s="61"></a>：\(\operatorname{Res}[f,\infty]=-c_{-1}\)，\(c_{-1}\) 取自 \(|z|\) 很大时的洛朗展开；也可以用 \(\operatorname{Res}[f,\infty]=-\operatorname{Res}\left[f\left(\frac1z\right)\frac1{z^2},0\right]\)。<b>全部留数之和（含 \(\infty\)）为 0</b>。围线内奇点太多时，改算外面的奇点和 \(\infty\)：</p>
+<div class="formula">\[ \oint_Cf\,dz=2\pi i\sum_{\text{内}}\operatorname{Res}=-2\pi i\Big(\sum_{\text{外}}\operatorname{Res}+\operatorname{Res}[f,\infty]\Big) \]</div>
+<div class="ex">
+<div class="exh"><span class="tag">例 5-5</span>改算外部奇点 <a class="src" data-s="62"></a> <a class="src" data-s="63"></a></div>
+<p>计算 \(\oint_{|z|=2}\dfrac{dz}{(z^5-1)^3(z-3)}\)。</p>
+<details class="figfold"><summary>配图：圆内五个三阶极点，圆外只有 3 和 \(\infty\)（含解答数值）</summary><div class="fig"><svg id="ex55F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例5-5"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>看奇点：</b>圆内有 \(z^5=1\) 的五个根，都是三阶极点，直接算要求五次二阶导数。圆外只有一阶极点 3 和 \(\infty\)。</div>
+<div class="rs"><b>外部：</b>\(\operatorname{Res}[f,3]=\dfrac1{(3^5-1)^3}=\dfrac1{242^3}\)。\(\operatorname{Res}[f,\infty]=-\operatorname{Res}\left[\dfrac{z^{14}}{(1-z^5)^3(1-3z)},0\right]=0\)（在 0 解析）。</div>
+<div class="rs"><b>结论：</b>\(I=-2\pi i\left(\dfrac1{242^3}+0\right)=-\dfrac{2\pi i}{14172488}\)。</div>
+</div>
+</div>
+
+<h2 id="real"><span class="n">5.4</span>三类实积分</h2>
+<p>思路都是把实积分变成闭路积分，再用留数定理。</p>
+<h3>第一类：\(\displaystyle\int_0^{2\pi}R(\cos\theta,\sin\theta)\,d\theta\)</h3>
+<p>令 \(z=e^{i\theta}\)，\(\theta\) 从 0 到 \(2\pi\) 对应 \(z\) 沿单位圆走一圈 <a class="src" data-s="74"></a> <a class="src" data-s="75"></a>：</p>
+<div class="formula boxed">\[ \cos\theta=\frac{z+z^{-1}}2,\qquad \sin\theta=\frac{z-z^{-1}}{2i},\qquad d\theta=\frac{dz}{iz},\qquad \int_0^{2\pi}\to\oint_{|z|=1} \]</div>
+<p>化简后只取单位圆内的极点。可以直接套用的结论（\(a\gt|b|\)）：\(\displaystyle\int_0^{2\pi}\frac{d\theta}{a+b\cos\theta}=\frac{2\pi}{\sqrt{a^2-b^2}}\)。</p>
+<div class="ex">
+<div class="exh"><span class="tag">例 5-6</span>第一类积分 <a class="src" data-s="76"></a>–<a class="src" data-s="79"></a></div>
+<p>计算 \(I=\displaystyle\int_0^{2\pi}\frac{\cos2\theta}{1-2p\cos\theta+p^2}d\theta\)（\(0\lt p\lt1\)）。</p>
+<details class="figfold"><summary>配图：\(p=0.5\) 时单位圆内外的极点（含解答数值）</summary><div class="fig"><svg id="ex56F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例5-6"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>换元：</b>\(\cos2\theta=\frac{z^2+z^{-2}}2\)，分母 \(1-p(z+z^{-1})+p^2=\frac{(1-pz)(z-p)}z\)。\(I=\oint_{|z|=1}\dfrac{1+z^4}{2iz^2(1-pz)(z-p)}dz\)。</div>
+<div class="rs"><b>圆内极点：</b>\(z=0\)（二阶）、\(z=p\)（一阶）；\(z=\frac1p\gt1\) 在圆外，不算。</div>
+<div class="rs"><b>留数：</b>\(\operatorname{Res}[f,p]=\dfrac{1+p^4}{2ip^2(1-p^2)}\)；\(\operatorname{Res}[f,0]=\lim\dfrac{d}{dz}\dfrac{1+z^4}{2i(1-pz)(z-p)}=-\dfrac{1+p^2}{2ip^2}\)。</div>
+<div class="rs"><b>结论：</b>\(I=2\pi i\cdot\dfrac{(1+p^4)-(1+p^2)(1-p^2)}{2ip^2(1-p^2)}=\dfrac{2\pi p^2}{1-p^2}\)。\(p=0.5\)：\(I=\dfrac{2\pi}3\approx2.094\)。</div>
+</div>
+</div>
+<div class="ex">
+<div class="exh"><span class="tag">例 5-7</span>积分区间只有半周 <a class="src" data-s="80"></a> <a class="src" data-s="81"></a></div>
+<p>计算 \(I=\displaystyle\int_0^\pi\frac{\cos\theta}{5+4\cos\theta}d\theta\)。</p>
+<details class="figfold"><summary>配图：极点 0 和 \(-\frac12\) 在圆内，\(-2\) 在圆外（含解答数值）</summary><div class="fig"><svg id="ex57F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例5-7"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>补成整周：</b>被积函数是偶函数，\(2I=\int_{-\pi}^{\pi}\)，也就是一整周。</div>
+<div class="rs"><b>换元：</b>\(2I=\oint_{|z|=1}\dfrac{1+z^2}{4iz(z+\frac12)(z+2)}dz\)。圆内一阶极点 \(0\)、\(-\frac12\)。</div>
+<div class="rs"><b>留数：</b>\(\operatorname{Res}[f,0]=\dfrac1{4i}\)，\(\operatorname{Res}[f,-\frac12]=\dfrac{1+\frac14}{4i\cdot(-\frac12)\cdot\frac32}=-\dfrac5{12i}\)。</div>
+<div class="rs"><b>结论：</b>\(I=\dfrac12\cdot2\pi i\left(\dfrac1{4i}-\dfrac5{12i}\right)=-\dfrac\pi6\)，是实数，可以用来检查。</div>
+</div>
+</div>
+
+<h3>第二类：\(\displaystyle\int_{-\infty}^{+\infty}\frac{P(x)}{Q(x)}dx\)</h3>
+<p>条件：\(Q\) 的次数比 \(P\) 至少高 2，\(Q\) 在实轴上没有零点 <a class="src" data-s="82"></a>。取上半圆周 \(C_\rho\) 加线段 \([-\rho,\rho]\) 作围线，\(\rho\to\infty\) 时大圆弧上的积分趋于 0 <a class="src" data-s="95"></a> <a class="src" data-s="96"></a>：</p>
+<div class="formula boxed">\[ \int_{-\infty}^{+\infty}\frac{P(x)}{Q(x)}dx=2\pi i\sum_{\operatorname{Im}z_k\gt0}\operatorname{Res}\Big[\frac PQ,z_k\Big] \]</div>
+<details class="deriv"><summary>推导过程：大圆弧上的积分趋于 0</summary>
+<div class="fig nofig"><div class="cap">配图见下方例 5-8 的半圆围线。</div></div>
+<div class="step"><b>①</b><div>围线 \(C=[-\rho,\rho]+C_\rho\)，\(\rho\) 足够大时包含上半平面所有极点。留数定理：\(\int_{-\rho}^\rho R(x)dx+\int_{C_\rho}R(z)dz=2\pi i\sum\operatorname{Res}\)。</div></div>
+<div class="step"><b>②</b><div>次数差至少为 2，\(|z|\) 足够大时 \(|R(z)|\le\dfrac{3}{|z|^2}\) <a class="src" data-s="96"></a>。长大不等式：\(\left|\int_{C_\rho}\right|\le\dfrac3{\rho^2}\cdot\pi\rho=\dfrac{3\pi}\rho\to0\)。</div></div>
+<div class="step"><b>③</b><div>令 \(\rho\to\infty\) 即得公式。只取上半平面的极点，下半平面的极点不在围线内。</div></div>
+</details>
+<div class="ex">
+<div class="exh"><span class="tag">例 5-8</span>第二类积分 <a class="src" data-s="83"></a> <a class="src" data-s="85"></a></div>
+<p>计算 (1) \(\displaystyle\int_{-\infty}^{+\infty}\frac{x^2-x+2}{x^4+10x^2+9}dx\)；(2) \(\displaystyle\int_0^{+\infty}\frac{x^2}{x^4+1}dx\)。</p>
+<details class="figfold"><summary>配图：(1) 的半圆围线与上半平面的极点（含解答数值）</summary><div class="fig"><svg id="ex58F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例5-8"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>(1) 极点：</b>\(x^4+10x^2+9=(z^2+1)(z^2+9)\)，上半平面一阶极点 \(i\)、\(3i\)。</div>
+<div class="rs"><b>(1) 留数：</b>\(\operatorname{Res}[R,i]=\dfrac{z^2-z+2}{(z+i)(z^2+9)}\Big|_i=\dfrac{1-i}{16i}=-\dfrac{1+i}{16}\)；\(\operatorname{Res}[R,3i]=\dfrac{z^2-z+2}{(z^2+1)(z+3i)}\Big|_{3i}=\dfrac{3-7i}{48}\)。</div>
+<div class="rs"><b>(1) 结果：</b>\(2\pi i\left(-\dfrac{1+i}{16}+\dfrac{3-7i}{48}\right)=2\pi i\cdot\dfrac{-10i}{48}=\dfrac{5\pi}{12}\approx1.309\)。</div>
+<div class="rs"><b>(2)</b> 偶函数，\(I=\frac12\int_{-\infty}^{+\infty}\)。上半平面极点 \(e^{i\pi/4}\)、\(e^{i3\pi/4}\)，留数 \(\frac1{4z_k}\)（例 5-3）：\(\frac14e^{-i\pi/4}+\frac14e^{-i3\pi/4}=-\frac{\sqrt2}4i\)。\(\int_{-\infty}^{+\infty}=2\pi i\cdot\left(-\frac{\sqrt2}4i\right)=\frac{\sqrt2}2\pi\)，\(I=\frac{\sqrt2}4\pi\approx1.111\)。</div>
+</div>
+</div>
+
+<h3>第三类：\(\displaystyle\int_{-\infty}^{+\infty}R(x)\cos ax\,dx\) 或 \(\sin ax\)（\(a\gt0\)）</h3>
+<p>条件：\(Q\) 的次数比 \(P\) 至少高 1，实轴上无零点 <a class="src" data-s="86"></a>。先算复指数形式</p>
+<div class="formula boxed">\[ \int_{-\infty}^{+\infty}R(x)e^{iax}dx=2\pi i\sum_{\operatorname{Im}z_k\gt0}\operatorname{Res}\big[R(z)e^{iaz},z_k\big] \]</div>
+<p>然后 \(\cos\) 的积分取实部，\(\sin\) 的积分取虚部。不能直接对 \(\cos z\) 求留数：\(\cos z\) 在上半平面无界。\(|e^{iz}|=e^{-y}\le1\) 在上半平面有界，若尔当引理保证大圆弧上的积分趋于 0 <a class="src" data-s="98"></a>–<a class="src" data-s="100"></a>。</p>
+<div class="ex">
+<div class="exh"><span class="tag">例 5-9</span>第三类积分 <a class="src" data-s="88"></a> <a class="src" data-s="89"></a></div>
+<p>计算 \(\displaystyle\int_{-\infty}^{+\infty}\frac{x\cos x}{x^2-2x+10}dx\) 和 \(\displaystyle\int_{-\infty}^{+\infty}\frac{x\sin x}{x^2-2x+10}dx\)。</p>
+<details class="figfold"><summary>配图：上半平面的极点 \(1+3i\)，\(|e^{iz}|=e^{-y}\)（含解答数值）</summary><div class="fig"><svg id="ex59F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例5-9"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>极点：</b>\(z^2-2z+10=(z-1-3i)(z-1+3i)\)，上半平面一阶极点 \(1+3i\)。</div>
+<div class="rs"><b>留数：</b>\(\operatorname{Res}\left[\dfrac{ze^{iz}}{z^2-2z+10},1+3i\right]=\dfrac{ze^{iz}}{2z-2}\Big|_{1+3i}=\dfrac{1+3i}{6i}e^{-3+i}\)。</div>
+<div class="rs"><b>复指数积分：</b>\(2\pi i\cdot\dfrac{1+3i}{6i}e^{-3}e^{i}=\dfrac\pi3e^{-3}(1+3i)(\cos1+i\sin1)\)。</div>
+<div class="rs"><b>取实部、虚部：</b>\(\int\frac{x\cos x}{\cdots}=\dfrac\pi3e^{-3}(\cos1-3\sin1)\approx-0.103\)；\(\int\frac{x\sin x}{\cdots}=\dfrac\pi3e^{-3}(3\cos1+\sin1)\approx0.128\)。</div>
+</div>
+</div>
+<div class="myth"><b>常见误区：</b>第二、三类只取上半平面的极点，第一类只取单位圆内的极点，不要把所有极点都加上。第一类换元后别漏掉 \(d\theta=\frac{dz}{iz}\) 里的 \(\frac1{iz}\)；第三类算完 \(e^{iax}\) 的积分后要取实部或虚部。</div>
+
+<h2 id="rouche"><span class="n">5.5</span>对数留数与儒歇定理</h2>
+<p>这一节用来数零点个数，典型题是“求方程在 \(|z|\lt1\) 内根的个数”（教材标 *，课件未讲）。</p>
+<p><b>对数留数</b>：\(f\) 在 \(C\) 内除有限个极点外解析，在 \(C\) 上解析且不为 0，则</p>
+<div class="formula">\[ \frac1{2\pi i}\oint_C\frac{f'(z)}{f(z)}dz=N-P=\frac1{2\pi}\Delta_C\arg f(z) \]</div>
+<p>\(N\)、\(P\) 分别是 \(C\) 内零点、极点的个数（\(m\) 阶算 \(m\) 个）。第二个等号是辐角原理：\(z\) 沿 \(C\) 走一圈，\(f(z)\) 绕原点转的圈数等于 \(N-P\)。</p>
+<div class="key"><b>儒歇定理</b>：\(f\)、\(g\) 在 \(C\) 及其内部解析，且在 \(C\) 上 \(|f(z)|\gt|g(z)|\)，则 \(f+g\) 与 \(f\) 在 \(C\) 内的零点个数相同。<br>解题步骤：① 把多项式拆成 \(f+g\)，\(f\) 取在 \(C\) 上模最大的那一项（可以带常数项）；② 在 \(C\) 上估计：\(|f|\) 用下界，\(|g|\) 用上界，验证 \(|f|\gt|g|\)；③ \(f\) 的零点个数显然，就是答案。求圆环 \(r\lt|z|\lt R\) 内根的个数，分别算 \(|z|\lt R\) 和 \(|z|\lt r\) 再相减。</div>
+<div class="ex">
+<div class="exh"><span class="tag">例 5-10</span>数根的个数</div>
+<p>求方程 \(z^8-5z^5-2z+1=0\) 在 \(|z|\lt1\) 内根的个数。</p>
+<details class="figfold"><summary>配图：单位圆上 \(|f|\) 与 \(|g|\) 随 \(\theta\) 的变化（含解答数值）</summary><div class="fig"><svg id="ex510F" class="wide" viewBox="0 0 640 240" role="img" aria-label="例5-10"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>拆分：</b>在 \(|z|=1\) 上 \(-5z^5\) 的模最大。取 \(f=-5z^5+1\)，\(g=z^8-2z\)。</div>
+<div class="rs"><b>估计：</b>\(|f|\ge5|z|^5-1=4\)，\(|g|\le|z|^8+2|z|=3\)，所以 \(|f|\gt|g|\)。</div>
+<div class="rs"><b>结论：</b>\(f=-5z^5+1\) 的零点 \(z^5=\frac15\)，五个根模都是 \(5^{-1/5}\approx0.725\lt1\)，都在圆内。所以原方程在 \(|z|\lt1\) 内有 5 个根。</div>
+</div>
+</div>
+<div class="q" data-a="2"><div class="qt">计算 \(\displaystyle\int_{-\infty}^{+\infty}\frac{\cos x}{x^2+4}dx\) 时，应当（　）。</div><div class="opts"><button>(A) 对 \(\dfrac{\cos z}{z^2+4}\) 在 \(2i\) 求留数</button><button>(B) 取 \(\pm2i\) 两个极点的留数之和</button><button>(C) 对 \(\dfrac{e^{iz}}{z^2+4}\) 在 \(2i\) 求留数，乘 \(2\pi i\) 后取实部</button><button>(D) 取虚部</button></div><div class="qex">\(\operatorname{Res}=\dfrac{e^{i\cdot2i}}{2\cdot2i}=\dfrac{e^{-2}}{4i}\)，乘 \(2\pi i\) 得 \(\dfrac\pi{2e^2}\)，是实数，就是答案。</div></div>
+</article>
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/common.js?v=20261129"></script>
+<script src="assets/ch5.js?v=20261129"></script>
+</body>
+</html>
