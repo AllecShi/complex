@@ -6,6 +6,7 @@
 <title>第3章 复变函数的积分 · 复变函数讲义</title>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?v=20261129">
+<link rel="stylesheet" href="assets/study.css?v=20261214c">
 </head>
 <body>
 <div class="layout">
@@ -54,6 +55,7 @@
 <div class="panel fig"><svg id="basicF" class="wide" viewBox="0 0 640 250" role="img" aria-label="基本积分"></svg>
 <div class="cap">\(z=z_0+re^{i\theta}\)，\(dz=ire^{i\theta}d\theta\)。被积函数 \(\dfrac{ire^{i\theta}}{r^ne^{in\theta}}=\dfrac{i}{r^{n-1}}e^{i(1-n)\theta}\)：\(n=1\) 时是常数 \(i\)，积分 \(2\pi i\)；\(n\ne1\) 时 \(e^{i(1-n)\theta}\) 绕整数圈，积分为 0。</div></div>
 
+<p><a href="practice/contour.html">交互练习 · 沿圆周逐项累加，比较离散和与积分值 →</a></p>
 <h2 id="ml"><span class="n">3.2</span>长大不等式（积分估值）</h2>
 <div class="formula boxed">\[ \left|\int_Cf(z)\,dz\right|\le\int_C|f(z)|\,ds\le M\cdot L \]</div>
 <p>\(M\) 是 \(|f|\) 在 \(C\) 上的最大值（或任一上界），\(L\) 是 \(C\) 的长度 <a class="src" data-s="5"></a>。求 \(M\) 的关键是给分母找下界，用三角不等式的反向形式 \(|z_1+z_2|\ge\big||z_1|-|z_2|\big|\)，或者直接算点到曲线的最短距离。</p>
@@ -209,5 +211,7 @@
 <script src="assets/katex/auto-render.min.js"></script>
 <script src="assets/common.js?v=20261129"></script>
 <script src="assets/ch3.js?v=20261129"></script>
+<script src="assets/lessons.js?v=20261214c"></script>
+<script src="assets/study.js?v=20261214c"></script>
 </body>
 </html>

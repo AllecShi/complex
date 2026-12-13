@@ -9,8 +9,8 @@
   --ink:#152238; --navy:#12395e; --navy-deep:#0d2b47;
   --paper:#f3f5f9; --card:#ffffff; --line:#e4e9f1;
   --muted:#6d7a8c; --amber:#c8862b; --red:#c9463f;
-  --serif:"Cambria Math","Latin Modern Math","Cambria","Times New Roman",serif;
-  --sans:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
+  --serif:"Cambria Math","Latin Modern Math","Cambria","Times New Roman","Microsoft YaHei",SimSun;
+  --sans:"Microsoft YaHei",SimHei,SimSun;
   --mono:"Cascadia Mono","Consolas","SF Mono",monospace;
 }
 *{box-sizing:border-box}
@@ -372,6 +372,7 @@ button,.pip,.qp,.qrow,#plot,#bars,#expansion{touch-action:manipulation;-webkit-t
 <div class="wrap">
 
   <header class="head">
+    <a style="color:var(--navy)" href="../ch3.html#param">← 返回复积分的参数化</a>
     <div class="eyebrow">复变函数 · LAURENT 系数 · 数值围道积分</div>
     <h1>围道积分的离散化</h1>
     <p class="sub">把一个围道积分 ∮ 拆成 N 份求和 Σ：圆周采样、逐项累加、与闭式解核对。整段动画放在同一屏里，每一项都与圆上的一个采样点同步高亮。</p>
@@ -382,9 +383,14 @@ button,.pip,.qp,.qrow,#plot,#bars,#expansion{touch-action:manipulation;-webkit-t
       <span>N = 16（默认）</span>
     </div>
   </header>
+  <details style="background:white;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:14px 0">
+    <summary style="cursor:pointer;font-weight:bold;color:var(--navy)">实验前预测 · 改变分段数与系数下标</summary>
+    <p>先固定系数下标为 0，写出圆心处的函数值。再把下标改成 1，预测一次项的系数。运行后比较两次累加的终点。</p>
+    <details><summary style="cursor:pointer">核对思路</summary>把函数写成「圆心值加上相对圆心的位移」。因此常数项等于圆心值，一次项系数为 1。对这里的线性函数，等角采样时有些项会恰好抵消，不能据此断言任意函数只用少量采样点都足够。</details>
+  </details>
 
   <!-- ===================== 01 问题陈述 ===================== -->
-  <div class="secttl"><span class="no">01</span><h2>问题：怎样把一个围道积分变成求和？</h2></div>
+  <div class="secttl"><span class="no">01</span><h2>从围道积分到有限求和</h2></div>
 
   <div class="card" style="margin-bottom:18px">
     <p style="margin:0 0 12px;color:#3f4f64;font-size:14.5px">
@@ -420,7 +426,7 @@ button,.pip,.qp,.qrow,#plot,#bars,#expansion{touch-action:manipulation;-webkit-t
   </div>
 
   <div class="card">
-    <div class="card-head"><h3>为什么可以这样拆</h3></div>
+    <div class="card-head"><h3>离散求和的依据</h3></div>
     <ul class="notes">
       <li><span class="k">①</span><span>参数化：<span class="fm">z(θ) = z₀ + R e<sup>iθ</sup>，dz = iR e<sup>iθ</sup>dθ</span>，θ 从 0 走到 2π，正好绕行一周。</span></li>
       <li><span class="k">②</span><span>代入后 <span class="fm">(z−z₀)<sup>n+1</sup> = R<sup>n+1</sup>e<sup>i(n+1)θ</sup></span>，与 <span class="fm">dz = iR e<sup>iθ</sup>dθ</span> 以及前置的 <span class="fm">1/2πi</span> 相消（<span class="fm">i/2πi = 1/2π</span>），只剩 <span class="fm">g<sub>n</sub>(θ) = f(z(θ)) / (R<sup>n</sup> e<sup>inθ</sup>)</span> —— 这正是图上每个采样点处被积函数的值。</span></li>
@@ -743,9 +749,11 @@ function plotSVG(cfg){
   /* 网格 */
   var gxStart = Math.ceil(B.x0), gxEnd = Math.floor(B.x0+B.m);
   for(var gx=gxStart; gx<=gxEnd; gx++){
+    if(gx===1) continue;
     s += '<line x1="'+X(gx).toFixed(1)+'" y1="0" x2="'+X(gx).toFixed(1)+'" y2="600" stroke="#eef2f8" stroke-width="1"/>';
   }
   for(var gy=gxStart; gy<=gxEnd; gy++){
+    if(gy===1) continue;
     s += '<line x1="0" y1="'+Y(gy).toFixed(1)+'" x2="600" y2="'+Y(gy).toFixed(1)+'" stroke="#eef2f8" stroke-width="1"/>';
   }
 
@@ -757,8 +765,8 @@ function plotSVG(cfg){
   /* 轴箭头 */
   s += '<polygon points="'+X(axR)+','+oy+' '+(X(axR)-9)+','+(oy-4)+' '+(X(axR)-9)+','+(oy+4)+'" fill="#b9c5d4"/>';
   s += '<polygon points="'+ox+','+Y(ayT)+' '+(ox-4)+','+(Y(ayT)+9)+' '+(ox+4)+','+(Y(ayT)+9)+'" fill="#b9c5d4"/>';
-  s += '<text x="'+(X(axR)-2)+'" y="'+(oy+22)+'" text-anchor="end" font-size="'+fsz(13)+'" fill="#6f7d90" font-family="Cambria Math,serif" font-style="italic">Re</text>';
-  s += '<text x="'+(ox+12)+'" y="'+(Y(ayT)+18)+'" font-size="'+fsz(13)+'" fill="#6f7d90" font-family="Cambria Math,serif" font-style="italic">Im</text>';
+  s += '<text x="'+(X(axR)-2)+'" y="'+(oy+22)+'" text-anchor="end" font-size="'+fsz(13)+'" fill="#6f7d90" font-family="Cambria Math,Microsoft YaHei,SimSun" font-style="italic">Re</text>';
+  s += '<text x="'+(ox+12)+'" y="'+(Y(ayT)+18)+'" font-size="'+fsz(13)+'" fill="#6f7d90" font-family="Cambria Math,Microsoft YaHei,SimSun" font-style="italic">Im</text>';
 
   /* 原点（参照点；f(z)=z 处处解析，这里没有极点） */
   s += '<circle cx="'+ox.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="4.2" fill="#c9463f"/>';
@@ -782,7 +790,7 @@ function plotSVG(cfg){
     var pr=ptOf(radiusTo,N);
     s += '<line x1="'+SX.toFixed(1)+'" y1="'+SY.toFixed(1)+'" x2="'+pr.px.toFixed(1)+'" y2="'+pr.py.toFixed(1)+'" stroke="#c9463f" stroke-width="1.4" stroke-dasharray="5 4" opacity=".8"/>';
     var mx=(SX+pr.px)/2, my=(SY+pr.py)/2;
-    s += '<text x="'+(mx+7).toFixed(1)+'" y="'+(my+4).toFixed(1)+'" font-size="'+fsz(11.5)+'" fill="#c9463f" font-family="Cambria Math,serif" font-style="italic">R</text>';
+    s += '<text x="'+(mx+7).toFixed(1)+'" y="'+(my+4).toFixed(1)+'" font-size="'+fsz(11.5)+'" fill="#c9463f" font-family="Cambria Math,Microsoft YaHei,SimSun" font-style="italic">R</text>';
   }
 
   /* 采样点 */
@@ -804,7 +812,7 @@ function plotSVG(cfg){
 
   /* 圆心 */
   s += '<circle cx="'+SX.toFixed(1)+'" cy="'+SY.toFixed(1)+'" r="4.4" fill="#12395e"/>';
-  s += '<text x="'+(SX-11).toFixed(1)+'" y="'+(SY+21).toFixed(1)+'" text-anchor="end" font-size="'+fsz(12.5)+'" fill="#12395e" font-family="Cambria Math,serif" font-style="italic">z₀ = 1 + i</text>';
+  s += '<text x="'+(SX-11).toFixed(1)+'" y="'+(SY+21).toFixed(1)+'" text-anchor="end" font-size="'+fsz(12.5)+'" fill="#12395e" font-family="Cambria Math,Microsoft YaHei,SimSun" font-style="italic">z₀ = 1 + i</text>';
 
   /* 标题 */
   s += '<text x="'+SX.toFixed(1)+'" y="'+Y(Z0.im+R+0.62).toFixed(1)+'" text-anchor="middle" font-size="'+fsz(13.5)+'" fill="#12395e" font-family="Microsoft YaHei,sans-serif">R = 1（'+N+' 等分）</text>';
@@ -828,7 +836,7 @@ function plotSVG(cfg){
   });
 
   /* 扫描指示 */
-  s += '<g id="sweepG" opacity="'+(sweep?1:0)+'" transform="rotate('+(-state.sweepDeg).toFixed(1)+' '+SX.toFixed(1)+' '+SY.toFixed(1)+')">'
+  s += '<g id="'+(cfg.short?'sweepG':'introSweep')+'" opacity="'+(sweep?1:0)+'" transform="rotate('+(-state.sweepDeg).toFixed(1)+' '+SX.toFixed(1)+' '+SY.toFixed(1)+')">'
      + '<line x1="'+SX.toFixed(1)+'" y1="'+SY.toFixed(1)+'" x2="'+(SX+RPX).toFixed(1)+'" y2="'+SY.toFixed(1)+'" stroke="#c9463f" stroke-width="1.8" stroke-dasharray="7 5"/>'
      + '<circle cx="'+(SX+RPX).toFixed(1)+'" cy="'+SY.toFixed(1)+'" r="4.5" fill="#c9463f"/>'
      + '</g>';
@@ -908,7 +916,7 @@ function planeSVG(){
   body += '<line x1="'+e.toFixed(1)+'" y1="'+(f-13).toFixed(1)+'" x2="'+e.toFixed(1)+'" y2="'+(f+13).toFixed(1)+'" stroke="#12395e" stroke-width="1.2"/>';
   /* 靶心靠右时标签放到左侧，避免被画框裁掉 */
   var labR = (e+15+5.2*11.5*FS > W);
-  body += '<text x="'+(labR?e-15:e+15).toFixed(1)+'" y="'+(f-12).toFixed(1)+'" text-anchor="'+(labR?'end':'start')+'" font-size="'+fsz(11.5)+'" fill="#12395e" font-family="Cambria Math,serif" font-style="italic">aₙ（精确）</text>';
+  body += '<text x="'+(labR?e-15:e+15).toFixed(1)+'" y="'+(f-12).toFixed(1)+'" text-anchor="'+(labR?'end':'start')+'" font-size="'+fsz(11.5)+'" fill="#12395e" font-family="Cambria Math,Microsoft YaHei,SimSun" font-style="italic">aₙ（精确）</text>';
 
   /* 当前端点 */
   var S=cache.partials[head];
@@ -1339,6 +1347,7 @@ if(hm){ jumpTo(Math.min(state.N-1, Math.max(0, +hm[1]))); }
     var s='<svg viewBox="0 14 600 532" role="img" aria-label="圆周上 16 个采样点">';
     var g;
     for(g=0;g<=3;g++){
+      if(g===1) continue;
       s+='<line class="qgrid" x1="'+q1(qx(g))+'" y1="'+q1(qy(-0.75))+'" x2="'+q1(qx(g))+'" y2="'+q1(qy(3.1))+'"/>';
       s+='<line class="qgrid" x1="'+q1(qx(-0.55))+'" y1="'+q1(qy(g))+'" x2="'+q1(qx(3.1))+'" y2="'+q1(qy(g))+'"/>';
     }
