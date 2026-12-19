@@ -231,7 +231,7 @@ window.STUDY_BOOK = {
       "sections": [
         [
           "def",
-          "8.1 傅里叶积分与傅里叶变换"
+          "8.1 从傅里叶级数到傅里叶变换"
         ],
         [
           "delta",

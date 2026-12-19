@@ -10,7 +10,7 @@ var CHAPTERS = [
   {n:5, file:'ch5.html', title:'留数及其应用', slides:101, desc:'孤立奇点分类，留数计算公式，留数定理，三类实积分，对数留数与儒歇定理'},
   {n:6, file:'ch6.html', title:'共形映射', slides:96, desc:'导数的几何意义，分式线性映射的三大性质，两个典型区域间的映射，幂函数与指数函数映射'},
   {n:7, file:'ch7.html', title:'解析函数在平面场的应用', slides:0, desc:'复势，等势线与流线，由复势求速度场、静电场'},
-  {n:8, file:'ch8.html', title:'傅里叶变换', slides:42, desc:'傅里叶积分与变换，δ 函数，常用变换对，位移、微分、卷积等性质'},
+  {n:8, file:'ch8.html', title:'傅里叶变换', slides:42, desc:'从傅里叶级数推出傅里叶变换，δ 函数，常用变换对，位移、微分、卷积等性质'},
   {n:9, file:'ch9.html', title:'拉普拉斯变换', slides:74, desc:'拉氏变换的定义与常用变换对，微分、位移、延迟、卷积性质，逆变换，解微分方程'},
   {n:10, label:'复习', file:'review.html', title:'题型速查与易错点', slides:81, desc:'按题型查方法，考前过一遍的易错点清单，课件中的复习课与两套模拟试题'}
 ];
@@ -41,7 +41,7 @@ function rtext(parent, x, y, str, cls, anchor){
 /* typeset a label the way TeX would, with KaTeX's own fonts: variables in math italic (KaTeX_Math),
    numbers, operators, units and sin/cos/ln upright (KaTeX_Main); Chinese stays in the body font.
    st carries context across sub/superscripts: a word after "number + space" is a unit ("2.5×10^{−5} T") */
-var MFN = /^(arccot|arctan|arcsin|arccos|Arcsin|Arccos|Arsinh|sinh|cosh|tanh|sin|cos|tan|cot|ln|Ln|lg|exp|max|min|lim|Res|Re|Im|Arg|arg)/;
+var MFN = /^(arccot|arctan|arcsin|arccos|Arcsin|Arccos|Arsinh|sinh|cosh|tanh|sin|cos|tan|cot|ln|Ln|lg|exp|max|min|lim|Res|Re|Im|Arg|arg|sgn)/;
 /* a word right after "number + space" is a unit only if it is one of these (i, j, s, t stay variables) */
 var UNITW = /^(cm|mm|km|ms|mV|mA|Hz|kHz|rad|kg|Ω)$/;
 /* after "/" only unambiguous units count as units; a single letter (x/m, q/T, k/m) stays a variable unless written `m` */

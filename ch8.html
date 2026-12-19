@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第8章 傅里叶变换 · 复变函数讲义</title>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261129">
+<link rel="stylesheet" href="assets/style.css?v=20261218">
 <link rel="stylesheet" href="assets/study.css?v=20261214c">
 </head>
 <body>
@@ -14,132 +14,307 @@
 <article>
 <div class="eyebrow">第 8 章</div>
 <h1>傅里叶变换</h1>
-<p class="lead">周期函数可以展开成傅里叶级数，只含离散的频率；把周期推向无穷大，求和变成积分，非周期函数就有了连续频谱，这就是傅里叶变换。考试中求变换的题，大多是先查常用变换对，再用位移、微分、卷积等性质拼出来，很少需要直接积分。本章和第 9 章按教材的习惯用 \(j\) 表示虚数单位，\(j^2=-1\)。</p>
-<div class="key"><b>本章学习目标</b> <a class="src" data-s="1"></a><br>① 会用定义求简单函数的傅里叶变换，理解振幅谱　② 掌握 \(\delta\) 函数的筛选性质和广义傅里叶变换　③ 记住常用变换对　④ 会用线性、位移、相似、微分、卷积性质求变换，会按分段计算卷积</div>
+<p class="lead">高数里的傅里叶级数把周期函数拆成一串余弦和正弦，频率只取基频的整数倍。这一章分三步走：先说明系数 \(a_n\)、\(b_n\) 为什么是那个样子，再用欧拉公式把级数改写成复指数形式，最后让周期趋于无穷，求和变成积分，就得到傅里叶变换。后半章讲 \(\delta\) 函数、常用变换对和各条性质，每条性质都给出推导。本章和第 9 章按教材的习惯用 \(j\) 表示虚数单位，\(j^2=-1\)。</p>
+<div class="key"><b>本章学习目标</b> <a class="src" data-s="1"></a><br>① 能从三角形式推出复指数形式的傅里叶级数，知道 \(c_n\) 与 \(a_n\)、\(b_n\) 的关系　② 理解周期趋于无穷时级数变成积分的过程，会用定义求简单函数的傅里叶变换　③ 掌握 \(\delta\) 函数的筛选性质和广义傅里叶变换　④ 会推导并使用线性、位移、相似、微分、积分、卷积性质，会按分段计算卷积</div>
 
-<h2 id="def"><span class="n">8.1</span>傅里叶积分与傅里叶变换</h2>
-<p>周期为 \(T\) 的函数满足狄氏条件时可以展开为傅里叶级数 <a class="src" data-s="2"></a>–<a class="src" data-s="5"></a>，复指数形式为</p>
-<div class="formula">\[ f_T(t)=\sum_{n=-\infty}^{+\infty}c_ne^{jn\omega_0t},\qquad \omega_0=\frac{2\pi}T,\qquad c_n=\frac1T\int_{-T/2}^{T/2}f_T(t)e^{-jn\omega_0t}dt \]</div>
-<p>令 \(T\to\infty\)，频率间隔 \(\omega_0\to0\)，求和变成积分 <a class="src" data-s="11"></a>–<a class="src" data-s="14"></a>，得到傅里叶积分公式 <a class="src" data-s="6"></a>。条件：\(f\) 在任一有限区间满足狄氏条件，且在整个实轴上绝对可积。由此定义 <a class="src" data-s="7"></a>：</p>
-<div class="formula boxed">\[ F(\omega)=\mathscr F[f(t)]=\int_{-\infty}^{+\infty}f(t)e^{-j\omega t}dt,\qquad f(t)=\mathscr F^{-1}[F(\omega)]=\frac1{2\pi}\int_{-\infty}^{+\infty}F(\omega)e^{j\omega t}d\omega \]</div>
+<h2 id="def"><span class="n">8.1</span>从傅里叶级数到傅里叶变换</h2>
+<p>先回顾高数的结论 <a class="src" data-s="2"></a> <a class="src" data-s="3"></a>。周期为 \(T\) 的函数 \(f_T(t)\) 在一个周期内满足狄利克雷条件（连续或只有有限个第一类间断点，且只有有限个极值点）时，在连续点处</p>
+<div class="formula">\[ f_T(t)=\frac{a_0}2+\sum_{n=1}^{+\infty}\left(a_n\cos n\omega_0t+b_n\sin n\omega_0t\right),\qquad \omega_0=\frac{2\pi}T \]</div>
+<div class="formula">\[ a_n=\frac2T\int_{-T/2}^{T/2}f_T(t)\cos n\omega_0t\,dt\ (n=0,1,2,\cdots),\qquad b_n=\frac2T\int_{-T/2}^{T/2}f_T(t)\sin n\omega_0t\,dt\ (n=1,2,\cdots) \]</div>
+<p>在间断点处，级数收敛到左右极限的平均值 \(\frac12[f_T(t+0)+f_T(t-0)]\)。\(\omega_0\) 叫基频，\(n\omega_0\) 叫第 \(n\) 次谐波的频率。高数课本多取 \(T=2\pi\)，这时 \(\omega_0=1\)，系数前面是 \(\frac1\pi\)；这里只是把周期换成一般的 \(T\)，令 \(x=\omega_0t\) 就回到熟悉的形式。</p>
+
+<h3>系数公式的来历：三角函数系的正交性</h3>
+<p>系数公式来自三角函数系 \(1,\cos x,\sin x,\cos2x,\sin2x,\cdots\) 的<b>正交性</b>：其中任意两个不同的函数相乘，在一个周期上的积分都是零；同一个函数自乘，积分是 \(\pi\)（常数 1 自乘是 \(2\pi\)）。</p>
+<div class="formula">\[ \int_{-\pi}^{\pi}\cos mx\cos nx\,dx=\begin{cases}0,&m\ne n\\ \pi,&m=n\ge1\end{cases}\qquad \int_{-\pi}^{\pi}\sin mx\sin nx\,dx=\begin{cases}0,&m\ne n\\ \pi,&m=n\ge1\end{cases}\qquad \int_{-\pi}^{\pi}\sin mx\cos nx\,dx=0 \]</div>
+<p>有了正交性，求 \(a_n\) 的办法是：级数两边同乘 \(\cos nx\)，再在一个周期上积分。右边无穷多项里，只有 \(a_n\cos nx\) 那一项乘出来积分不为零，其余全部消失，于是 \(a_n\) 被单独“挑”了出来。后面推导 \(c_n\)、傅里叶变换，用的都是这个办法。</p>
+<div class="panel fig"><svg id="orthF" class="wide" viewBox="0 0 640 230" role="img" aria-label="三角函数的正交性"></svg>
+<div class="cap">左：\(\cos x\cos2x\) 在 \([-\pi,\pi]\) 上，横轴上方的灰蓝色阴影与下方的红色阴影面积相等，积分为 0。右：\(\cos^22x\) 恒不小于 0，积分为 \(\pi\approx3.14\)，正好是 \([-\pi,\pi]\) 长度 \(2\pi\) 的一半。</div></div>
+<details class="deriv"><summary>推导过程：正交性与系数 \(a_n\)、\(b_n\)、\(a_0\)</summary>
+<div class="fig nofig"><div class="cap">配图见上方：\(m=1\)，\(n=2\) 时乘积的正负面积抵消；\(m=n=2\) 时积分为 \(\pi\)。</div></div>
+<div class="step"><b>①</b><div>积化和差：\(\cos mx\cos nx=\frac12[\cos(m-n)x+\cos(m+n)x]\)。整数 \(k\ne0\) 时 \(\int_{-\pi}^{\pi}\cos kx\,dx=\frac{\sin kx}k\Big|_{-\pi}^{\pi}=0\)，所以 \(m\ne n\) 时两项都积出 0。</div></div>
+<div class="step"><b>②</b><div>\(m=n\ge1\) 时 \(\cos(m-n)x=1\)：\(\int_{-\pi}^{\pi}\cos^2nx\,dx=\frac12\int_{-\pi}^{\pi}(1+\cos2nx)\,dx=\frac12\cdot2\pi=\pi\)。正弦同理。\(\sin mx\cos nx\) 是奇函数，在对称区间上积分为 0。</div></div>
+<div class="step"><b>③</b><div>求 \(a_n\)（\(n\ge1\)）：在 \(f(x)=\frac{a_0}2+\sum_k(a_k\cos kx+b_k\sin kx)\) 两边乘 \(\cos nx\)，在 \([-\pi,\pi]\) 上逐项积分。左边是 \(\int_{-\pi}^{\pi}f(x)\cos nx\,dx\)；右边只剩 \(k=n\) 的余弦项 \(a_n\pi\)。所以 \(a_n=\frac1\pi\int_{-\pi}^{\pi}f(x)\cos nx\,dx\)。乘 \(\sin nx\) 得 \(b_n\)。</div></div>
+<div class="step"><b>④</b><div>求 \(a_0\)：两边直接积分（相当于乘 \(\cos0x=1\)），右边只剩 \(\frac{a_0}2\cdot2\pi\)，得 \(a_0=\frac1\pi\int_{-\pi}^{\pi}f(x)\,dx\)。这正是 \(a_n\) 公式取 \(n=0\)，所以级数的常数项要写成 \(\frac{a_0}2\)，系数才能用同一个公式。</div></div>
+<div class="step"><b>⑤</b><div>换回周期 \(T\)：令 \(x=\omega_0t\)，\(dx=\omega_0dt\)，\(x=\pm\pi\) 对应 \(t=\pm\frac T2\)。\(a_n=\frac1\pi\int_{-T/2}^{T/2}f_T(t)\cos n\omega_0t\cdot\omega_0\,dt\)，而 \(\frac{\omega_0}\pi=\frac2T\)，就是开头的公式。</div></div>
+</details>
+
+<h3>用欧拉公式改写成复指数形式</h3>
+<p>课件第 4、5 页 <a class="src" data-s="4"></a> <a class="src" data-s="5"></a> 的推导如下。由欧拉公式 \(e^{j\theta}=\cos\theta+j\sin\theta\)，\(e^{-j\theta}=\cos\theta-j\sin\theta\)，两式相加、相减得</p>
+<div class="formula">\[ \cos\theta=\frac{e^{j\theta}+e^{-j\theta}}2,\qquad \sin\theta=\frac{e^{j\theta}-e^{-j\theta}}{2j}=\frac{-je^{j\theta}+je^{-j\theta}}2\quad\left(\text{因为 }\tfrac1j=-j\right) \]</div>
+<p>记 \(\theta=n\omega_0t\)，把第 \(n\) 次谐波代进去，按 \(e^{j\theta}\) 和 \(e^{-j\theta}\) 合并同类项：</p>
+<div class="formula">\[ \begin{aligned} a_n\cos\theta+b_n\sin\theta&=a_n\cdot\frac{e^{j\theta}+e^{-j\theta}}2+b_n\cdot\frac{-je^{j\theta}+je^{-j\theta}}2\\ &=\frac{a_n-jb_n}2\,e^{j\theta}+\frac{a_n+jb_n}2\,e^{-j\theta} \end{aligned} \]</div>
+<p>给两个系数起名字：\(c_0=\frac{a_0}2\)，\(c_n=\frac{a_n-jb_n}2\)，\(c_{-n}=\frac{a_n+jb_n}2\)（\(n\ge1\)）。\(e^{-jn\omega_0t}\) 那一项正好可以看成“\(n\) 取负整数”的项，于是 \(n\) 从 1 到 \(\infty\) 的和，加上常数项，合成一个从 \(-\infty\) 到 \(+\infty\) 的和：</p>
+<div class="formula boxed">\[ f_T(t)=c_0+\sum_{n=1}^{+\infty}\left(c_ne^{jn\omega_0t}+c_{-n}e^{-jn\omega_0t}\right)=\sum_{n=-\infty}^{+\infty}c_ne^{jn\omega_0t},\qquad c_n=\frac1T\int_{-T/2}^{T/2}f_T(t)e^{-jn\omega_0t}\,dt \]</div>
+<p>\(c_n\) 的积分公式由 \(a_n\)、\(b_n\) 的公式直接合并得到：</p>
+<div class="formula">\[ c_n=\frac{a_n-jb_n}2=\frac12\cdot\frac2T\int_{-T/2}^{T/2}f_T(t)\left(\cos n\omega_0t-j\sin n\omega_0t\right)dt=\frac1T\int_{-T/2}^{T/2}f_T(t)e^{-jn\omega_0t}\,dt \]</div>
 <ul>
-<li>\(F(\omega)\) 叫像函数，\(f(t)\) 叫像原函数；\(|F(\omega)|\) 叫振幅谱，\(\arg F(\omega)\) 叫相位谱。</li>
+<li><b>一个公式管所有 \(n\)</b>：把 \(n\) 换成 \(-n\)，\(\frac1T\int f_T(\cos n\omega_0t+j\sin n\omega_0t)dt=\frac{a_n+jb_n}2=c_{-n}\)；取 \(n=0\) 得 \(\frac1T\int f_T\,dt=\frac{a_0}2=c_0\)。三种情况都对得上，这就是复指数形式比三角形式简洁的地方：只有一个系数公式。</li>
+<li><b>负频率的含义</b>：\(f_T\) 是实函数时，\(c_{-n}=\overline{c_n}\)，两项相加 \(c_ne^{j\theta}+\overline{c_n}e^{-j\theta}=2\operatorname{Re}\left(c_ne^{j\theta}\right)\) 是实数，又变回一个余弦。所以“负频率”不是一种新的振动，只是把一个余弦拆成了两个旋转方向相反的复指数（见下图）。</li>
+<li><b>振幅</b>：\(|c_n|=|c_{-n}|=\frac12\sqrt{a_n^2+b_n^2}\)，是第 \(n\) 次谐波振幅的一半，另一半在 \(c_{-n}\) 上。\(c_n\) 叫离散频谱。课件把它记作 \(F(n\omega_0)\)，这个 \(F\) 和后面傅里叶变换的 \(F(\omega)\) 差一个因子 \(T\)（见 8.1 节末的对照表），本讲义只写 \(c_n\)，不用这个记号。</li>
+</ul>
+<p>系数公式也可以不经过 \(a_n\)、\(b_n\)，直接用正交性求：复指数函数系满足 \(\int_{-T/2}^{T/2}e^{jm\omega_0t}e^{-jn\omega_0t}dt=\begin{cases}0,&m\ne n\\T,&m=n\end{cases}\)（\(m\ne n\) 时被积函数是 \(e^{j(m-n)\omega_0t}\)，在整周期上积分为 0）。在 \(f_T=\sum c_me^{jm\omega_0t}\) 两边乘 \(e^{-jn\omega_0t}\) 再积分，右边只剩 \(c_nT\)。</p>
+<div class="panel"><div class="fig"><svg id="phasorF" class="wide" viewBox="0 0 640 250" role="img" aria-label="两个反向旋转的复指数合成余弦"></svg></div>
+<div class="ctl"><label for="phTh">\(\theta\)</label><input type="range" id="phTh" min="0" max="6.2" step="0.1" value="0.8"><output for="phTh"></output></div>
+<div class="readout" id="phOut"></div>
+<div class="cap">拖动滑块改变 \(\theta=n\omega_0t\)。青绿箭头是 \(\frac12e^{j\theta}\)（逆时针转），蓝箭头是 \(\frac12e^{-j\theta}\)（顺时针转）。两者虚部始终相反，和（红点）永远在实轴上，等于 \(\cos\theta\)。</div></div>
+
+<div class="ex try">
+<div class="exh"><span class="tag">动手 8-1</span>方波的两种系数</div>
+<p>周期 \(T=2\pi\) 的方波：\(-\pi\lt t\lt0\) 时 \(f=-1\)，\(0\lt t\lt\pi\) 时 \(f=1\)。先用高数公式求 \(a_n\)、\(b_n\)，再直接用 \(c_n\) 的积分公式求 \(c_1\)，检验 \(c_1=\frac{a_1-jb_1}2\)。</p>
+<details class="figfold demo" data-demo="sq"><summary>动手试：取前 \(N\) 项部分和，看它怎样逼近方波（含解答数值）</summary>
+<div class="panel">
+<div class="ctl"><label for="sqN">\(N\)</label><input type="range" id="sqN" min="1" max="25" step="2" value="3"><output for="sqN"></output></div>
+<div class="fig"><svg id="sqF" class="wide" viewBox="0 0 640 230" role="img" aria-label="方波部分和"></svg></div>
+<div class="readout" id="sqOut"></div>
+</div>
+</details>
+<div class="reveal">
+<div class="rs"><b>判断奇偶：</b>\(f\) 是奇函数，\(f\cos nt\) 是奇函数，所以 \(a_n=0\)（包括 \(a_0=0\)）。</div>
+<div class="rs"><b>求 \(b_n\)：</b>\(f\sin nt\) 是偶函数，\(b_n=\frac2\pi\int_0^{\pi}\sin nt\,dt=\frac2\pi\cdot\frac{1-\cos n\pi}n=\frac{2[1-(-1)^n]}{n\pi}\)。\(n\) 为奇数时 \(b_n=\frac4{n\pi}\)，偶数时为 0。\(b_1=\frac4\pi\approx1.27\)。</div>
+<div class="rs"><b>直接求 \(c_1\)：</b>\(c_1=\frac1{2\pi}\left[\int_0^{\pi}e^{-jt}dt-\int_{-\pi}^0e^{-jt}dt\right]\)。\(\int_0^{\pi}e^{-jt}dt=\frac{e^{-jt}}{-j}\Big|_0^{\pi}=\frac{-1-1}{-j}=\frac2j=-2j\)；\(\int_{-\pi}^0e^{-jt}dt=\frac{1-e^{j\pi}}{-j}=\frac2{-j}=2j\)。所以 \(c_1=\frac{-2j-2j}{2\pi}=-\frac{2j}\pi\)。</div>
+<div class="rs"><b>检验：</b>\(\frac{a_1-jb_1}2=\frac{0-j\cdot\frac4\pi}2=-\frac{2j}\pi\)，相同。\(|c_1|=\frac2\pi\approx0.637\)，正好是一次谐波振幅 \(b_1=1.27\) 的一半。</div>
+</div>
+</div>
+
+<h3>周期趋于无穷：从级数到积分</h3>
+<p>不是周期函数的 \(f(t)\)，可以看成“周期无穷大”的周期函数 <a class="src" data-s="11"></a>：取 \(f\) 在 \([-\frac T2,\frac T2]\) 上的一段，向两边周期延拓，得到周期函数 \(f_T(t)\)；\(T\) 越大，\(f_T\) 在越长的范围内和 \(f\) 一样，\(f(t)=\lim\limits_{T\to+\infty}f_T(t)\)。</p>
+<p>先看一个具体的例子。宽为 2（\(|t|\le1\) 时为 1）的矩形脉冲每隔 \(T\) 重复一次，它的复系数是</p>
+<div class="formula">\[ c_n=\frac1T\int_{-1}^{1}e^{-jn\omega_0t}dt=\frac1T\cdot\frac{e^{-jn\omega_0t}}{-jn\omega_0}\bigg|_{-1}^{1}=\frac1T\cdot\frac{2\sin n\omega_0}{n\omega_0},\qquad\text{即}\quad T\,c_n=\frac{2\sin\omega_n}{\omega_n}\ \ (\omega_n=n\omega_0) \]</div>
+<p>不管 \(T\) 取多少，\(Tc_n\) 都落在同一条曲线 \(\frac{2\sin\omega}\omega\) 上，变的只是谱线的间隔 \(\omega_0=\frac{2\pi}T\)：\(T\) 越大，谱线越密 <a class="src" data-s="12"></a>。\(T\to\infty\) 时间隔趋于 0，离散的谱线连成一条连续的曲线，这条曲线就是下面要定义的傅里叶变换。</p>
+<div class="panel"><div class="fig"><svg id="rectDemo" class="wide" viewBox="0 0 640 300" role="img" aria-label="周期趋于无穷时的频谱"></svg></div>
+<div class="ctl"><label for="dT">\(T\)</label><input type="range" id="dT" min="4" max="40" step="2" value="8"><output for="dT"></output></div>
+<div class="ctl"><label for="dA">\(a\)</label><input type="range" id="dA" min="0.5" max="2" step="0.25" value="1"><output for="dA"></output></div>
+<div class="readout" id="rectOut"></div>
+<div class="cap">上图：脉冲 \(|t|\le a\)，周期 \(T\)。下图：竖线是 \(Tc_n\)（谱线），虚线是 \(\frac{2\sin a\omega}\omega\)。拖大 \(T\)，谱线变密而包络不变；拖小 \(a\)，脉冲变窄，包络变宽（时域越窄，频域越宽）。</div></div>
+<p>一般情形按课件第 13、14 页 <a class="src" data-s="13"></a> <a class="src" data-s="14"></a> 推导。为了不和外面的 \(t\) 混淆，系数积分里的变量改写成 \(\tau\)。记谱线间隔 \(\Delta\omega=\omega_0\)，第 \(n\) 根谱线的位置 \(\omega_n=n\Delta\omega\)，由 \(T=\frac{2\pi}{\Delta\omega}\) 得 \(\frac1T=\frac{\Delta\omega}{2\pi}\)：</p>
+<div class="formula">\[ \begin{aligned} f_T(t)&=\sum_{n=-\infty}^{+\infty}c_ne^{j\omega_nt}=\sum_{n=-\infty}^{+\infty}\left[\frac1T\int_{-T/2}^{T/2}f_T(\tau)e^{-j\omega_n\tau}d\tau\right]e^{j\omega_nt}\\ &=\frac1{2\pi}\sum_{n=-\infty}^{+\infty}\underbrace{\left[\int_{-T/2}^{T/2}f_T(\tau)e^{-j\omega_n\tau}d\tau\right]e^{j\omega_nt}}_{\text{记作 }g_T(\omega_n)}\,\Delta\omega \end{aligned} \]</div>
+<p>让 \(T\to+\infty\)，看两处变化：</p>
+<ol>
+<li>方括号里的积分区间扩展到整个实轴，\(f_T\to f\)，方括号趋于 \(\int_{-\infty}^{+\infty}f(\tau)e^{-j\omega_n\tau}d\tau\)。</li>
+<li>\(\sum g(\omega_n)\Delta\omega\) 是把实轴分成宽 \(\Delta\omega\) 的小段、每段取一个函数值乘以宽度再相加，这正是定积分定义里的积分和（矩形面积之和）。\(\Delta\omega\to0\) 时它趋于 \(\int_{-\infty}^{+\infty}g(\omega)\,d\omega\)。上面演示中的每根谱线，就代表一个宽 \(\Delta\omega\) 的小矩形。</li>
+</ol>
+<p>于是得到<b>傅里叶积分公式</b> <a class="src" data-s="6"></a>：</p>
+<div class="formula">\[ f(t)=\frac1{2\pi}\int_{-\infty}^{+\infty}\left[\int_{-\infty}^{+\infty}f(\tau)e^{-j\omega\tau}d\tau\right]e^{j\omega t}\,d\omega \]</div>
+<p>这个推导是启发式的（两个极限交换了次序），课件也是这样讲的。严格的结论是傅里叶积分定理：\(f\) 在任一有限区间上满足狄利克雷条件，并且在整个实轴上绝对可积（\(\int_{-\infty}^{+\infty}|f(t)|dt\lt+\infty\)），则公式在连续点成立，在间断点左边换成 \(\frac12[f(t+0)+f(t-0)]\)。</p>
+
+<h3>傅里叶变换的定义</h3>
+<p>把傅里叶积分公式里的方括号单独拿出来，记作 \(F(\omega)\)，公式就拆成了一对互逆的变换 <a class="src" data-s="7"></a>：</p>
+<div class="formula boxed">\[ F(\omega)=\mathscr F[f(t)]=\int_{-\infty}^{+\infty}f(t)e^{-j\omega t}dt,\qquad f(t)=\mathscr F^{-1}[F(\omega)]=\frac1{2\pi}\int_{-\infty}^{+\infty}F(\omega)e^{j\omega t}d\omega \]</div>
+<div class="tbl"><table><tr><th></th><th>傅里叶级数</th><th>傅里叶变换</th></tr>
+<tr><td>对象</td><td>周期函数 \(f_T(t)\)</td><td>非周期、绝对可积的 \(f(t)\)</td></tr>
+<tr><td>频率</td><td>离散的 \(n\omega_0\)</td><td>连续的 \(\omega\)</td></tr>
+<tr><td>正向</td><td>\(c_n=\frac1T\int_{-T/2}^{T/2}f_Te^{-jn\omega_0t}dt\)</td><td>\(F(\omega)=\int_{-\infty}^{+\infty}fe^{-j\omega t}dt\)</td></tr>
+<tr><td>反向</td><td>\(f_T=\sum_nc_ne^{jn\omega_0t}\)</td><td>\(f=\frac1{2\pi}\int_{-\infty}^{+\infty}Fe^{j\omega t}d\omega\)</td></tr>
+<tr><td>关系</td><td colspan="2">\(c_n\approx\frac1TF(n\omega_0)=\frac{\Delta\omega}{2\pi}F(\omega_n)\)：\(c_n\) 是一根谱线的复振幅，\(F(\omega)\) 是单位频率宽度上的复振幅，所以也叫频谱密度</td></tr></table></div>
+<ul>
+<li>\(F(\omega)\) 叫像函数，\(f(t)\) 叫像原函数；\(|F(\omega)|\) 叫振幅谱，\(\arg F(\omega)\) 叫相位谱。\(f\) 为实函数时 \(F(-\omega)=\overline{F(\omega)}\)，振幅谱是偶函数。</li>
 <li>在 \(f\) 的间断点，逆变换得到左右极限的平均值 \(\dfrac{f(t+0)+f(t-0)}2\)。</li>
-<li>\(f\) 为实偶函数时 \(F(\omega)=2\displaystyle\int_0^{+\infty}f(t)\cos\omega t\,dt\)；实奇函数时 \(F(\omega)=-2j\displaystyle\int_0^{+\infty}f(t)\sin\omega t\,dt\)。</li>
+<li>\(f\) 为实偶函数时 \(F(\omega)=2\displaystyle\int_0^{+\infty}f(t)\cos\omega t\,dt\)（实偶函数）；实奇函数时 \(F(\omega)=-2j\displaystyle\int_0^{+\infty}f(t)\sin\omega t\,dt\)（纯虚奇函数）。</li>
 <li>常数、\(u(t)\)、\(\cos t\) 等不满足绝对可积，只能借助 \(\delta\) 函数作广义变换（8.2 节）。</li>
 </ul>
+<details class="deriv"><summary>推导过程：偶函数、奇函数的变换公式与 \(F(-\omega)=\overline{F(\omega)}\)</summary>
+<div class="fig nofig"><div class="cap">配图见下方例 8-1：矩形脉冲是偶函数，\(F(\omega)=\frac{2\sin\omega}\omega\) 是实的偶函数，\(F(1)=F(-1)=2\sin1\approx1.68\)。</div></div>
+<div class="step"><b>①</b><div>拆开指数：\(F(\omega)=\int_{-\infty}^{+\infty}f(t)\cos\omega t\,dt-j\int_{-\infty}^{+\infty}f(t)\sin\omega t\,dt\)。</div></div>
+<div class="step"><b>②</b><div>\(f\) 为偶函数：\(f\cos\omega t\) 是偶函数，积分等于 \(2\int_0^{+\infty}\)；\(f\sin\omega t\) 是奇函数，积分为 0。所以 \(F=2\int_0^{+\infty}f\cos\omega t\,dt\)。奇函数的情形反过来，余弦那项为 0，正弦那项加倍，得 \(-2j\int_0^{+\infty}f\sin\omega t\,dt\)。</div></div>
+<div class="step"><b>③</b><div>\(f\) 为实函数：\(\overline{F(\omega)}=\int f(t)\overline{e^{-j\omega t}}dt=\int f(t)e^{j\omega t}dt=F(-\omega)\)。所以 \(|F(-\omega)|=|F(\omega)|\)。</div></div>
+</details>
+
 <div class="ex">
 <div class="exh"><span class="tag">例 8-1</span>矩形脉冲 <a class="src" data-s="8"></a></div>
 <p>求 \(f(t)=\begin{cases}1,&|t|\le a\\0,&|t|\gt a\end{cases}\)（\(a\gt0\)）的傅里叶变换。</p>
 <div class="panel fig"><svg id="rectF" class="wide" viewBox="0 0 640 250" role="img" aria-label="矩形脉冲"></svg>
-<div class="cap">\(a=1\)：\(F(\omega)=\dfrac{2\sin\omega}{\omega}\)，\(F(0)=2a=2\)（等于脉冲面积），第一个零点在 \(\omega=\dfrac\pi a\approx3.14\)。脉冲越窄，频谱越宽。</div></div>
+<div class="cap">\(a=1\)：\(F(\omega)=\dfrac{2\sin\omega}{\omega}\)，\(F(0)=2a=2\)（等于脉冲面积），第一个零点在 \(\omega=\dfrac\pi a\approx3.14\)。它就是上面演示中 \(T\to\infty\) 时谱线连成的包络。</div></div>
 <div class="reveal">
-<div class="rs"><b>代定义：</b>\(F(\omega)=\int_{-a}^ae^{-j\omega t}dt=\dfrac{e^{-j\omega t}}{-j\omega}\Big|_{-a}^a=\dfrac{e^{j\omega a}-e^{-j\omega a}}{j\omega}\)。</div>
-<div class="rs"><b>化简：</b>\(e^{j\omega a}-e^{-j\omega a}=2j\sin a\omega\)，所以 \(F(\omega)=\dfrac{2\sin a\omega}\omega=2a\cdot\dfrac{\sin a\omega}{a\omega}\)。</div>
-<div class="rs"><b>用偶函数公式验算：</b>\(F=2\int_0^a\cos\omega t\,dt=\dfrac{2\sin a\omega}\omega\)，相同。</div>
+<div class="rs"><b>代定义：</b>\(F(\omega)=\int_{-a}^ae^{-j\omega t}dt=\dfrac{e^{-j\omega t}}{-j\omega}\Big|_{-a}^a=\dfrac{e^{-j\omega a}-e^{j\omega a}}{-j\omega}=\dfrac{e^{j\omega a}-e^{-j\omega a}}{j\omega}\)。</div>
+<div class="rs"><b>化简：</b>由 \(\sin\theta=\frac{e^{j\theta}-e^{-j\theta}}{2j}\)，\(e^{j\omega a}-e^{-j\omega a}=2j\sin a\omega\)，所以 \(F(\omega)=\dfrac{2\sin a\omega}\omega\)。\(\omega=0\) 处按极限理解：\(\lim\limits_{\omega\to0}\frac{2\sin a\omega}\omega=2a\)。</div>
+<div class="rs"><b>用偶函数公式验算：</b>\(F=2\int_0^a\cos\omega t\,dt=2\cdot\dfrac{\sin\omega t}{\omega}\Big|_0^a=\dfrac{2\sin a\omega}\omega\)，相同。</div>
 </div>
 </div>
-<details class="figfold demo"><summary>交互演示：改变脉冲宽度 \(a\)，观察频谱的宽窄</summary>
-<div class="panel">
-<div class="ctl"><label for="dA">\(a\)</label><input type="range" id="dA" min="0.25" max="2" step="0.25" value="1"><output for="dA"></output></div>
-<div class="fig"><svg id="rectDemo" class="wide" viewBox="0 0 640 240" role="img" aria-label="脉冲宽度演示"></svg></div>
-<div class="readout" id="rectOut"></div>
-</div>
-</details>
 <div class="ex">
 <div class="exh"><span class="tag">例 8-2</span>单边衰减指数函数 <a class="src" data-s="9"></a></div>
-<p>求 \(f(t)=e^{-\beta t}u(t)\)（\(\beta\gt0\)）的傅里叶变换。</p>
+<p>求 \(f(t)=e^{-\beta t}u(t)\)（\(\beta\gt0\)）的傅里叶变换，其中 \(u(t)\) 是单位阶跃函数（\(t\lt0\) 时为 0，\(t\gt0\) 时为 1）。</p>
 <details class="figfold"><summary>配图：\(\beta=1\) 时的波形与振幅谱（含解答数值）</summary><div class="fig"><svg id="expF" class="wide" viewBox="0 0 640 230" role="img" aria-label="例8-2"></svg></div></details>
 <div class="reveal">
-<div class="rs"><b>代定义：</b>\(F(\omega)=\int_0^{+\infty}e^{-\beta t}e^{-j\omega t}dt=\int_0^{+\infty}e^{-(\beta+j\omega)t}dt\)。</div>
-<div class="rs"><b>积分：</b>\(\beta\gt0\) 时 \(e^{-(\beta+j\omega)t}\to0\)（\(t\to+\infty\)），\(F(\omega)=\dfrac1{\beta+j\omega}=\dfrac{\beta-j\omega}{\beta^2+\omega^2}\)。</div>
+<div class="rs"><b>代定义：</b>\(t\lt0\) 时 \(f=0\)，积分只剩 \(t\gt0\) 的部分：\(F(\omega)=\int_0^{+\infty}e^{-\beta t}e^{-j\omega t}dt=\int_0^{+\infty}e^{-(\beta+j\omega)t}dt\)。</div>
+<div class="rs"><b>积分：</b>\(=\dfrac{e^{-(\beta+j\omega)t}}{-(\beta+j\omega)}\Big|_0^{+\infty}\)。上限处 \(|e^{-(\beta+j\omega)t}|=e^{-\beta t}\to0\)（\(e^{-j\omega t}\) 的模恒为 1），所以 \(F(\omega)=\dfrac1{\beta+j\omega}=\dfrac{\beta-j\omega}{\beta^2+\omega^2}\)。</div>
 <div class="rs"><b>振幅谱：</b>\(|F(\omega)|=\dfrac1{\sqrt{\beta^2+\omega^2}}\)。\(\beta=1\)：\(|F(0)|=1\)，\(|F(1)|=\frac1{\sqrt2}\approx0.707\)。</div>
+</div>
+</div>
+<div class="ex try">
+<div class="exh"><span class="tag">动手 8-2</span>双边指数</div>
+<p>求 \(f(t)=e^{-a|t|}\)（\(a\gt0\)）的傅里叶变换。提示：可以拆成 \(t\gt0\)、\(t\lt0\) 两段，也可以用偶函数公式。</p>
+<details class="figfold"><summary>配图：\(a=1\) 时的波形与频谱（含解答数值）</summary><div class="fig"><svg id="eaF" class="wide" viewBox="0 0 640 230" role="img" aria-label="双边指数"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>拆成两段：</b>\(t\gt0\) 段是例 8-2 取 \(\beta=a\)，得 \(\frac1{a+j\omega}\)。\(t\lt0\) 段 \(\int_{-\infty}^0e^{at}e^{-j\omega t}dt=\frac{e^{(a-j\omega)t}}{a-j\omega}\Big|_{-\infty}^0=\frac1{a-j\omega}\)。</div>
+<div class="rs"><b>相加通分：</b>\(F(\omega)=\frac1{a+j\omega}+\frac1{a-j\omega}=\frac{(a-j\omega)+(a+j\omega)}{a^2+\omega^2}=\frac{2a}{a^2+\omega^2}\)。</div>
+<div class="rs"><b>用偶函数公式验算：</b>\(2\int_0^{+\infty}e^{-at}\cos\omega t\,dt=2\operatorname{Re}\int_0^{+\infty}e^{-(a-j\omega)t}dt=2\operatorname{Re}\frac1{a-j\omega}=\frac{2a}{a^2+\omega^2}\)。\(a=1\)：\(F(0)=2\)，\(F(1)=1\)。</div>
 </div>
 </div>
 
 <h2 id="delta"><span class="n">8.2</span>单位冲激函数 \(\delta(t)\)</h2>
-<p>集中在一点的质量、瞬时冲击力，用普通函数描述不了 <a class="src" data-s="17"></a>–<a class="src" data-s="19"></a>。\(\delta\) 函数定义为宽 \(\varepsilon\)、高 \(\frac1\varepsilon\) 的矩形脉冲 \(\delta_\varepsilon(t)\) 在 \(\varepsilon\to0\) 时的极限 <a class="src" data-s="20"></a>：它在 \(t\ne0\) 处为 0，而积分恒为 1。它不能按普通函数取值来理解，总是通过性质来使用 <a class="src" data-s="21"></a>。</p>
+<p>引入 \(\delta\) 函数的原因 <a class="src" data-s="17"></a>–<a class="src" data-s="19"></a>：长为 \(a\)、质量为 \(m\) 的均匀细杆，线密度是 \(\frac ma\)，积分得质量。把质量 \(m\) 全部集中到原点的一个质点上，“密度”在 \(t\ne0\) 处为 0、在原点为无穷大，但这样写丢掉了质量 \(m\) 的信息，还得附加条件“积分等于 \(m\)”。瞬时冲击力、瞬时脉冲电流也是这种情形，普通函数描述不了。</p>
+<p>课件的定义 <a class="src" data-s="20"></a>：\(t\ne0\) 时 \(\delta(t)=0\)，且 \(\int_{-\infty}^{+\infty}\delta(t)dt=1\)。可以把它理解成一列矩形脉冲的极限：以原点为中心、宽 \(\varepsilon\)、高 \(\frac1\varepsilon\) 的脉冲 \(\delta_\varepsilon(t)\) 面积恒为 1，\(\varepsilon\to0\) 时宽度趋于 0 而面积不变。它不能按普通函数“逐点取值”来理解，总是放在积分里、通过性质来使用 <a class="src" data-s="21"></a>。</p>
 <div class="panel fig"><svg id="deltaF" class="wide" viewBox="0 0 640 230" role="img" aria-label="δ函数"></svg>
-<div class="cap">\(\varepsilon=1,\ 0.5,\ 0.25\) 的矩形脉冲，面积都是 1。\(\varepsilon\to0\) 的极限就是 \(\delta(t)\)，画成高度标 1（表示强度）的箭头。</div></div>
+<div class="cap">\(\varepsilon=1,\ 0.5,\ 0.25\) 的矩形脉冲，面积都是 1。\(\varepsilon\to0\) 的极限就是 \(\delta(t)\)，画成箭头，旁边的 (1) 表示强度（面积）。</div></div>
 <div class="formula boxed">\[ \int_{-\infty}^{+\infty}\delta(t-t_0)f(t)\,dt=f(t_0),\qquad \mathscr F[\delta(t)]=1,\qquad \mathscr F[1]=2\pi\delta(\omega) \]</div>
+<p>第一个式子叫<b>筛选性质</b> <a class="src" data-s="22"></a>：积分把 \(f\) 在 \(t_0\) 的值“筛”了出来。原因很直观：\(\delta(t-t_0)\) 只在 \(t_0\) 附近非零，在那么小的范围里 \(f\) 几乎是常数 \(f(t_0)\)，提出来以后剩下的积分是 1。其余性质都由它推出。</p>
+<details class="deriv"><summary>推导过程：筛选性质及其推论</summary>
+<div class="fig nofig"><div class="cap">配图见上方：取 \(f(t)=\cos t\)，\(\varepsilon=0.5\) 时 \(\int\delta_\varepsilon f\,dt=\frac1{0.5}\int_{-0.25}^{0.25}\cos t\,dt=4\sin0.25\approx0.990\)；\(\varepsilon=0.25\) 时 \(8\sin0.125\approx0.997\)，趋于 \(f(0)=1\)。</div></div>
+<div class="step"><b>①</b><div>筛选：\(\int\delta_\varepsilon(t)f(t)dt=\frac1\varepsilon\int_{-\varepsilon/2}^{\varepsilon/2}f(t)dt=f(\xi)\)，\(|\xi|\lt\frac\varepsilon2\)（积分中值定理）。\(\varepsilon\to0\) 时 \(\xi\to0\)，\(f\) 连续，所以极限是 \(f(0)\)。令 \(t=x+t_0\) 平移，得 \(\int\delta(t-t_0)f(t)dt=f(t_0)\)。</div></div>
+<div class="step"><b>②</b><div>偶函数：\(\int\delta(-t)f(t)dt\)，令 \(x=-t\)，变成 \(\int\delta(x)f(-x)dx=f(0)\)，和 \(\int\delta(t)f(t)dt\) 一样，所以 \(\delta(-t)=\delta(t)\) <a class="src" data-s="23"></a>。</div></div>
+<div class="step"><b>③</b><div>与阶跃函数：\(\int_{-\infty}^t\delta(\tau)d\tau\) 在 \(t\lt0\) 时没包含原点，为 0；\(t\gt0\) 时包含原点，为 1。这正是 \(u(t)\)，所以 \(u'(t)=\delta(t)\)：阶跃函数在跳跃点的“导数”就是冲激。</div></div>
+<div class="step"><b>④</b><div>伸缩：\(\int\delta(at)f(t)dt\)，令 \(x=at\)。\(a\gt0\) 时 \(=\frac1a\int\delta(x)f\left(\frac xa\right)dx=\frac1af(0)\)；\(a\lt0\) 时积分上下限对调，多一个负号，得 \(-\frac1af(0)\)。合起来 \(\delta(at)=\frac{\delta(t)}{|a|}\)。</div></div>
+<div class="step"><b>⑤</b><div>导数的筛选：分部积分 \(\int\delta'(t)f(t)dt=\delta(t)f(t)\Big|_{-\infty}^{+\infty}-\int\delta(t)f'(t)dt=-f'(0)\)（\(\delta\) 在 \(\pm\infty\) 处为 0）。重复 \(n\) 次得 \(\int\delta^{(n)}(t)f(t)dt=(-1)^nf^{(n)}(0)\)。</div></div>
+</details>
+<p>下面求 \(\delta\) 的傅里叶变换 <a class="src" data-s="24"></a> <a class="src" data-s="25"></a>：</p>
 <ul>
-<li>筛选性质 <a class="src" data-s="22"></a>：积分把 \(f\) 在 \(t_0\) 的值“筛”出来。</li>
-<li>偶函数：\(\delta(-t)=\delta(t)\)；与单位阶跃函数：\(u'(t)=\delta(t)\)，\(\int_{-\infty}^t\delta(\tau)d\tau=u(t)\) <a class="src" data-s="23"></a>。</li>
-<li>导数的筛选：\(\int_{-\infty}^{+\infty}\delta^{(n)}(t)f(t)dt=(-1)^nf^{(n)}(0)\)；伸缩：\(\delta(at)=\dfrac{\delta(t)}{|a|}\)。</li>
-<li>\(\mathscr F[\delta]=1\) 由筛选性质直接得到 <a class="src" data-s="24"></a>：\(\delta\) 包含所有频率且幅度相同（白色频谱）。再由逆变换得重要公式 \(\int_{-\infty}^{+\infty}e^{j\omega t}d\omega=2\pi\delta(t)\) <a class="src" data-s="25"></a>，这样得到的变换叫广义傅里叶变换。</li>
+<li>\(\mathscr F[\delta(t)]=\int\delta(t)e^{-j\omega t}dt=e^{-j\omega\cdot0}=1\)：筛选性质取 \(f=e^{-j\omega t}\)。\(\delta\) 包含所有频率且幅度相同（白色频谱）。同理 \(\mathscr F[\delta(t-t_0)]=e^{-j\omega t_0}\)。</li>
+<li>\(\mathscr F[1]\) 不能直接积分（\(\int e^{-j\omega t}dt\) 不收敛）。反过来验算：\(\mathscr F^{-1}[2\pi\delta(\omega)]=\frac1{2\pi}\int2\pi\delta(\omega)e^{j\omega t}d\omega=e^{0}=1\)，所以 \(\mathscr F[1]=2\pi\delta(\omega)\)。</li>
+<li>由 \(\mathscr F[\delta]=1\) 的逆变换 \(\delta(t)=\frac1{2\pi}\int_{-\infty}^{+\infty}e^{j\omega t}d\omega\)，得到常用公式 \(\int_{-\infty}^{+\infty}e^{j\omega t}d\omega=2\pi\delta(t)\)。这样得到的变换不是通常意义下的积分，叫<b>广义傅里叶变换</b>。</li>
 </ul>
 <div class="ex">
 <div class="exh"><span class="tag">例 8-3</span>广义傅里叶变换 <a class="src" data-s="26"></a> <a class="src" data-s="27"></a></div>
-<p>求 \(1\)、\(e^{j\omega_0t}\)、\(\cos\omega_0t\) 的傅里叶变换。</p>
+<p>求 \(e^{j\omega_0t}\)、\(\cos\omega_0t\)、\(\sin\omega_0t\) 的傅里叶变换。</p>
 <details class="figfold"><summary>配图：\(\cos\omega_0t\) 的频谱是 \(\pm\omega_0\) 处的两个冲激（含解答数值）</summary><div class="fig"><svg id="cosF" class="wide" viewBox="0 0 640 220" role="img" aria-label="例8-3"></svg></div></details>
 <div class="reveal">
-<div class="rs"><b>\(1\)：</b>\(\int e^{-j\omega t}dt=2\pi\delta(-\omega)=2\pi\delta(\omega)\)。</div>
-<div class="rs"><b>\(e^{j\omega_0t}\)：</b>\(\int e^{j(\omega_0-\omega)t}dt=2\pi\delta(\omega-\omega_0)\)。</div>
-<div class="rs"><b>\(\cos\omega_0t=\frac12(e^{j\omega_0t}+e^{-j\omega_0t})\)：</b>\(\mathscr F=\pi[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)]\)。同理 \(\mathscr F[\sin\omega_0t]=j\pi[\delta(\omega+\omega_0)-\delta(\omega-\omega_0)]\)。</div>
+<div class="rs"><b>\(e^{j\omega_0t}\)：</b>\(\mathscr F=\int e^{j\omega_0t}e^{-j\omega t}dt=\int e^{-j(\omega-\omega_0)t}dt\)。用公式 \(\int e^{jxt}dt=2\pi\delta(x)\)，取 \(x=-(\omega-\omega_0)\)，并利用 \(\delta\) 是偶函数，得 \(2\pi\delta(\omega-\omega_0)\)。</div>
+<div class="rs"><b>\(\cos\omega_0t\)：</b>\(\cos\omega_0t=\frac12(e^{j\omega_0t}+e^{-j\omega_0t})\)，两项分别变换：\(\mathscr F=\frac12[2\pi\delta(\omega-\omega_0)+2\pi\delta(\omega+\omega_0)]=\pi[\delta(\omega-\omega_0)+\delta(\omega+\omega_0)]\)。</div>
+<div class="rs"><b>\(\sin\omega_0t\)：</b>\(\sin\omega_0t=\frac1{2j}(e^{j\omega_0t}-e^{-j\omega_0t})\)，\(\mathscr F=\frac{2\pi}{2j}[\delta(\omega-\omega_0)-\delta(\omega+\omega_0)]\)。\(\frac1j=-j\)，所以 \(=j\pi[\delta(\omega+\omega_0)-\delta(\omega-\omega_0)]\)。</div>
+</div>
+</div>
+<div class="ex">
+<div class="exh"><span class="tag">例 8-4</span>单位阶跃函数</div>
+<p>求 \(u(t)\) 的傅里叶变换。</p>
+<details class="figfold"><summary>配图：\(e^{-\beta|t|}\operatorname{sgn}t\) 在 \(\beta\to0\) 时趋于符号函数（含解答数值）</summary><div class="fig"><svg id="sgnF" class="wide" viewBox="0 0 640 220" role="img" aria-label="符号函数的逼近"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>拆成常数与符号函数：</b>\(u(t)=\frac12+\frac12\operatorname{sgn}t\)，其中 \(\operatorname{sgn}t\) 在 \(t\gt0\) 时为 1，\(t\lt0\) 时为 \(-1\)。常数部分 \(\mathscr F[\frac12]=\pi\delta(\omega)\)。</div>
+<div class="rs"><b>符号函数取极限：</b>\(\operatorname{sgn}t=\lim\limits_{\beta\to0^+}\left[e^{-\beta t}u(t)-e^{\beta t}u(-t)\right]\)。由例 8-2 和动手 8-2 的两段结果，\(\mathscr F=\frac1{\beta+j\omega}-\frac1{\beta-j\omega}=\frac{-2j\omega}{\beta^2+\omega^2}\)。\(\beta\to0\) 得 \(\frac{-2j}\omega=\frac2{j\omega}\)。</div>
+<div class="rs"><b>合起来：</b>\(\mathscr F[u(t)]=\pi\delta(\omega)+\frac12\cdot\frac2{j\omega}=\frac1{j\omega}+\pi\delta(\omega)\)。只写 \(\frac1{j\omega}\) 是常见错误，丢掉的 \(\pi\delta(\omega)\) 对应 \(u(t)\) 的平均值 \(\frac12\)。</div>
 </div>
 </div>
 
 <h2 id="pairs"><span class="n">8.3</span>常用变换对</h2>
-<div class="tbl"><table><tr><th>\(f(t)\)</th><th>\(F(\omega)\)</th><th>\(f(t)\)</th><th>\(F(\omega)\)</th></tr>
-<tr><td>\(\delta(t)\)</td><td>\(1\)</td><td>\(1\)</td><td>\(2\pi\delta(\omega)\)</td></tr>
-<tr><td>\(e^{j\omega_0t}\)</td><td>\(2\pi\delta(\omega-\omega_0)\)</td><td>\(u(t)\)</td><td>\(\dfrac1{j\omega}+\pi\delta(\omega)\)</td></tr>
-<tr><td>\(\cos\omega_0t\)</td><td>\(\pi[\delta(\omega+\omega_0)+\delta(\omega-\omega_0)]\)</td><td>\(\sin\omega_0t\)</td><td>\(j\pi[\delta(\omega+\omega_0)-\delta(\omega-\omega_0)]\)</td></tr>
-<tr><td>\(e^{-\beta t}u(t)\)，\(\beta\gt0\)</td><td>\(\dfrac1{\beta+j\omega}\)</td><td>\(e^{-a|t|}\)，\(a\gt0\)</td><td>\(\dfrac{2a}{a^2+\omega^2}\)</td></tr>
-<tr><td>矩形脉冲 \(|t|\le\delta\) 时为 1</td><td>\(\dfrac{2\sin\delta\omega}\omega\)</td><td>\(\dfrac{\sin\omega_0t}{\pi t}\)</td><td>\(|\omega|\le\omega_0\) 时为 1，否则为 0</td></tr>
-<tr><td>\(e^{-t^2}\)</td><td>\(\sqrt\pi\,e^{-\omega^2/4}\)</td><td></td><td></td></tr></table></div>
+<p>下表每一行都在本章推导过，最后一列标出位置。考试时查表，再配合 8.4 节的性质，大多数题目不需要直接积分。</p>
+<div class="tbl"><table><tr><th>\(f(t)\)</th><th>\(F(\omega)\)</th><th>出处</th></tr>
+<tr><td>\(\delta(t)\)</td><td>\(1\)</td><td>8.2 节</td></tr>
+<tr><td>\(1\)</td><td>\(2\pi\delta(\omega)\)</td><td>8.2 节</td></tr>
+<tr><td>\(e^{j\omega_0t}\)</td><td>\(2\pi\delta(\omega-\omega_0)\)</td><td>例 8-3</td></tr>
+<tr><td>\(\cos\omega_0t\)</td><td>\(\pi[\delta(\omega+\omega_0)+\delta(\omega-\omega_0)]\)</td><td>例 8-3</td></tr>
+<tr><td>\(\sin\omega_0t\)</td><td>\(j\pi[\delta(\omega+\omega_0)-\delta(\omega-\omega_0)]\)</td><td>例 8-3</td></tr>
+<tr><td>\(u(t)\)</td><td>\(\dfrac1{j\omega}+\pi\delta(\omega)\)</td><td>例 8-4</td></tr>
+<tr><td>\(e^{-\beta t}u(t)\)，\(\beta\gt0\)</td><td>\(\dfrac1{\beta+j\omega}\)</td><td>例 8-2</td></tr>
+<tr><td>\(e^{-a|t|}\)，\(a\gt0\)</td><td>\(\dfrac{2a}{a^2+\omega^2}\)</td><td>动手 8-2</td></tr>
+<tr><td>矩形脉冲（\(|t|\le a\) 时为 1）</td><td>\(\dfrac{2\sin a\omega}\omega\)</td><td>例 8-1</td></tr>
+<tr><td>\(\dfrac{\sin\omega_0t}{\pi t}\)</td><td>\(|\omega|\le\omega_0\) 时为 1，否则为 0</td><td>下面推导</td></tr>
+<tr><td>\(e^{-t^2}\)</td><td>\(\sqrt\pi\,e^{-\omega^2/4}\)</td><td>下面推导</td></tr></table></div>
+<details class="deriv"><summary>推导过程：\(\dfrac{\sin\omega_0t}{\pi t}\) 与高斯函数 \(e^{-t^2}\)</summary>
+<div class="fig"><svg id="gaussF" class="wide" viewBox="0 0 640 220" role="img" aria-label="高斯函数及其变换"></svg><div class="cap">左：\(e^{-t^2}\)，\(f(1)=e^{-1}\approx0.368\)。右：\(F(\omega)=\sqrt\pi e^{-\omega^2/4}\)，\(F(0)=\sqrt\pi\approx1.77\)，\(F(2)=\sqrt\pi e^{-1}\approx0.652\)。高斯函数的变换还是高斯函数。</div></div>
+<div class="step"><b>①</b><div>\(\frac{\sin\omega_0t}{\pi t}\)：这一对从频域倒着验算更方便。设 \(F(\omega)\) 在 \(|\omega|\le\omega_0\) 时为 1，求逆变换：\(\frac1{2\pi}\int_{-\omega_0}^{\omega_0}e^{j\omega t}d\omega=\frac1{2\pi}\cdot\frac{e^{j\omega_0t}-e^{-j\omega_0t}}{jt}=\frac1{2\pi}\cdot\frac{2\sin\omega_0t}t=\frac{\sin\omega_0t}{\pi t}\)。它和例 8-1 的计算完全对称：时域的矩形对应频域的 \(\frac{\sin x}x\) 型函数，频域的矩形对应时域的 \(\frac{\sin x}x\) 型函数。</div></div>
+<div class="step"><b>②</b><div>高斯函数：\(F(\omega)=\int e^{-t^2}e^{-j\omega t}dt\)。对 \(\omega\) 求导（积分号下求导）：\(F'(\omega)=\int(-jt)e^{-t^2}e^{-j\omega t}dt\)。注意 \(-te^{-t^2}=\frac12(e^{-t^2})'\)，分部积分：\(F'(\omega)=\frac j2\int(e^{-t^2})'e^{-j\omega t}dt=\frac j2\left[0-\int e^{-t^2}(-j\omega)e^{-j\omega t}dt\right]=-\frac\omega2F(\omega)\)。</div></div>
+<div class="step"><b>③</b><div>解这个一阶方程：\(\frac{F'}F=-\frac\omega2\)，\(F=Ce^{-\omega^2/4}\)。\(C=F(0)=\int e^{-t^2}dt=\sqrt\pi\)（高数的泊松积分）。所以 \(F(\omega)=\sqrt\pi e^{-\omega^2/4}\)。另一种做法是配方 \(-t^2-j\omega t=-(t+\frac{j\omega}2)^2-\frac{\omega^2}4\)，再用第 3 章的柯西积分定理把积分路径从 \(\operatorname{Im}t=\frac\omega2\) 平移回实轴。</div></div>
+</details>
 
 <h2 id="prop"><span class="n">8.4</span>傅里叶变换的性质</h2>
-<p>设 \(\mathscr F[f]=F(\omega)\)，\(\mathscr F[g]=G(\omega)\) <a class="src" data-s="30"></a>：</p>
-<div class="tbl"><table><tr><th>性质</th><th>公式</th></tr>
-<tr><td>线性</td><td>\(\mathscr F[\alpha f+\beta g]=\alpha F+\beta G\)</td></tr>
-<tr><td>时移 <a class="src" data-s="31"></a></td><td>\(\mathscr F[f(t-t_0)]=e^{-j\omega t_0}F(\omega)\)</td></tr>
-<tr><td>频移</td><td>\(\mathscr F[e^{j\omega_0t}f(t)]=F(\omega-\omega_0)\)</td></tr>
-<tr><td>相似 <a class="src" data-s="32"></a></td><td>\(\mathscr F[f(at)]=\dfrac1{|a|}F\left(\dfrac\omega a\right)\)</td></tr>
-<tr><td>微分 <a class="src" data-s="33"></a> <a class="src" data-s="34"></a></td><td>\(\mathscr F[f^{(n)}(t)]=(j\omega)^nF(\omega)\)（要求 \(|t|\to\infty\) 时 \(f^{(k)}\to0\)）</td></tr>
-<tr><td>像函数微分 <a class="src" data-s="35"></a></td><td>\(\mathscr F[t^nf(t)]=j^nF^{(n)}(\omega)\)</td></tr>
-<tr><td>积分</td><td>\(\mathscr F\left[\int_{-\infty}^tf(\tau)d\tau\right]=\dfrac1{j\omega}F(\omega)\)（要求 \(t\to+\infty\) 时积分 \(\to0\)）</td></tr>
-<tr><td>卷积 <a class="src" data-s="40"></a></td><td>\(\mathscr F[f_1*f_2]=F_1F_2\)，\(\mathscr F[f_1f_2]=\dfrac1{2\pi}F_1*F_2\)</td></tr>
-<tr><td>帕塞瓦尔</td><td>\(\displaystyle\int_{-\infty}^{+\infty}f^2(t)dt=\frac1{2\pi}\int_{-\infty}^{+\infty}|F(\omega)|^2d\omega\)</td></tr></table></div>
-<details class="deriv"><summary>推导过程：时移性质与微分性质</summary>
-<div class="fig nofig"><div class="cap">配图见上方例 8-1 的矩形脉冲：右移 \(t_0\) 后振幅谱不变，只多了相位因子 \(e^{-j\omega t_0}\)。</div></div>
-<div class="step"><b>①</b><div>时移：\(\int f(t-t_0)e^{-j\omega t}dt\)，令 \(x=t-t_0\)：\(=\int f(x)e^{-j\omega x}dx\cdot e^{-j\omega t_0}=e^{-j\omega t_0}F(\omega)\)。</div></div>
-<div class="step"><b>②</b><div>微分：分部积分 \(\int f'(t)e^{-j\omega t}dt=f(t)e^{-j\omega t}\Big|_{-\infty}^{+\infty}+j\omega\int f(t)e^{-j\omega t}dt\)。\(f\to0\) 时边界项为 0，得 \(j\omega F(\omega)\)。</div></div>
-<div class="step"><b>③</b><div>像函数微分：\(F'(\omega)=\int(-jt)f(t)e^{-j\omega t}dt=\mathscr F[-jtf(t)]\)，所以 \(\mathscr F[tf(t)]=jF'(\omega)\)。</div></div>
+<p>设 \(\mathscr F[f]=F(\omega)\)，\(\mathscr F[g]=G(\omega)\) <a class="src" data-s="30"></a>。下表先列出全部性质，后面逐条推导。每条推导都只用到定义加一次换元或分部积分，推一遍比死记更牢。</p>
+<div class="tbl"><table><tr><th>性质</th><th>公式</th><th>一句话</th></tr>
+<tr><td>线性</td><td>\(\mathscr F[\alpha f+\beta g]=\alpha F+\beta G\)</td><td>积分是线性的</td></tr>
+<tr><td>时移 <a class="src" data-s="31"></a></td><td>\(\mathscr F[f(t-t_0)]=e^{-j\omega t_0}F(\omega)\)</td><td>时域平移，频域乘相位因子</td></tr>
+<tr><td>频移</td><td>\(\mathscr F[e^{j\omega_0t}f(t)]=F(\omega-\omega_0)\)</td><td>时域乘复指数，频域平移</td></tr>
+<tr><td>相似 <a class="src" data-s="32"></a></td><td>\(\mathscr F[f(at)]=\dfrac1{|a|}F\left(\dfrac\omega a\right)\)</td><td>时域压缩，频域展宽</td></tr>
+<tr><td>微分 <a class="src" data-s="33"></a> <a class="src" data-s="34"></a></td><td>\(\mathscr F[f^{(n)}(t)]=(j\omega)^nF(\omega)\)（要求 \(|t|\to\infty\) 时 \(f^{(k)}\to0\)）</td><td>求导变成乘 \(j\omega\)</td></tr>
+<tr><td>像函数微分 <a class="src" data-s="35"></a></td><td>\(\mathscr F[t^nf(t)]=j^nF^{(n)}(\omega)\)</td><td>乘 \(t\) 变成对 \(\omega\) 求导</td></tr>
+<tr><td>积分</td><td>\(\mathscr F\left[\int_{-\infty}^tf(\tau)d\tau\right]=\dfrac1{j\omega}F(\omega)\)（要求 \(t\to+\infty\) 时积分 \(\to0\)）</td><td>积分变成除以 \(j\omega\)</td></tr>
+<tr><td>卷积 <a class="src" data-s="40"></a></td><td>\(\mathscr F[f_1*f_2]=F_1F_2\)，\(\mathscr F[f_1f_2]=\dfrac1{2\pi}F_1*F_2\)</td><td>卷积变成乘积</td></tr>
+<tr><td>帕塞瓦尔</td><td>\(\displaystyle\int_{-\infty}^{+\infty}f^2(t)dt=\frac1{2\pi}\int_{-\infty}^{+\infty}|F(\omega)|^2d\omega\)</td><td>时域能量等于频域能量</td></tr></table></div>
+<details class="deriv"><summary>推导过程：时移、频移、相似性质</summary>
+<div class="fig nofig"><div class="cap">配图见下方动手 8-3：矩形脉冲先压缩一半、再右移 1.5，振幅谱的主瓣宽度翻倍、高度减半，相位多了 \(e^{-1.5j\omega}\)。相似性质也可以在 8.1 节的演示里拖动 \(a\) 观察。</div></div>
+<div class="step"><b>①</b><div>时移：\(\mathscr F[f(t-t_0)]=\int f(t-t_0)e^{-j\omega t}dt\)。令 \(x=t-t_0\)，\(t=x+t_0\)：\(=\int f(x)e^{-j\omega x}dx\cdot e^{-j\omega t_0}=e^{-j\omega t_0}F(\omega)\)。\(|e^{-j\omega t_0}|=1\)，所以平移不改变振幅谱，只改变相位谱。</div></div>
+<div class="step"><b>②</b><div>频移：\(\mathscr F[e^{j\omega_0t}f(t)]=\int f(t)e^{j\omega_0t}e^{-j\omega t}dt=\int f(t)e^{-j(\omega-\omega_0)t}dt\)，这就是 \(F\) 在 \(\omega-\omega_0\) 处的值。乘 \(\cos\omega_0t=\frac12(e^{j\omega_0t}+e^{-j\omega_0t})\) 就把频谱搬到 \(\pm\omega_0\) 两处，各占一半，这是调制的原理。</div></div>
+<div class="step"><b>③</b><div>相似：\(\int f(at)e^{-j\omega t}dt\)，令 \(x=at\)，\(dt=\frac{dx}a\)。\(a\gt0\) 时 \(=\frac1a\int f(x)e^{-j\frac\omega ax}dx=\frac1aF\left(\frac\omega a\right)\)。\(a\lt0\) 时 \(t\to+\infty\) 对应 \(x\to-\infty\)，上下限对调，多出一个负号，得 \(-\frac1aF\left(\frac\omega a\right)\)。两种情形合写成 \(\frac1{|a|}\)。</div></div>
 </details>
-<div class="myth"><b>常见误区：</b>傅里叶变换的指数是 \(e^{-j\omega t}\)，逆变换前面有 \(\dfrac1{2\pi}\)；时移乘的是 \(e^{-j\omega t_0}\)，符号别弄反。</div>
+<details class="deriv"><summary>推导过程：微分、像函数微分、积分性质</summary>
+<div class="fig nofig"><div class="cap">配图见例 8-2：\(f=e^{-t}u(t)\)，\(F=\frac1{1+j\omega}\)。由像函数微分，\(\mathscr F[te^{-t}u(t)]=jF'(\omega)=j\cdot\frac{-j}{(1+j\omega)^2}=\frac1{(1+j\omega)^2}\)，\(\omega=0\) 时为 1，与直接积分 \(\int_0^\infty te^{-t}dt=1\) 一致。</div></div>
+<div class="step"><b>①</b><div>微分：分部积分 \(\int f'(t)e^{-j\omega t}dt=f(t)e^{-j\omega t}\Big|_{-\infty}^{+\infty}-\int f(t)(-j\omega)e^{-j\omega t}dt\)。\(|t|\to\infty\) 时 \(f\to0\)，边界项为 0，得 \(j\omega F(\omega)\)。对 \(f'\) 再用一次就是 \((j\omega)^2F\)，依此类推。</div></div>
+<div class="step"><b>②</b><div>像函数微分：对 \(F(\omega)=\int f(t)e^{-j\omega t}dt\) 两边关于 \(\omega\) 求导，\(e^{-j\omega t}\) 对 \(\omega\) 求导得 \(-jte^{-j\omega t}\)：\(F'(\omega)=\int(-jt)f(t)e^{-j\omega t}dt=-j\mathscr F[tf(t)]\)。两边乘 \(j\)（\(j\cdot(-j)=1\)）：\(\mathscr F[tf(t)]=jF'(\omega)\)。求 \(n\) 次导得 \(\mathscr F[t^nf]=j^nF^{(n)}\)。</div></div>
+<div class="step"><b>③</b><div>积分：记 \(g(t)=\int_{-\infty}^tf(\tau)d\tau\)，则 \(g'=f\)。若 \(g(+\infty)=\int_{-\infty}^{+\infty}f\,d\tau=F(0)=0\)，\(g\) 满足微分性质的条件：\(j\omega G(\omega)=F(\omega)\)，所以 \(G=\frac{F}{j\omega}\)。\(F(0)\ne0\) 时要补一项：\(G=\frac F{j\omega}+\pi F(0)\delta(\omega)\)（\(f=\delta\) 时就是例 8-4 的 \(u(t)\)）。</div></div>
+</details>
+
+<div class="ex try">
+<div class="exh"><span class="tag">动手 8-3</span>时移与相似同时出现</div>
+<p>已知 \(\mathscr F[f(t)]=F(\omega)\)，求 \(\mathscr F[f(2t-3)]\)。再取 \(f\) 为例 8-1 中 \(a=1\) 的矩形脉冲，直接积分验证。</p>
+<details class="figfold"><summary>配图：\(f(t)\) 与 \(f(2t-3)\)（含解答数值）</summary><div class="fig"><svg id="shiftF" class="wide" viewBox="0 0 640 220" role="img" aria-label="时移与相似"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>先提出系数：</b>\(f(2t-3)=f\left(2\left(t-\frac32\right)\right)\)。记 \(g(t)=f(2t)\)，则 \(f(2t-3)=g\left(t-\frac32\right)\)。平移量是 \(\frac32\)，不是 3。</div>
+<div class="rs"><b>依次用性质：</b>相似：\(G(\omega)=\frac12F\left(\frac\omega2\right)\)。时移：\(\mathscr F[f(2t-3)]=e^{-\frac32j\omega}\cdot\frac12F\left(\frac\omega2\right)\)。</div>
+<div class="rs"><b>代入矩形脉冲：</b>\(F(\omega)=\frac{2\sin\omega}\omega\)，\(\frac12F\left(\frac\omega2\right)=\frac12\cdot\frac{2\sin(\omega/2)}{\omega/2}=\frac{2\sin(\omega/2)}\omega\)，结果为 \(e^{-1.5j\omega}\frac{2\sin(\omega/2)}\omega\)。</div>
+<div class="rs"><b>直接积分验证：</b>\(f(2t-3)=1\) 要求 \(|2t-3|\le1\)，即 \(1\le t\le2\)。\(\int_1^2e^{-j\omega t}dt=\frac{e^{-j\omega}-e^{-2j\omega}}{j\omega}=e^{-1.5j\omega}\cdot\frac{e^{0.5j\omega}-e^{-0.5j\omega}}{j\omega}=e^{-1.5j\omega}\frac{2\sin(\omega/2)}\omega\)，相同。\(\omega=0\) 时值为 1，等于新脉冲的面积。</div>
+</div>
+</div>
+<div class="myth"><b>常见误区：</b>傅里叶变换的指数是 \(e^{-j\omega t}\)，逆变换前面有 \(\dfrac1{2\pi}\)；时移乘的是 \(e^{-j\omega t_0}\)，频移是时域乘 \(e^{j\omega_0t}\)，两者符号别弄反。\(f(at-b)\) 要先写成 \(f(a(t-\frac ba))\)，平移量是 \(\frac ba\)。</div>
 
 <div class="ex">
-<div class="exh"><span class="tag">例 8-4</span>用性质求变换 <a class="src" data-s="36"></a></div>
+<div class="exh"><span class="tag">例 8-5</span>用性质求变换 <a class="src" data-s="36"></a></div>
 <p>求 (1) \(\mathscr F[t^2\cos t]\)；(2) \(\mathscr F[e^{-\beta t}u(t)\cos\omega_0t]\)。</p>
-<details class="figfold"><summary>配图：(2) 的振幅谱在 \(\pm\omega_0\) 附近出现两个峰（含解答数值）</summary><div class="fig"><svg id="ex84F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例8-4"></svg></div></details>
+<details class="figfold"><summary>配图：(2) 的振幅谱在 \(\pm\omega_0\) 附近出现两个峰（含解答数值）</summary><div class="fig"><svg id="ex84F" class="wide" viewBox="0 0 640 230" role="img" aria-label="例8-5"></svg></div></details>
 <div class="reveal">
-<div class="rs"><b>(1) 像函数微分：</b>\(G(\omega)=\mathscr F[\cos t]=\pi[\delta(\omega-1)+\delta(\omega+1)]\)。\(\mathscr F[t^2g]=j^2G''(\omega)=-\pi[\delta''(\omega-1)+\delta''(\omega+1)]\)。</div>
-<div class="rs"><b>(2) 拆成两个指数：</b>\(\cos\omega_0t=\frac12(e^{j\omega_0t}+e^{-j\omega_0t})\)，频移：\(\dfrac12\left[\dfrac1{\beta+j(\omega-\omega_0)}+\dfrac1{\beta+j(\omega+\omega_0)}\right]\)。</div>
-<div class="rs"><b>(2) 通分：</b>\(=\dfrac{\beta+j\omega}{(\beta+j\omega)^2+\omega_0^2}\)。\(\beta=0.5\)，\(\omega_0=3\)：\(|F(3)|=\left|\dfrac{0.5+3j}{(0.5+3j)^2+9}\right|\approx1.01\)，\(|F(0)|=\dfrac{0.5}{9.25}\approx0.054\)。</div>
+<div class="rs"><b>(1) 像函数微分：</b>\(G(\omega)=\mathscr F[\cos t]=\pi[\delta(\omega-1)+\delta(\omega+1)]\)。\(n=2\)，\(j^2=-1\)：\(\mathscr F[t^2\cos t]=j^2G''(\omega)=-\pi[\delta''(\omega-1)+\delta''(\omega+1)]\)。</div>
+<div class="rs"><b>(2) 拆成两个指数，用频移：</b>\(\cos\omega_0t=\frac12(e^{j\omega_0t}+e^{-j\omega_0t})\)。\(\mathscr F[e^{-\beta t}u(t)]=\frac1{\beta+j\omega}\)，频移后：\(\dfrac12\left[\dfrac1{\beta+j(\omega-\omega_0)}+\dfrac1{\beta+j(\omega+\omega_0)}\right]\)。</div>
+<div class="rs"><b>(2) 通分：</b>记 \(p=\beta+j\omega\)，两个分母是 \(p-j\omega_0\) 与 \(p+j\omega_0\)，乘积 \(p^2+\omega_0^2\)，分子之和 \(2p\)。所以 \(=\dfrac{\beta+j\omega}{(\beta+j\omega)^2+\omega_0^2}\)。\(\beta=0.5\)，\(\omega_0=3\)：\(|F(3)|=\left|\dfrac{0.5+3j}{(0.5+3j)^2+9}\right|\approx1.01\)，\(|F(0)|=\dfrac{0.5}{9.25}\approx0.054\)。</div>
 </div>
 </div>
 
-<p><b>卷积</b> <a class="src" data-s="37"></a> <a class="src" data-s="38"></a>：\(f_1*f_2=\displaystyle\int_{-\infty}^{+\infty}f_1(\tau)f_2(t-\tau)d\tau\)，满足交换律、结合律、分配律。两个函数都在 \(t\lt0\) 时为零时，积分限化为 \(0\) 到 \(t\)。求法：分段确定被积函数非零的 \(\tau\) 区间，按 \(t\) 分情况积分；也可以用卷积定理转到频域。</p>
+<h3>卷积与卷积定理</h3>
+<p><b>卷积</b> <a class="src" data-s="37"></a> <a class="src" data-s="38"></a>：\((f_1*f_2)(t)=\displaystyle\int_{-\infty}^{+\infty}f_1(\tau)f_2(t-\tau)d\tau\)，满足交换律、结合律、分配律。按积分里的顺序，算一个 \(t\) 处的值分四步：</p>
+<ol>
+<li><b>翻转</b>：把 \(f_2(\tau)\) 关于纵轴翻转，得 \(f_2(-\tau)\)；</li>
+<li><b>平移</b>：再向右移 \(t\)，得 \(f_2(t-\tau)\)；</li>
+<li><b>相乘</b>：与 \(f_1(\tau)\) 相乘；</li>
+<li><b>积分</b>：乘积曲线下的面积就是 \((f_1*f_2)(t)\)。</li>
+</ol>
+<p>\(t\) 变化时，翻转后的 \(f_2\) 在 \(\tau\) 轴上滑动，两者重叠的范围随之改变，所以卷积要<b>按 \(t\) 分段</b>：先找出被积函数非零的 \(\tau\) 区间，再逐段积分。两个函数在 \(t\lt0\) 时都为零时，积分限化为 \(0\) 到 \(t\)。</p>
+<div class="panel"><div class="fig"><svg id="convF" class="wide" viewBox="0 0 640 260" role="img" aria-label="卷积"></svg></div>
+<div class="btns" id="convBtns"><button type="button" class="on">两个单边指数</button><button type="button">两个矩形脉冲</button></div>
+<div class="ctl"><label for="cvT">\(t\)</label><input type="range" id="cvT" min="-1" max="4" step="0.1" value="1"><output for="cvT"></output></div>
+<div class="readout" id="convOut"></div>
+<div class="cap">左图：青绿是 \(f_1(\tau)\)，红色是翻转平移后的 \(f_2(t-\tau)\)，阴影是乘积，面积就是右图红点的高度。拖动 \(t\)，看重叠区间怎样变化；右图的蓝色曲线是全部 \(t\) 的结果。</div></div>
 <div class="ex">
-<div class="exh"><span class="tag">例 8-5</span>两个单边指数的卷积 <a class="src" data-s="39"></a></div>
+<div class="exh"><span class="tag">例 8-6</span>两个单边指数的卷积 <a class="src" data-s="39"></a></div>
 <p>\(f(t)=e^{-\alpha t}u(t)\)，\(g(t)=e^{-\beta t}u(t)\)，\(\alpha,\beta\gt0\)，\(\alpha\ne\beta\)，求 \(f*g\)。</p>
-<div class="panel fig"><svg id="convF" class="wide" viewBox="0 0 640 260" role="img" aria-label="卷积"></svg>
-<div class="cap">\(\alpha=1\)，\(\beta=2\)，\(t=1\)：左图中青绿是 \(f(\tau)\)，红色是翻转平移后的 \(g(t-\tau)\)，只在 \(0\le\tau\le t\) 上同时非零，阴影是乘积。右图是结果 \(f*g=e^{-t}-e^{-2t}\)，\(t=1\) 时为 0.233。</div></div>
+<div class="fig nofig"><div class="cap">配图见上方演示的“两个单边指数”：\(\alpha=1\)，\(\beta=2\)，结果 \(f*g=e^{-t}-e^{-2t}\)，\(t=1\) 时为 0.233，最大值在 \(t=\ln2\approx0.693\) 处，为 0.25。</div></div>
 <div class="reveal">
-<div class="rs"><b>\(t\le0\)：</b>\(f(\tau)\) 要求 \(\tau\ge0\)，\(g(t-\tau)\) 要求 \(\tau\le t\le0\)，没有公共区间（只差一点），卷积为 0。</div>
-<div class="rs"><b>\(t\gt0\)：</b>\(f*g=\int_0^te^{-\alpha\tau}e^{-\beta(t-\tau)}d\tau=e^{-\beta t}\int_0^te^{(\beta-\alpha)\tau}d\tau=\dfrac{e^{-\alpha t}-e^{-\beta t}}{\beta-\alpha}\)。</div>
-<div class="rs"><b>用卷积定理验算：</b>\(\dfrac1{(\alpha+j\omega)(\beta+j\omega)}=\dfrac1{\beta-\alpha}\left(\dfrac1{\alpha+j\omega}-\dfrac1{\beta+j\omega}\right)\)，逆变换正是上式乘 \(u(t)\)。</div>
+<div class="rs"><b>找非零区间：</b>\(f(\tau)\ne0\) 要求 \(\tau\ge0\)；\(g(t-\tau)\ne0\) 要求 \(t-\tau\ge0\)，即 \(\tau\le t\)。两者同时成立：\(0\le\tau\le t\)。</div>
+<div class="rs"><b>\(t\lt0\)：</b>区间 \(0\le\tau\le t\) 是空的，卷积为 0。</div>
+<div class="rs"><b>\(t\ge0\)：</b>\(f*g=\int_0^te^{-\alpha\tau}e^{-\beta(t-\tau)}d\tau=e^{-\beta t}\int_0^te^{(\beta-\alpha)\tau}d\tau=e^{-\beta t}\cdot\dfrac{e^{(\beta-\alpha)t}-1}{\beta-\alpha}=\dfrac{e^{-\alpha t}-e^{-\beta t}}{\beta-\alpha}\)。</div>
+<div class="rs"><b>用卷积定理验算：</b>\(F\cdot G=\dfrac1{(\alpha+j\omega)(\beta+j\omega)}=\dfrac1{\beta-\alpha}\left(\dfrac1{\alpha+j\omega}-\dfrac1{\beta+j\omega}\right)\)，逐项逆变换正是上式乘 \(u(t)\)。</div>
 </div>
 </div>
-<p>与 \(\delta\) 的卷积 <a class="src" data-s="41"></a>：\(h(t)*\delta(t)=h(t)\)，一般地 \(h(t)*\delta(t-t_0)=h(t-t_0)\)。</p>
+<div class="ex try">
+<div class="exh"><span class="tag">动手 8-4</span>两个矩形脉冲的卷积</div>
+<p>\(f(t)=g(t)=\begin{cases}1,&0\le t\le1\\0,&\text{其他}\end{cases}\)，求 \(f*g\)。先在上方演示里选“两个矩形脉冲”，拖动 \(t\) 观察重叠长度，再动笔分段。</p>
+<details class="figfold"><summary>配图：结果是三角形（含解答数值）</summary><div class="fig"><svg id="triF" class="wide" viewBox="0 0 640 200" role="img" aria-label="矩形卷积"></svg></div></details>
+<div class="reveal">
+<div class="rs"><b>非零区间：</b>\(f(\tau)\ne0\)：\(0\le\tau\le1\)；\(g(t-\tau)\ne0\)：\(t-1\le\tau\le t\)。被积函数在两个区间的交集上等于 1，卷积就是交集的长度。</div>
+<div class="rs"><b>分段：</b>\(t\lt0\) 或 \(t\gt2\)：没有交集，为 0。\(0\le t\le1\)：交集 \([0,t]\)，长度 \(t\)。\(1\lt t\le2\)：交集 \([t-1,1]\)，长度 \(2-t\)。</div>
+<div class="rs"><b>结果：</b>底边 \([0,2]\)、顶点 \((1,1)\) 的三角形。验算面积：三角形面积 \(\frac12\cdot2\cdot1=1\)，等于两个脉冲面积之积 \(1\times1\)（对卷积定理取 \(\omega=0\)：\(F_1(0)F_2(0)\)）。</div>
+</div>
+</div>
+<details class="deriv"><summary>推导过程：卷积定理与帕塞瓦尔等式</summary>
+<div class="fig nofig"><div class="cap">数值验证帕塞瓦尔等式（例 8-2，\(\beta=1\)）：\(\int_0^\infty e^{-2t}dt=\frac12\)；\(\frac1{2\pi}\int\frac{d\omega}{1+\omega^2}=\frac1{2\pi}\cdot\pi=\frac12\)，两边相等。</div></div>
+<div class="step"><b>①</b><div>卷积定理：\(\mathscr F[f_1*f_2]=\int\left[\int f_1(\tau)f_2(t-\tau)d\tau\right]e^{-j\omega t}dt\)。交换积分次序：\(=\int f_1(\tau)\left[\int f_2(t-\tau)e^{-j\omega t}dt\right]d\tau\)。</div></div>
+<div class="step"><b>②</b><div>方括号里是 \(f_2\) 平移 \(\tau\) 后的变换，由时移性质等于 \(e^{-j\omega\tau}F_2(\omega)\)。于是 \(=F_2(\omega)\int f_1(\tau)e^{-j\omega\tau}d\tau=F_1(\omega)F_2(\omega)\)。频域卷积 \(\mathscr F[f_1f_2]=\frac1{2\pi}F_1*F_2\) 由逆变换公式按同样步骤得到，\(\frac1{2\pi}\) 来自逆变换的系数。</div></div>
+<div class="step"><b>③</b><div>帕塞瓦尔（\(f\) 为实函数）：把一个 \(f\) 用逆变换写出，\(\int f^2dt=\int f(t)\left[\frac1{2\pi}\int F(\omega)e^{j\omega t}d\omega\right]dt=\frac1{2\pi}\int F(\omega)\left[\int f(t)e^{j\omega t}dt\right]d\omega\)。方括号是 \(F(-\omega)=\overline{F(\omega)}\)，所以 \(=\frac1{2\pi}\int|F(\omega)|^2d\omega\)。</div></div>
+</details>
+<p>与 \(\delta\) 的卷积 <a class="src" data-s="41"></a>：由筛选性质，\(h(t)*\delta(t-t_0)=\int h(\tau)\delta(t-t_0-\tau)d\tau=h(t-t_0)\)，特别地 \(h*\delta=h\)。\(\delta\) 在卷积里相当于乘法里的 1，和 \(\delta(t-t_0)\) 卷积就是平移。</p>
 <div class="q" data-a="3"><div class="qt">已知 \(\mathscr F[f(t)]=F(\omega)\)，则 \(\mathscr F[f(t-2)]=\)（　）。</div><div class="opts"><button>(A) \(F(\omega-2)\)</button><button>(B) \(e^{2j\omega}F(\omega)\)</button><button>(C) \(e^{-2j}F(\omega)\)</button><button>(D) \(e^{-2j\omega}F(\omega)\)</button></div><div class="qex">时移 \(t_0=2\)，乘 \(e^{-j\omega t_0}=e^{-2j\omega}\)。(A) 是频移的形式。</div></div>
+<div class="q" data-a="1"><div class="qt">已知 \(\mathscr F[f(t)]=F(\omega)\)，则 \(\mathscr F[f(3t)]=\)（　）。</div><div class="opts"><button>(A) \(3F(3\omega)\)</button><button>(B) \(\frac13F\left(\frac\omega3\right)\)</button><button>(C) \(\frac13F(3\omega)\)</button><button>(D) \(3F\left(\frac\omega3\right)\)</button></div><div class="qex">相似性质，\(a=3\)：\(\frac1{|a|}F\left(\frac\omega a\right)=\frac13F\left(\frac\omega3\right)\)。时域压缩 3 倍，频谱横向展宽 3 倍、高度降为 \(\frac13\)。</div></div>
+<div class="q" data-a="2"><div class="qt">周期函数的复指数系数 \(c_n\) 与三角系数的关系是（　）。</div><div class="opts"><button>(A) \(c_n=a_n+jb_n\)</button><button>(B) \(c_n=\frac{a_n+jb_n}2\)</button><button>(C) \(c_n=\frac{a_n-jb_n}2\)</button><button>(D) \(c_n=\frac{b_n-ja_n}2\)</button></div><div class="qex">\(a_n\cos\theta+b_n\sin\theta\) 中 \(e^{j\theta}\) 的系数是 \(\frac{a_n}2+b_n\cdot\frac{-j}2=\frac{a_n-jb_n}2\)。\(\frac{a_n+jb_n}2\) 是 \(c_{-n}\)。</div></div>
 </article>
 </div>
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261129"></script>
-<script src="assets/ch8.js?v=20261129"></script>
-<script src="assets/lessons.js?v=20261214c"></script>
+<script src="assets/common.js?v=20261218"></script>
+<script src="assets/ch8.js?v=20261218"></script>
+<script src="assets/lessons.js?v=20261218"></script>
 <script src="assets/study.js?v=20261214c"></script>
 </body>
 </html>

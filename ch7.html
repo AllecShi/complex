@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第7章 解析函数在平面场的应用 · 复变函数讲义</title>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261129">
+<link rel="stylesheet" href="assets/style.css?v=20261218">
 <link rel="stylesheet" href="assets/study.css?v=20261214c">
 </head>
 <body>
@@ -18,13 +18,17 @@
 <div class="key"><b>本章学习目标</b><br>① 知道无源无旋的平面场对应一个解析函数（复势）　② 会由复势求速度、场强，写出等势线与流线　③ 记住均匀流、角形区域流动、点源、涡流四种典型复势</div>
 
 <h2 id="field"><span class="n">7.1</span>平面向量场与复势</h2>
+<p>这一节用到高数里的两件事。一是平面向量场 \(\boldsymbol A=(A_x,A_y)\) 的<b>散度</b> \(\operatorname{div}\boldsymbol A=\frac{\partial A_x}{\partial x}+\frac{\partial A_y}{\partial y}\)（单位面积上向外流出的量）和<b>旋度</b> \(\operatorname{rot}\boldsymbol A=\frac{\partial A_y}{\partial x}-\frac{\partial A_x}{\partial y}\)（单位面积上的环流量）。二是格林公式与“曲线积分与路径无关”的条件：单连通区域内，\(\int_LP\,dx+Q\,dy\) 与路径无关 \(\iff\) \(\frac{\partial Q}{\partial x}=\frac{\partial P}{\partial y}\)，这时存在函数 \(\Phi\) 使 \(d\Phi=P\,dx+Q\,dy\)。</p>
+<ul>
+<li><b>无旋 → 势函数</b>：取 \(P=A_x\)，\(Q=A_y\)，条件正是 \(\operatorname{rot}\boldsymbol A=0\)。于是 \(u(x,y)=\int_{(x_0,y_0)}^{(x,y)}A_x\,dx+A_y\,dy\) 与路径无关，\(u_x=A_x\)，\(u_y=A_y\)，即 \(\operatorname{grad}u=\boldsymbol A\)。</li>
+<li><b>无源 → 流函数</b>：取 \(P=-A_y\)，\(Q=A_x\)，条件 \(\frac{\partial A_x}{\partial x}=-\frac{\partial A_y}{\partial y}\) 正是 \(\operatorname{div}\boldsymbol A=0\)。于是 \(v=\int-A_y\,dx+A_x\,dy\) 与路径无关。这个积分是穿过路径的流量（法向分量的积分），所以 \(v\) 沿流线不变，两条流线 \(v=c_1\)、\(v=c_2\) 之间通过的流量就是 \(c_2-c_1\)。</li>
+</ul>
 <ul>
 <li>平面向量 \(\boldsymbol A=A_x\boldsymbol i+A_y\boldsymbol j\) 可以写成复数 \(A=A_x+iA_y\)。</li>
-<li>无源（\(\operatorname{div}\boldsymbol A=0\)）→ 存在流函数 \(v\)；无旋（\(\operatorname{rot}\boldsymbol A=0\)）→ 存在势函数 \(u\)，\(\operatorname{grad}u=\boldsymbol A\)。</li>
 <li>既无源又无旋时，\(u\)、\(v\) 满足 C-R 方程，\(f(z)=u+iv\) 解析，称为<b>复势</b>。</li>
 <li>等势线 \(u=C_1\) 与流线 \(v=C_2\) 处处正交（第 2 章 \(z^2\) 的等值线图就是一个例子）。</li>
 </ul>
-<details class="deriv"><summary>推导过程：为什么 \(u\)、\(v\) 满足 C-R 方程</summary>
+<details class="deriv"><summary>推导过程：\(u\)、\(v\) 满足 C-R 方程的原因</summary>
 <div class="fig nofig"><div class="cap">配图见下方 7.2 节角形区域流动：青绿是流线，灰色虚线是等势线，处处正交。</div></div>
 <div class="step"><b>①</b><div>无旋：\(\dfrac{\partial A_y}{\partial x}-\dfrac{\partial A_x}{\partial y}=0\)，所以存在 \(u\)，\(u_x=A_x\)，\(u_y=A_y\)。</div></div>
 <div class="step"><b>②</b><div>无源：\(\dfrac{\partial A_x}{\partial x}+\dfrac{\partial A_y}{\partial y}=0\)，即 \(\dfrac{\partial(-A_y)}{\partial y}=\dfrac{\partial A_x}{\partial x}\)，所以存在 \(v\)，\(v_x=-A_y\)，\(v_y=A_x\)。</div></div>
@@ -39,7 +43,7 @@
 <li>热流场：复势 \(f=\varphi+i\psi\)，\(\varphi\) 为温度函数，\(\psi\) 为热流函数，热流向量 \(Q=-k\,\overline{f'(z)}\)。</li>
 </ul>
 <p>解题步骤：① 算 \(f'(z)\)，取共轭得到速度（静电场再乘 \(-i\)）；② 把 \(f\) 拆成实部和虚部，写出势函数和流函数；③ 令它们等于常数，得到等势线和流线；④ \(f'=0\) 的点是驻点（速度为 0），\(f\) 的奇点是源、汇或涡点。</p>
-<details class="deriv"><summary>推导过程：速度为什么是 \(\overline{f'(z)}\)</summary>
+<details class="deriv"><summary>推导过程：速度等于 \(\overline{f'(z)}\)</summary>
 <div class="fig nofig"><div class="cap">配图见下方例 7-1：\(z=1+i\) 处速度 \(\overline{f'}=2-2i\)。</div></div>
 <div class="step"><b>①</b><div>\(f'(z)=u_x+iv_x\)。由 7.1 节，\(u_x=A_x\)，\(v_x=-A_y\)，所以 \(f'(z)=A_x-iA_y\)。</div></div>
 <div class="step"><b>②</b><div>取共轭：\(\overline{f'(z)}=A_x+iA_y=A\)。模相同：\(|A|=|f'|\)。</div></div>
@@ -78,14 +82,25 @@
 <div class="panel"><svg id="srcF" viewBox="0 0 300 250" role="img" aria-label="点源"></svg><div class="cap">点源 \(\ln z\)：速度 \(\overline{1/z}=\dfrac{z}{|z|^2}\)，沿半径向外，大小 \(\dfrac1r\)。\(r=2\) 处速率 0.5。</div></div>
 <div class="panel"><svg id="vortF" viewBox="0 0 300 250" role="img" aria-label="涡流"></svg><div class="cap">涡流 \(i\operatorname{Ln}z\)：速度 \(\overline{i/z}=-\dfrac{iz}{|z|^2}\)，沿圆周顺时针，大小 \(\dfrac1r\)。</div></div>
 </div>
+<div class="ex try">
+<div class="exh"><span class="tag">动手 7-1</span>点源的复势</div>
+<p>复势 \(f(z)=\ln z\)（\(z\ne0\)，取主值即可）。求速度场、流线和等势线，并计算通过圆 \(|z|=r\) 的流量，说明它与 \(r\) 无关。</p>
+<div class="fig nofig"><div class="cap">配图见上方左图“点源”：\(r=2\) 处速率 0.5；任一圆周上流量都是 \(2\pi\approx6.28\)。</div></div>
+<div class="reveal">
+<div class="rs"><b>拆实部虚部：</b>\(z=re^{i\theta}\)，\(\ln z=\ln r+i\theta\)。势函数 \(\varphi=\ln r\)，流函数 \(\psi=\theta\)。</div>
+<div class="rs"><b>等势线与流线：</b>\(\ln r=c\) 是圆 \(|z|=e^c\)；\(\theta=c\) 是从原点出发的射线。两族处处正交。</div>
+<div class="rs"><b>速度：</b>\(f'=\frac1z\)，\(v=\overline{\left(\frac1z\right)}=\frac1{\bar z}=\frac z{|z|^2}=\frac1re^{i\theta}\)，方向沿半径向外，大小 \(\frac1r\)。\(r=2\) 时速率 0.5。</div>
+<div class="rs"><b>流量：</b>速度垂直于圆周、大小 \(\frac1r\)，圆周长 \(2\pi r\)，流量 \(=\frac1r\cdot2\pi r=2\pi\)，与 \(r\) 无关。用流函数看更快：绕原点一圈 \(\psi=\theta\) 增加 \(2\pi\)。原点处每单位时间流出 \(2\pi\)，所以叫强度为 \(2\pi\) 的点源。</div>
+</div>
+</div>
 <div class="q" data-a="0"><div class="qt">复势 \(f(z)=3z\) 表示的流动，速度为（　）。</div><div class="opts"><button>(A) 沿 \(x\) 正向，大小 3</button><button>(B) 沿 \(y\) 正向，大小 3</button><button>(C) 沿 \(x\) 负向，大小 3</button><button>(D) 原点处的点源</button></div><div class="qex">\(f'=3\)，\(v=\overline3=3\)，沿 \(x\) 正向。流线 \(\operatorname{Im}(3z)=3y=c\)，是水平线。</div></div>
 </article>
 </div>
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261129"></script>
+<script src="assets/common.js?v=20261218"></script>
 <script src="assets/ch7.js?v=20261129"></script>
-<script src="assets/lessons.js?v=20261214c"></script>
+<script src="assets/lessons.js?v=20261218"></script>
 <script src="assets/study.js?v=20261214c"></script>
 </body>
 </html>

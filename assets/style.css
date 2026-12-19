@@ -404,3 +404,6 @@ svg .mi .mi,svg .mi .mn,svg .mn .mi,svg .mn .mn{font-size:1em}
 .legend .lx{color:var(--red);font-weight:700;margin:0 4px 0 10px}
 .legend .lz{display:inline-block;width:16px;height:12px;background:var(--accent-soft);border:1px solid var(--line);vertical-align:middle;margin:0 4px 0 10px}
 .cut{stroke:var(--red);stroke-width:2.6;stroke-dasharray:7 4;fill:none}
+/* hands-on exercise: same box as an example, amber tag */
+.ex.try{border-style:dashed;border-color:var(--amber)}
+.ex.try > .exh .tag{background:var(--amber)}
